@@ -25,7 +25,7 @@ Known behaviour of the installed version, each confirmed by testing it. Where th
 |------------|------------|
 | `VqFileInput` stores its value under `name[file]`, so a schema keyed on `name` always fails with no visible message. | Key the schema on [`name[file]`](/components/form/vq-file-input#validation). |
 | `VqOtpInput` wipes its initial value and doesn't show validation errors. | Show the error yourself using `useField`. |
-| `VqDatePicker` ignores `multiple`, shows date-only strings a day early west of Greenwich, and stores a `Date`, which JSON can shift to the previous day. | Handle dates in UTC on the server. |
+| `VqDatePicker` stores a `Date` by default, which JSON sends as the previous day east of Greenwich, and shows a date at UTC midnight (`2024-01-15T00:00:00Z`) a day early west of Greenwich. | Add [`date-only`](/components/form/vq-date-picker#time-zones), and send dates as `YYYY-MM-DD`. |
 | Attrs on `VqDatePicker`, `VqTimePicker`, and `VqColorPicker` reach the picker, not the text field, so `variant` or `prepend-inner-icon` have no effect there. | Set them through Vuetify's [`defaults`](https://vuetifyjs.com/en/features/global-configuration/) for `VTextField`. |
 | `VqAutocomplete` reads `items` and `action` only once. | Re-render it with a new `key`. |
 | `VqTextEditor` ignores `label` and `placeholder`, and needs a trailing slash on `baseUrl`. | Render your own label. |

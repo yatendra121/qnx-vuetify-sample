@@ -333,10 +333,12 @@ const datePicker = define(VqDatePicker, 'VqDatePicker', 'VDatePicker', VDatePick
     description: 'Read-only text field that opens a VDatePicker in a menu or dialog and stores the picked date in form state.',
     propDocs: {
         ...PICKER_PROP_DOCS,
-        multiple: 'Declared, but the installed version does not pass it to the picker.'
+        multiple: '`true` picks several dates, `"range"` a range, a number up to that many dates. The value is then an array.',
+        dateOnly: 'Store a `YYYY-MM-DD` string instead of a `Date` at local midnight, which JSON sends as the previous day east of Greenwich.'
     },
     controls: [
         ...pickerControls('joined_on', 'Joined on'),
+        bool('dateOnly', 'date-only'),
         text('title', 'title', 'Select date'),
         select('color', 'color', COLORS, 'primary'),
         text('min', 'min', '', 'For example 2026-01-01'),
@@ -364,7 +366,7 @@ const datePicker = define(VqDatePicker, 'VqDatePicker', 'VDatePicker', VDatePick
         { name: 'controls', scope: 'controls props', description: 'Replaces the month and year controls.' }
     ],
     slotExamples: [marker('title', 'Membership start'), marker('actions', 'Custom actions row')],
-    notes: [pickerNote('VqDatePicker'), 'The stored value is whatever the picker emits (a Date). A string works as a starting value because the component parses it with `new Date()`.'],
+    notes: [pickerNote('VqDatePicker'), 'The stored value is a `Date` at local midnight, or a `YYYY-MM-DD` string with `date-only`. A `YYYY-MM-DD` starting value shows on that day in every time zone.'],
     sample: () => '2026-11-03',
     examples: [insideForm('VqDatePicker', 'name="joined_on" label="Joined on" color="primary"')]
 })

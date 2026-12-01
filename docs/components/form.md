@@ -12,7 +12,7 @@ Inputs that bind to a form by `name`, plus the form and its submit button.
 | [`VqTextarea`](/components/form/vq-textarea) | `VTextarea` | `string` |
 | [`VqCheckbox`](/components/form/vq-checkbox) | `VCheckbox` | `boolean` |
 | [`VqAutocomplete`](/components/form/vq-autocomplete) | `VAutocomplete` | The selected value or values |
-| [`VqDatePicker`](/components/form/vq-date-picker) | `VDatePicker` in a menu or dialog | `Date` |
+| [`VqDatePicker`](/components/form/vq-date-picker) | `VDatePicker` in a menu or dialog | `Date`, or a `YYYY-MM-DD` string with `date-only` |
 | [`VqTimePicker`](/components/form/vq-time-picker) | `VTimePicker` in a menu or dialog | `string`, such as `14:30` |
 | [`VqColorPicker`](/components/form/vq-color-picker) | `VColorPicker` in a menu or dialog | `string`, such as `#FF0000` |
 | [`VqOtpInput`](/components/form/vq-otp-input) | `VOtpInput` | `string` |
