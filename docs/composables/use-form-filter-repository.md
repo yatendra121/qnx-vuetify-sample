@@ -1,45 +1,34 @@
-# useFormFilterRepository
+# useVqListControls and useFormFilterRepository
 
-Asks a `VqList` to refetch from outside it. Call it where Pinia is active, such as in `setup`.
+Refetches a `VqDataTable` or `VqList` from outside it, with or without a `VqTableFilter`. Call them where Pinia is active, such as in `setup`.
 
-## Parameters
+Use `useVqListControls` unless you already have the filter key. The two differ only in what they take:
 
-| Param | Type | Description |
-|-------|------|-------------|
-| `formKey` | `string` | The list's `id` followed by `_filter`, such as `posts_filter`. |
+| Composable | Param | Example |
+|------------|-------|---------|
+| `useVqListControls(id)` | The table's or list's `id` | `useVqListControls("posts")` |
+| `useFormFilterRepository(formKey)` | The `id` followed by `_filter` | `useFormFilterRepository("posts_filter")` |
 
 ## Returns
 
-| Method | Description |
-|--------|-------------|
-| `reload()` | Refetches from page 1 with the current filter values. |
-| `reset()` | Does the same. It **doesn't** clear the filter's fields. |
+| Method | `VqDataTable` | `VqList` |
+|--------|---------------|----------|
+| `reload()` | Refetches the current page. | Refetches from page 1. |
+| `reset()` | Returns to page 1 and fetches it. | Refetches from page 1. |
 
-## What it works with
+Neither clears a filter's fields.
 
-| Target | `reload()` and `reset()` |
-|--------|--------------------------|
-| `VqList` with a mounted `VqTableFilter` of the same `id` | Works |
-| `VqList` with no filter | Does nothing |
-| `VqDataTable` | Does nothing |
-
-## Refreshing a VqList
+## Refreshing a list
 
 ```vue
 <script setup>
-import {
-  VqList,
-  VqTableFilter,
-  VqTextField,
-  useFormFilterRepository,
-} from "@qnx/vuetify";
+import { VqList, VqTextField, VqTableFilter, useVqListControls } from "@qnx/vuetify";
 
-const { reload } = useFormFilterRepository("posts_filter");
-const ignoreSubmit = () => {};
+const { reload } = useVqListControls("posts");
 </script>
 
 <template>
-  <VqTableFilter id="posts" @submit="ignoreSubmit">
+  <VqTableFilter id="posts">
     <VqTextField name="search" label="Search" />
   </VqTableFilter>
 
@@ -53,23 +42,18 @@ const ignoreSubmit = () => {};
 </template>
 ```
 
-## Refreshing a VqDataTable
-
-Since `reload()` doesn't reach a table, change its `key` to recreate it and fetch again:
+## Refreshing a table
 
 ```vue
 <script setup>
-import { ref } from "vue";
-import { VqDataTable } from "@qnx/vuetify";
+import { VqDataTable, useVqListControls } from "@qnx/vuetify";
 
 const headers = [{ title: "Name", key: "name" }];
-const tableKey = ref(0);
+const { reload } = useVqListControls("users");
 </script>
 
 <template>
-  <v-btn prepend-icon="mdi-refresh" @click="tableKey++">Refresh</v-btn>
-  <VqDataTable :key="tableKey" id="users" action="users" :headers="headers" />
+  <v-btn prepend-icon="mdi-refresh" @click="reload">Refresh</v-btn>
+  <VqDataTable id="users" action="users" :headers="headers" />
 </template>
 ```
-
-This also returns the table to its starting page and sort.

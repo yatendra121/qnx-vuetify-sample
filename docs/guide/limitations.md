@@ -35,8 +35,7 @@ Known behaviour of the installed version, each confirmed by testing it. Where th
 
 | Limitation | Workaround |
 |------------|------------|
-| `reload()` and `reset()` do nothing for `VqDataTable`. | Change the `key` to force a refetch, as in [this example](/composables/use-form-filter-repository#refreshing-a-vqdatatable). |
-| On `VqList`, `reload()` and `reset()` only work while a `VqTableFilter` with the same `id` is mounted, and `reset()` doesn't clear the filter's fields. | Mount a filter, and clear its fields yourself. |
+| `reset()` doesn't clear a filter's fields. | Clear them yourself. |
 | A failed `VqDataTable` request causes an unhandled rejection, and a failed `VqList` request fails silently. Neither fires an event. | Log failures in an axios response interceptor. |
 | Pressing Enter in a `VqTableFilter` field reloads the page. | Pass [`@submit`](/components/data/vq-table-filter#pressing-enter). |
 | A filter's initial values aren't in `VqDataTable`'s first request, or in `VqList`'s if the filter renders after the list. | Render the filter first for lists. For tables, start with empty filters. |
@@ -45,4 +44,4 @@ Known behaviour of the installed version, each confirmed by testing it. Where th
 
 ## Not exported
 
-`MessageQueue`, `useMessageInstance`, `VqDatatableItemAction`, and `useListRepository` exist in the library's source, but aren't public exports of this version. Importing them from `@qnx/vuetify` fails.
+`useListRepository` exists in the library's source, but isn't a public export. Importing it from `@qnx/vuetify` fails.
