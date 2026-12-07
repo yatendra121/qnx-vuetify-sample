@@ -32,7 +32,7 @@ Every other slot goes to `VSnackbarQueue`.
 ## Behaviour
 
 - Each message shows for Vuetify's default 5 seconds, paused while the pointer is over it or it has focus.
-- The action reads Close on the last message, and Next(n) while n more are waiting. Both labels come from the [locale](/composables/set-vq-locale) (`close`, `next`).
+- The action reads Close on the last message, and Next (n) while n more are waiting. Both labels come from the [locale](/composables/set-vq-locale) (`close`, `next`).
 - A message's colour follows its kind: `success`, `info`, `warning` or `error`.
 
 ## useMessageInstance

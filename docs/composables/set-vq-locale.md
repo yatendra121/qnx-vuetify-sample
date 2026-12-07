@@ -19,7 +19,7 @@ Overrides the text the library renders itself. `resetVqLocale` restores the defa
 | `requestErrorMessage` | `Something went wrong. Please try again.` | Failed loads of `VqDataTable` and `VqList`, and `VqDataTableItemAction` |
 | `retry` | `Retry` | The retry button of a failed load |
 | `close` | Vuetify's translation | `VqMessageQueue` |
-| `next` | `Next` | `VqMessageQueue`, as `Next(2)` |
+| `next` | `Next` | `VqMessageQueue`, as `Next (2)` |
 
 Keys whose default is Vuetify's translation follow the app's Vuetify locale until you set them.
 

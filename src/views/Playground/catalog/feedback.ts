@@ -31,11 +31,11 @@ const queue: PlaygroundEntry = {
     component: VqMessageQueue,
     wraps: { name: 'VSnackbarQueue', component: VSnackbarQueue },
     events: [],
-    slots: [{ name: 'actions', scope: '{ props }', description: 'Replaces the Close / Next(n) action.' }],
+    slots: [{ name: 'actions', scope: '{ props }', description: 'Replaces the Close / Next (n) action.' }],
     controls: controls(),
     presets,
     notes: [
-        'A message keeps showing for Vuetify\'s default 5 seconds, paused on hover and focus. The action reads Close on the last message, and Next(n) while n more wait.',
+        'A message keeps showing for Vuetify\'s default 5 seconds, paused on hover and focus. The action reads Close on the last message, and Next (n) while n more wait.',
         'The snackbar is fixed to the window, so it shows at the edge of the page rather than inside the preview. Defaults can be set app-wide with `createVuetify({ defaults: { VqMessageQueue: { ... } } })`.'
     ],
     code: ({ config, controls: defs }) => ({
