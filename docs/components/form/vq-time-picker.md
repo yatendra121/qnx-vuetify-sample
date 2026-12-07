@@ -15,6 +15,26 @@ A validated time input: a read-only `VTextField` that opens Vuetify's `VTimePick
 
 Any other attribute goes to the [`VTextField`](https://vuetifyjs.com/api/v-text-field), such as `label`, `variant` and `clearable`. The field has a `$clock` prepend icon by default.
 
+## Model
+
+`v-model` is optional. It holds an `HH:mm` string, the same value the form has at `name`, and follows it both ways: a change in the field updates your ref, and setting the ref (or `initial-values`, or a form reset) updates the field.
+
+```vue
+<script setup>
+import { ref } from "vue";
+import { VqForm, VqTimePicker } from "@qnx/vuetify";
+
+const opensAt = ref(null);
+</script>
+
+<template>
+  <VqForm action="profile">
+    <VqTimePicker v-model="opensAt" name="opensAt" label="Opens at" />
+  </VqForm>
+  <p>Current value: {{ opensAt }}</p>
+</template>
+```
+
 ## Events and slots
 
 `update:modelValue` fires when the value changes. Other listeners and slots go to the `VTextField`.

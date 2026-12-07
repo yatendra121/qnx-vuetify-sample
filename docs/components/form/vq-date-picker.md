@@ -15,6 +15,26 @@ A validated date input. Wraps Vuetify's `VDateInput`: a text field that opens a 
 
 Any other attribute goes to [`VDateInput`](https://vuetifyjs.com/api/v-date-input): text field props such as `label`, `variant` and `prepend-inner-icon`, and picker props such as `min`, `max`, `color` and `hide-actions`.
 
+## Model
+
+`v-model` is optional. It holds a `YYYY-MM-DD` string, or an array with `multiple`, the same value the form has at `name`, and follows it both ways: a change in the field updates your ref, and setting the ref (or `initial-values`, or a form reset) updates the field.
+
+```vue
+<script setup>
+import { ref } from "vue";
+import { VqForm, VqDatePicker } from "@qnx/vuetify";
+
+const startDate = ref(null);
+</script>
+
+<template>
+  <VqForm action="profile">
+    <VqDatePicker v-model="startDate" name="startDate" label="Start date" />
+  </VqForm>
+  <p>Current value: {{ startDate }}</p>
+</template>
+```
+
 ## Events and slots
 
 `update:modelValue` fires when the value changes. Other listeners and slots go to `VDateInput`.

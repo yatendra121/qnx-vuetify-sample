@@ -15,6 +15,26 @@ Any other attribute goes to [`VFileUpload`](https://vuetifyjs.com/api/v-file-upl
 
 `VFileUpload` is a regular Vuetify component from version 4.1, so no Labs import is needed.
 
+## Model
+
+`v-model` is optional. It holds a `File`, or `File[]` with `multiple`, the same value the form has at `name`, and follows it both ways: a change in the field updates your ref, and setting the ref (or `initial-values`, or a form reset) updates the field.
+
+```vue
+<script setup>
+import { ref } from "vue";
+import { VqForm, VqFileUpload } from "@qnx/vuetify";
+
+const attachments = ref();
+</script>
+
+<template>
+  <VqForm action="profile">
+    <VqFileUpload v-model="attachments" name="attachments" />
+  </VqForm>
+  <p>Current value: {{ attachments ? "File selected" : "No file" }}</p>
+</template>
+```
+
 ## Events and slots
 
 `update:modelValue` fires when the value changes, from the input or from the form. Other listeners and slots go to `VFileUpload`. An `error-messages` attribute is shown after the validation error.

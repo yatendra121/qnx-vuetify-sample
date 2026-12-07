@@ -13,6 +13,26 @@ A one-time password input. Wraps Vuetify's `VOtpInput` and binds to the parent f
 
 Any other attribute goes to [`VOtpInput`](https://vuetifyjs.com/api/v-otp-input), including `length` and `base-color`.
 
+## Model
+
+`v-model` is optional. It holds `string`, the same value the form has at `name`, and follows it both ways: a change in the field updates your ref, and setting the ref (or `initial-values`, or a form reset) updates the field.
+
+```vue
+<script setup>
+import { ref } from "vue";
+import { VqForm, VqOtpInput } from "@qnx/vuetify";
+
+const otp = ref("");
+</script>
+
+<template>
+  <VqForm action="profile">
+    <VqOtpInput v-model="otp" name="otp" :length="6" />
+  </VqForm>
+  <p>Current value: {{ otp }}</p>
+</template>
+```
+
 ## Events and slots
 
 `update:modelValue` fires when the value changes. Other listeners and slots go to `VOtpInput`.

@@ -13,6 +13,26 @@ A validated file input. Wraps Vuetify's `VFileInput` and binds to the parent for
 
 Any other attribute goes to [`VFileInput`](https://vuetifyjs.com/api/v-file-input), including `accept`, `multiple` and `show-size`. For drag and drop, use [`VqFileUpload`](/components/form/vq-file-upload).
 
+## Model
+
+`v-model` is optional. It holds a `File`, or `File[]` with `multiple`, the same value the form has at `name`, and follows it both ways: a change in the field updates your ref, and setting the ref (or `initial-values`, or a form reset) updates the field.
+
+```vue
+<script setup>
+import { ref } from "vue";
+import { VqForm, VqFileInput } from "@qnx/vuetify";
+
+const avatar = ref();
+</script>
+
+<template>
+  <VqForm action="profile">
+    <VqFileInput v-model="avatar" name="avatar" label="Avatar" />
+  </VqForm>
+  <p>Current value: {{ avatar?.name ?? "No file" }}</p>
+</template>
+```
+
 ## Events and slots
 
 `update:modelValue` fires when the value changes. Other listeners and slots go to `VFileInput`.

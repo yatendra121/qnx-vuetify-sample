@@ -15,6 +15,26 @@ A validated autocomplete with static options, or options loaded from your API. W
 
 Any other attribute goes to [`VAutocomplete`](https://vuetifyjs.com/api/v-autocomplete), including `item-title`, `item-value`, `multiple`, and `chips`.
 
+## Model
+
+`v-model` is optional. It holds the selected `item-value`, or an array with `multiple`, the same value the form has at `name`, and follows it both ways: a change in the field updates your ref, and setting the ref (or `initial-values`, or a form reset) updates the field.
+
+```vue
+<script setup>
+import { ref } from "vue";
+import { VqForm, VqAutocomplete } from "@qnx/vuetify";
+
+const role = ref(null);
+</script>
+
+<template>
+  <VqForm action="profile">
+    <VqAutocomplete v-model="role" name="role" label="Role" />
+  </VqForm>
+  <p>Current value: {{ role }}</p>
+</template>
+```
+
 ## Events and slots
 
 `update:modelValue` fires when the value changes, from the input or from the form. Other listeners and slots go to `VAutocomplete`. An `error-messages` attribute is shown after the validation error.

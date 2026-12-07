@@ -13,6 +13,26 @@ A validated checkbox. Wraps Vuetify's `VCheckbox` and binds to the parent form b
 
 Any other attribute goes to [`VCheckbox`](https://vuetifyjs.com/api/v-checkbox), including `label` and `color`.
 
+## Model
+
+`v-model` is optional. It holds `boolean` (or its `true-value` / `false-value`), the same value the form has at `name`, and follows it both ways: a change in the field updates your ref, and setting the ref (or `initial-values`, or a form reset) updates the field.
+
+```vue
+<script setup>
+import { ref } from "vue";
+import { VqForm, VqCheckbox } from "@qnx/vuetify";
+
+const newsletter = ref(false);
+</script>
+
+<template>
+  <VqForm action="profile">
+    <VqCheckbox v-model="newsletter" name="newsletter" label="Send me news" />
+  </VqForm>
+  <p>Current value: {{ newsletter }}</p>
+</template>
+```
+
 ## Events and slots
 
 `update:modelValue` fires when the value changes, from the input or from the form. Other listeners and slots go to `VCheckbox`. An `error-messages` attribute is shown after the validation error.

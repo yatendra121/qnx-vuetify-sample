@@ -15,7 +15,7 @@ The app must already have Vuetify set up. See the [Vuetify installation guide](h
 The 1.0 beta is published under the `next` tag. Without the tag you get the latest stable release (0.9).
 
 ```bash
-pnpm add @qnx/vuetify@next @qnx/composables@next vuetify vee-validate axios pinia
+pnpm add @qnx/vuetify@next @qnx/composables@next @qnx/client@next vuetify vee-validate axios pinia
 ```
 
 These are optional, depending on what you use:
@@ -25,7 +25,7 @@ These are optional, depending on what you use:
 | `yup` | The validation schemas in these docs. Any schema vee-validate accepts also works. |
 | `@tinymce/tinymce-vue` 6.2 or later | [`VqTextEditor`](/components/integration/vq-text-editor) only. |
 
-You no longer need to install `@qnx/client` for its types: `@qnx/composables` 1.0 declares it as a dependency.
+`@qnx/client` gives the typed response classes the events use, such as `ApiResponse` and `isApiErrorResponse`. `@qnx/composables` 1.0 depends on it and re-exports them, so you can import them from either, but with pnpm you can only import from `@qnx/client` when it is in your own `package.json`. See [API Responses](/guide/api-responses).
 
 ## Set up the app
 

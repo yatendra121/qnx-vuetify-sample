@@ -49,6 +49,7 @@ export default defineConfig({
           { text: "Installation", link: "/guide/installation/" },
           { text: "Usage", link: "/guide/usage/" },
           { text: "Server Contract", link: "/guide/server-contract" },
+          { text: "API Responses", link: "/guide/api-responses" },
           { text: "Limitations", link: "/guide/limitations" },
         ],
       },

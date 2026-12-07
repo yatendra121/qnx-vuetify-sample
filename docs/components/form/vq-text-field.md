@@ -13,6 +13,26 @@ A validated single-line text input. Wraps Vuetify's `VTextField` and binds to th
 
 Any other attribute goes to [`VTextField`](https://vuetifyjs.com/api/v-text-field), including `label`, `type`, `variant`, and `clearable`.
 
+## Model
+
+`v-model` is optional. It holds `string`, the same value the form has at `name`, and follows it both ways: a change in the field updates your ref, and setting the ref (or `initial-values`, or a form reset) updates the field.
+
+```vue
+<script setup>
+import { ref } from "vue";
+import { VqForm, VqTextField } from "@qnx/vuetify";
+
+const name = ref("");
+</script>
+
+<template>
+  <VqForm action="profile">
+    <VqTextField v-model="name" name="name" label="Name" />
+  </VqForm>
+  <p>Current value: {{ name }}</p>
+</template>
+```
+
 ## Events and slots
 
 `update:modelValue` fires when the value changes, from the input or from the form. Other listeners and slots go to `VTextField`. An `error-messages` attribute is shown after the validation error.

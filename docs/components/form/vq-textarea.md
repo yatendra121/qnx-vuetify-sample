@@ -13,6 +13,26 @@ A validated multi-line text input. Wraps Vuetify's `VTextarea` and binds to the 
 
 Any other attribute goes to [`VTextarea`](https://vuetifyjs.com/api/v-textarea), including `rows`, `auto-grow`, and `counter`.
 
+## Model
+
+`v-model` is optional. It holds `string`, the same value the form has at `name`, and follows it both ways: a change in the field updates your ref, and setting the ref (or `initial-values`, or a form reset) updates the field.
+
+```vue
+<script setup>
+import { ref } from "vue";
+import { VqForm, VqTextarea } from "@qnx/vuetify";
+
+const bio = ref("");
+</script>
+
+<template>
+  <VqForm action="profile">
+    <VqTextarea v-model="bio" name="bio" label="Bio" />
+  </VqForm>
+  <p>Current value: {{ bio }}</p>
+</template>
+```
+
 ## Events and slots
 
 `update:modelValue` fires when the value changes, from the input or from the form. Other listeners and slots go to `VTextarea`. An `error-messages` attribute is shown after the validation error.

@@ -37,6 +37,27 @@ A CDN lays the files out differently, so set `files-path` too, as in the example
 
 Other attributes go to the editor. It follows the form's `disabled` and `readonly`, and shows its validation error below.
 
+## Model
+
+`v-model` is optional. It holds the editor's HTML `string`, the same value the form has at `name`, and follows it both ways: a change in the field updates your ref, and setting the ref (or `initial-values`, or a form reset) updates the field.
+
+```vue
+<script setup>
+import { ref } from "vue";
+import { VqForm } from "@qnx/vuetify";
+import { VqTextEditor } from "@qnx/vuetify/integrations";
+
+const content = ref("");
+</script>
+
+<template>
+  <VqForm action="profile">
+    <VqTextEditor v-model="content" name="content" label="Content" />
+  </VqForm>
+  <p>Current value: {{ content }}</p>
+</template>
+```
+
 ## Events and slots
 
 `update:modelValue` fires when the value changes, so `v-model` works as on the other fields.

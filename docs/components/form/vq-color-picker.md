@@ -13,6 +13,26 @@ A validated color input. Wraps Vuetify's `VColorInput`: a text field that opens 
 
 Any other attribute goes to [`VColorInput`](https://vuetifyjs.com/api/v-color-input): text field props such as `label` and `variant`, and picker props such as `mode`, `swatches` and `hide-canvas`. The menu has OK and Cancel buttons; `hide-actions` applies the color as it changes instead.
 
+## Model
+
+`v-model` is optional. It holds a color string such as `#1867C0`, the same value the form has at `name`, and follows it both ways: a change in the field updates your ref, and setting the ref (or `initial-values`, or a form reset) updates the field.
+
+```vue
+<script setup>
+import { ref } from "vue";
+import { VqForm, VqColorPicker } from "@qnx/vuetify";
+
+const brandColor = ref("#1867C0");
+</script>
+
+<template>
+  <VqForm action="profile">
+    <VqColorPicker v-model="brandColor" name="brandColor" label="Brand color" />
+  </VqForm>
+  <p>Current value: {{ brandColor }}</p>
+</template>
+```
+
 ## Events and slots
 
 `update:modelValue` fires when the value changes. Other listeners and slots go to `VColorInput`.

@@ -14,7 +14,7 @@ A row button that asks for confirmation, sends a request for that row, shows the
 | `description` | `string` | locale `confirmDeleteDescription` | Text of the confirmation dialog. |
 | `icon` | `string` | a delete icon | Icon of the button. |
 | `tooltip` | `string` | locale `deleteTooltip` | Tooltip and accessible label of the button. |
-| `dialogProps` | `object` | `undefined` | Props for the confirmation `VDialog`, such as `{ maxWidth: 600 }`. |
+| `dialogProps` | `object` | `{ maxWidth: 400 }` | Props for the confirmation `VDialog`, merged over the default `maxWidth: 400`, such as `{ maxWidth: 600 }`. |
 
 Any other attribute goes to the button, a [`VBtn`](https://vuetifyjs.com/api/v-btn). It defaults to `color="primary"`, `variant="text"` and `density="comfortable"`, so it fits a compact row.
 
