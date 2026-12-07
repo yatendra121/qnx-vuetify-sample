@@ -10,7 +10,7 @@ Returns `VqDataTable` with a typed `item` slot prop. It accepts the same [props,
 
 ## Returns
 
-A component. The `item` slot's props are typed as `{ item: TValue; index: number }`.
+A component, typed as `VqDataTableComponent<TValue>`. The `item` slot's props are typed as `{ item: TValue; index: number }`, as are the other row slots of `VDataTableServer`.
 
 ## Example
 
@@ -33,7 +33,7 @@ const headers = collectVqHeaders([
 </script>
 
 <template>
-  <UserTable id="users" action="users" :headers="headers">
+  <UserTable action="users" :headers="headers">
     <template #item="{ item, index }">
       <tr>
         <VqSerialNo :index="index + 1" />

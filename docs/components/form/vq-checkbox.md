@@ -7,20 +7,23 @@ A validated checkbox. Wraps Vuetify's `VCheckbox` and binds to the parent form b
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `name` | `string` | required | The field's key in the form values. |
+| `rules` | `VqFieldRule[]` | `undefined` | Vuetify-style rules, `(value) => true \| "message"`. Ignored when the form has a `validation-schema`. |
+| `validateOn` | `VqValidateOn` | the form's | When this field validates: `"input"`, `"blur"`, or `"submit"`. |
+| `modelValue` | | `undefined` | For `v-model`, which follows the form's value both ways. |
 
 Any other attribute goes to [`VCheckbox`](https://vuetifyjs.com/api/v-checkbox), including `label` and `color`.
 
 ## Events and slots
 
-There are no events of its own. Listeners and slots go to `VCheckbox`. Don't use `v-model`: see [Values and v-model](/guide/usage/#values-and-v-model).
+`update:modelValue` fires when the value changes, from the input or from the form. Other listeners and slots go to `VCheckbox`. An `error-messages` attribute is shown after the validation error.
 
 ## Value
 
-The value is `undefined` until the box is first toggled, then `true` or `false`.
+A lone checkbox starts as `false` (or its `false-value`), so an untouched box is submitted as `false`, not left out. An `initial-values` entry wins. Checkboxes in a group, with `value` or `multiple`, add to a list instead and have no starting value.
 
 ## Required checkbox
 
-Use both `required` and `oneOf`. Yup's `oneOf` alone accepts `undefined`, so a box nobody touched would pass.
+Use `oneOf([true])`, since an unchecked box is `false`.
 
 ```vue
 <script setup>
@@ -28,20 +31,16 @@ import { VqForm, VqCheckbox, VqSubmitBtn } from "@qnx/vuetify";
 import { boolean, object } from "yup";
 
 const schema = object({
-  agree: boolean()
-    .required("You must accept the terms")
-    .oneOf([true], "You must accept the terms"),
+  agree: boolean().oneOf([true], "You must accept the terms"),
 });
 </script>
 
 <template>
-  <VqForm id="terms" action="terms" :validation-schema="schema">
+  <VqForm action="terms" :validation-schema="schema">
     <VqCheckbox name="agree" label="I agree to the terms" />
     <VqSubmitBtn>Continue</VqSubmitBtn>
   </VqForm>
 </template>
 ```
 
-::: warning multipart forms
-With `form-data`, `false` isn't sent to the server. See [multipart/form-data values](/guide/server-contract#multipart-form-data-values).
-:::
+With `form-data`, `false` is sent too. See [multipart/form-data values](/guide/server-contract#multipart-form-data-values).

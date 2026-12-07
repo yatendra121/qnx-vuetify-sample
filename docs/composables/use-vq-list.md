@@ -1,24 +1,22 @@
 # useVqList
 
-Returns `VqList` with a typed `items` slot prop. It accepts the same [props, attributes, and slots](/components/data/vq-list) at runtime.
+Returns `VqList` with typed slot props. It accepts the same [props, attributes, and slots](/components/data/vq-list) at runtime.
 
 ## Type Parameter
 
 | Param | Description |
 |-------|-------------|
-| `TValue` | The type of each list item. |
+| `TItem` | The type of each list item. |
 
 ## Returns
 
-A component. The default slot's props are typed as `{ items: TValue[] }`.
-
-`loadMore`, `loading`, and `finished` are still passed at runtime, but aren't in the type, so using them in a type-checked template is an error. [`VqListLoadMoreBtn`](/components/data/vq-list-load-more-btn) doesn't need them.
+A component, typed as `VqListComponent<TItem>`. The `default` and `load-more` slots get `VqListSlotProps<TItem>`: `items` is `TItem[]`, and `loadMore`, `finished`, `loading` and `error` are typed too.
 
 ## Example
 
 ```vue
 <script setup lang="ts">
-import { useVqList, VqListLoadMoreBtn } from "@qnx/vuetify";
+import { useVqList } from "@qnx/vuetify";
 
 interface Post {
   id: number;
@@ -29,11 +27,13 @@ const PostList = useVqList<Post>();
 </script>
 
 <template>
-  <PostList id="posts" action="posts" :page-size="15">
-    <template #default="{ items }">
+  <PostList action="posts" :page-size="15" :load-more-btn="false">
+    <template #default="{ items, loadMore, finished }">
       <v-list-item v-for="post in items" :key="post.id" :title="post.title" />
-      <VqListLoadMoreBtn />
+      <v-btn v-if="!finished" @click="loadMore">More posts</v-btn>
     </template>
   </PostList>
 </template>
 ```
+
+Call it in `<script setup>`, so the same component is reused across renders.

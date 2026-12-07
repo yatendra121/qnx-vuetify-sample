@@ -1,59 +1,60 @@
 # VqDatePicker
 
-A validated date input: a read-only text field that opens Vuetify's `VDatePicker` in a menu or dialog.
+A validated date input. Wraps Vuetify's `VDateInput`: a text field that opens a date picker in a menu.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `name` | `string` | required | The field's key in the form values. |
-| `label` | `string` | `""` | Label of the text field. |
-| `type` | `boolean` | `false` | `false` opens a menu, `true` opens a dialog. Read once. |
-| `multiple` | `boolean` | `false` | Has no effect in this version. |
+| `multiple` | `boolean \| "range" \| number` | `false` | Pick several dates (`true`), a range (`"range"`), or up to that many dates (a number). The value is then an array. |
+| `dateOnly` | `boolean` | `true` | Store `YYYY-MM-DD` strings. Set it to `false` to store `Date` objects at local midnight. |
+| `rules` | `VqFieldRule[]` | `undefined` | Vuetify-style rules, `(value) => true \| "message"`. Ignored when the form has a `validation-schema`. |
+| `validateOn` | `VqValidateOn` | the form's | When this field validates: `"input"`, `"blur"`, or `"submit"`. |
+| `modelValue` | | `undefined` | For `v-model`, which follows the form's value both ways. |
 
-Any other attribute goes to [`VDatePicker`](https://vuetifyjs.com/api/v-date-picker), **not** the text field. For example `min`, `max`, and `color` work, but `variant` and `prepend-inner-icon` don't.
+Any other attribute goes to [`VDateInput`](https://vuetifyjs.com/api/v-date-input): text field props such as `label`, `variant` and `prepend-inner-icon`, and picker props such as `min`, `max`, `color` and `hide-actions`.
 
 ## Events and slots
 
-There are no events of its own. Listeners and slots go to `VDatePicker`. Don't use `v-model`: see [Values and v-model](/guide/usage/#values-and-v-model).
+`update:modelValue` fires when the value changes. Other listeners and slots go to `VDateInput`.
 
 ## Value
 
-- A picked date is stored as a `Date` at local midnight, and shown as `YYYY-MM-DD`.
-- `initial-values` can be a `Date` or a string.
-- The menu stays open after picking. Click outside to close it.
+A `YYYY-MM-DD` string, such as `2026-12-07`. It's the same date in every time zone, so it reaches the server as the date the user picked. `initial-values` can be such a string or a `Date`.
 
-::: warning Time zones
-- A date-only string such as `2024-03-05` is read as UTC, so it shows as `2024-03-04` west of Greenwich.
-- A `Date` goes into a JSON body as UTC, so a date picked in India, for example, reaches the server as the previous day.
+::: warning dateOnly: false
+A `Date` at local midnight goes into a JSON body as UTC, so anywhere east of Greenwich the server receives the previous day. Keep the default unless you need the object.
+:::
+
+::: info Changed in 1.0
+The picker was a `VDatePicker` in a menu or dialog, set by a `type` prop, and stored a `Date`. It's now `VDateInput`, without `type`, and stores a string.
 :::
 
 ## Example
 
-Use Yup's `date()`, since the value is a `Date`.
-
 ```vue
 <script setup>
 import { VqForm, VqDatePicker, VqSubmitBtn } from "@qnx/vuetify";
-import { date, object } from "yup";
+import { object, string } from "yup";
 
 const schema = object({
-  birthDate: date().required("Date of birth is required"),
+  birthDate: string().required("Date of birth is required"),
 });
 </script>
 
 <template>
-  <VqForm id="profile" action="profile" :validation-schema="schema">
-    <VqDatePicker name="birthDate" label="Date of birth" />
+  <VqForm action="profile" :validation-schema="schema">
+    <VqDatePicker name="birthDate" label="Date of birth" max="2026-12-31" />
     <VqSubmitBtn>Save</VqSubmitBtn>
   </VqForm>
 </template>
 ```
 
-## Dialog with a limit
+## A date range
 
 ```vue
 <template>
-  <VqDatePicker name="eventDate" label="Event date" type min="2026-01-01" />
+  <VqDatePicker name="stay" label="Stay" multiple="range" min="2026-01-01" />
 </template>
 ```

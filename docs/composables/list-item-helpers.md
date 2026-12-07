@@ -1,61 +1,32 @@
 # List item helpers
 
+::: warning Deprecated
+Use `updateItem` and `removeItem` of [`useVqListControls(id)`](/composables/use-vq-list-controls).
+:::
+
 `updateItemKeyValue`, `updateItemValue`, and `deleteItemValue` change rows a `VqDataTable` or `VqList` has already loaded, so you can update the screen without refetching.
 
 ## Parameters
 
-| Function | Parameters | Description |
+| Function | Parameters | Replaced by |
 |----------|------------|-------------|
-| `updateItemKeyValue` | `(listId, itemId, key, value)` | Changes one field of a row. |
-| `updateItemValue` | `(listId, itemId, value)` | Replaces a whole row. |
-| `deleteItemValue` | `(listId, itemId)` | Removes a row. |
+| `updateItemKeyValue` | `(listId, itemId, key, value)` | `useVqListControls(listId).updateItem(itemId, key, value)` |
+| `updateItemValue` | `(listId, itemId, row)` | `useVqListControls(listId).updateItem(itemId, row)` |
+| `deleteItemValue` | `(listId, itemId)` | `useVqListControls(listId).removeItem(itemId)` |
 
-`listId` is the table or list's `id`, with no `_filter` suffix. Rows are found by their `id` property.
-
-## Ids must match exactly
-
-::: danger The wrong id type can delete the wrong row
-Ids are compared with `===`, and when none matches, `deleteItemValue` removes the **last** row and `updateItemKeyValue` throws. So `"1"` won't find a row whose id is the number `1`.
-
-The types declare `itemId` as `string`, so in TypeScript, cast a numeric id rather than converting it with `String()`.
-:::
+`listId` is the table or list's `id`, with no `_filter` suffix. Rows are found by their `id` key, and ids match loosely, so `"1"` finds the row whose id is the number `1`. When no row matches, nothing changes and `Item id not exist` is logged.
 
 ## Example
 
-```vue
-<script setup>
-import { VqDataTable, deleteItemValue, updateItemKeyValue } from "@qnx/vuetify";
-import { useAsyncAxios } from "@qnx/composables/axios";
+```ts
+import { deleteItemValue, updateItemKeyValue, useVqListControls } from "@qnx/vuetify";
 
-const headers = [
-  { title: "Name", key: "name" },
-  { title: "Status", key: "status" },
-  { title: "", key: "actions", sortable: false },
-];
+// Before
+updateItemKeyValue("users", 7, "status", "inactive");
+deleteItemValue("users", 7);
 
-const deactivate = async (user) => {
-  await useAsyncAxios(`users/${user.id}/status`, { method: "PUT", data: { status: "inactive" } });
-  updateItemKeyValue("users", user.id, "status", "inactive");
-};
-
-const remove = async (user) => {
-  await useAsyncAxios(`users/${user.id}`, { method: "DELETE" });
-  deleteItemValue("users", user.id);
-};
-</script>
-
-<template>
-  <VqDataTable id="users" action="users" :headers="headers">
-    <template #item="{ item }">
-      <tr>
-        <td>{{ item.name }}</td>
-        <td>{{ item.status }}</td>
-        <td>
-          <v-btn variant="text" @click="deactivate(item)">Deactivate</v-btn>
-          <v-btn variant="text" color="error" @click="remove(item)">Delete</v-btn>
-        </td>
-      </tr>
-    </template>
-  </VqDataTable>
-</template>
+// After
+const users = useVqListControls("users");
+users.updateItem(7, "status", "inactive");
+users.removeItem(7);
 ```

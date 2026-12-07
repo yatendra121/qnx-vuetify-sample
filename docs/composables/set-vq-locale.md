@@ -1,21 +1,27 @@
 # setVqLocale
 
-Overrides the text the library renders itself. `resetVqLocale` restores the English defaults.
+Overrides the text the library renders itself. `resetVqLocale` restores the defaults.
 
 ## Parameters
 
-`setVqLocale` takes an object with any of these keys, and leaves the others as they are:
+`setVqLocale` takes an object with any of these keys, and leaves the others as they are. Setting a key to `undefined` resets it to its default.
 
 | Key | Default | Used by |
 |-----|---------|---------|
 | `submit` | `Submit` | `VqSubmitBtn` |
-| `loadMore` | `Load More` | `VqListLoadMoreBtn` |
-| `confirmTitle` | `Confirmation` | No exported component in this version |
-| `confirmDeleteDescription` | `Are you sure to want delete this record?` | No exported component in this version |
-| `confirm` | `Confirm` | No exported component in this version |
-| `cancel` | `Cancel` | No exported component in this version |
-| `changeStatusTooltip` | `Change Status` | No exported component in this version |
-| `submitErrorMessage` | `Please check input values.` | No exported component in this version |
+| `loadMore` | Vuetify's translation | `VqList`'s button, `VqListLoadMoreBtn` |
+| `confirmTitle` | `Confirmation` | `VqDataTableItemAction` dialog title |
+| `confirmDeleteDescription` | `Are you sure you want to delete this record?` | `VqDataTableItemAction` dialog text |
+| `confirm` | `Confirm` | `VqDataTableItemAction` dialog |
+| `cancel` | Vuetify's translation | `VqDataTableItemAction` dialog |
+| `deleteTooltip` | `Delete` | `VqDataTableItemAction` tooltip and label |
+| `submitErrorMessage` | `Please check input values.` | `VqDataTableItemAction`, for an error body without a message |
+| `requestErrorMessage` | `Something went wrong. Please try again.` | Failed loads of `VqDataTable` and `VqList`, and `VqDataTableItemAction` |
+| `retry` | `Retry` | The retry button of a failed load |
+| `close` | Vuetify's translation | `VqMessageQueue` |
+| `next` | `Next` | `VqMessageQueue`, as `Next(2)` |
+
+Keys whose default is Vuetify's translation follow the app's Vuetify locale until you set them.
 
 ## Example
 
@@ -24,9 +30,15 @@ The change is reactive, so mounted components update.
 ```ts
 import { setVqLocale, resetVqLocale } from "@qnx/vuetify";
 
-setVqLocale({ submit: "Enviar", loadMore: "Cargar más" });
+setVqLocale({ submit: "Enviar", requestErrorMessage: "Algo salió mal." });
 
 resetVqLocale();
 ```
 
+The same object can be passed when installing the plugin, as `app.use(VqVuetify, { locale: { ... } })`.
+
 The TypeScript type of the argument's full shape is exported as `VqLocale`.
+
+::: info Changed in 1.0
+`changeStatusTooltip` was removed. `deleteTooltip`, `requestErrorMessage`, `retry`, `close` and `next` are new.
+:::

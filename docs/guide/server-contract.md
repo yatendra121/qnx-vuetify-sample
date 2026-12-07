@@ -1,22 +1,43 @@
 # Server Contract
 
-What the components send and the response shapes they expect. Requests go through the axios instance you set with [`AxiosPlugin.setInstance`](/guide/installation/#set-up-the-app).
+What the components send and the response shapes they expect. Requests go through the axios instance you set with [`setAxiosInstance`](/guide/installation/#point-requests-at-your-api). The bodies match what [`@qnx/response`](https://www.npmjs.com/package/@qnx/response) sends.
 
-## VqDataTable
+## Pagination and sorting
 
-**Request:** the method from the `method` prop, with this query:
+### VqDataTable
+
+**Request:** the `method` prop (default `GET`), with this query:
 
 ```
-users?search=abc&page=1&itemsPerPage=10&sortBy[0][name]=asc
+users?status=active&search=abc&page=1&itemsPerPage=10&sortBy[0][name]=asc
 ```
 
-The brackets are percent-encoded on the wire. Filter values come first, then `page` and `itemsPerPage`, then one `sortBy[n][column]=asc|desc` for each sorted column.
+The brackets are percent-encoded on the wire. The order is: the [`VqTableFilter`](/components/data/vq-table-filter) values, then the `params` prop, then the `search` prop, then `page` and `itemsPerPage`, then one `sortBy[n][column]=asc|desc` for each sorted column. Empty values (`""`, `null`, `undefined`) are left out.
 
-::: warning Default sort
-`sortBy` defaults to `name` ascending, so the request always sorts by `name` unless you set the prop, even if your data has no such column.
+`sortBy` defaults to `[]`, so nothing is sorted until the user clicks a column or you set the prop.
+
+### VqList
+
+**Request:** the `method` prop (default `GET`), with the filter values, `params` and `search`, then `page` and `page_size`:
+
+```
+posts?search=abc&page=1&page_size=10
+```
+
+::: tip Different names
+`VqDataTable` sends `itemsPerPage`, and `VqList` sends `page_size`. If one endpoint serves both, accept both names.
 :::
 
-**Response:**
+### The page response
+
+Both read a page in either shape:
+
+```json
+{
+  "data": [{ "id": 1, "name": "Asha" }],
+  "total": 37
+}
+```
 
 ```json
 {
@@ -27,35 +48,19 @@ The brackets are percent-encoded on the wire. Filter values come first, then `pa
 }
 ```
 
-## VqList
-
-**Request:** always `GET`:
-
-```
-posts?page=1&page_size=10&search=abc
-```
-
-**Response:** the same shape as `VqDataTable`. `finished` becomes `true` once `page_size × page` reaches `total`.
+The first is what `@qnx/response` 1.0 sends; the second is the shape earlier versions documented. Without a `total`, a page shorter than the page size is taken as the last one.
 
 ## VqAutocomplete
 
-**Request:** when `action` is set, the component makes one request with axios's default method, `GET`, with no query.
+**Request:** when `action` is set, one `GET` with no query. It is sent again when `action` changes.
 
-**Response:** the options are read from `data.data`:
-
-```json
-{
-  "data": {
-    "data": [{ "id": 1, "name": "India" }]
-  }
-}
-```
+**Response:** the options are read like a page, without a total: `{ "data": [...] }` or `{ "data": { "data": [...] } }`.
 
 ## VqForm
 
 **Request:** the `method` prop (default `POST`) with the form values as a JSON body. With `form-data`, the body is `multipart/form-data` instead.
 
-**Success (2xx):** any body. `submited-success` wraps it in an `ApiResponse`:
+**Success (2xx):** any body. The `success` event wraps it in an `ApiResponse`:
 
 ```json
 {
@@ -72,17 +77,26 @@ posts?page=1&page_size=10&search=abc
 | `getError()` | `error` |
 | `getErrorCode()` | `errorCode` |
 
-**Validation failure (`400` or `422`):** `errors` is keyed by field name.
+**Error body:** a `400` or `422`, or any status whose body has an `errorCode`. `errors` is keyed by field name, each a message or a list of messages. They are shown on the matching fields, and the `error` event fires.
 
 ```json
 {
   "message": "The given data was invalid.",
+  "errorCode": "VALIDATION_ERROR",
   "errors": {
-    "email": "This email is already registered."
+    "email": ["This email is already registered."]
   }
 }
 ```
 
+Any other failure, such as a network error or a `5xx` without an `errorCode`, fires `request-error`.
+
 ### multipart/form-data values
 
-With `form-data`, nested values use bracket keys such as `address[city]` and `tags[0]`. `null`, `undefined`, `""`, `0`, and `false` are all left out of the request, so an unchecked checkbox or a quantity of `0` never reaches the server. Use a JSON body if you need to send them.
+With `form-data`, nested values use bracket keys such as `address[city]` and `tags[0]`. `0` and `false` are sent, so an unchecked [`VqCheckbox`](/components/form/vq-checkbox) reaches the server as `false`. `""`, `NaN`, `null` and `undefined` are left out. A `Date` is sent as an ISO string, and a `File` as a file part.
+
+## VqDataTableItemAction
+
+**Request:** the `method` prop (default `DELETE`) to `{action}/{itemId}`, with no body. The id is URL-encoded.
+
+**Response:** on success, the body's `message` is shown through [`VqMessageQueue`](/components/feedback/vq-message-queue), and the table or list reloads. On failure, the error body's `error` or `message` is shown, or the locale's `requestErrorMessage` when there is no body.

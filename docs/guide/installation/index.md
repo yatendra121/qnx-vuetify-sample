@@ -2,76 +2,96 @@
 
 ## Requirements
 
-- Vue 3.5 and Vuetify 4.1 or later.
-- An app that already has Vuetify set up. See the [Vuetify installation guide](https://vuetifyjs.com/en/getting-started/installation/).
+| Requirement | Version |
+|-------------|---------|
+| Node.js | `^20.19` or `>=22.12` |
+| Vue | `^3.5.2` |
+| Vuetify | `^4.1` |
+
+The app must already have Vuetify set up. See the [Vuetify installation guide](https://vuetifyjs.com/en/getting-started/installation/).
 
 ## Install the packages
 
+The 1.0 beta is published under the `next` tag. Without the tag you get the latest stable release (0.9).
+
 ```bash
-pnpm add @qnx/vuetify @qnx/composables vuetify vee-validate axios pinia
+pnpm add @qnx/vuetify@next @qnx/composables@next vuetify vee-validate axios pinia
 ```
 
-These are also required or optional peer dependencies, depending on what you use:
+These are optional, depending on what you use:
 
 | Package | Needed for |
 |---------|------------|
 | `yup` | The validation schemas in these docs. Any schema vee-validate accepts also works. |
-| `@tinymce/tinymce-vue` | [`VqTextEditor`](/components/integration/vq-text-editor) only. |
-| `@qnx/client` (dev) | TypeScript only. The types of `@qnx/composables` 0.8.1 re-export it without declaring it, so `ApiResponse` types don't resolve without it. |
+| `@tinymce/tinymce-vue` 6.2 or later | [`VqTextEditor`](/components/integration/vq-text-editor) only. |
 
-```bash
-pnpm add yup
-pnpm add -D @qnx/client
-```
-
-::: warning Pinia version
-The installed `@qnx/vuetify` declares `pinia` 3 as a peer, so your package manager may warn if you use Pinia 4. This sample runs on Pinia 4 without problems.
-:::
+You no longer need to install `@qnx/client` for its types: `@qnx/composables` 1.0 declares it as a dependency.
 
 ## Set up the app
-
-Three things must be in place before a `Vq*` component renders: Vuetify, Pinia, and an axios instance.
 
 ```typescript
 // main.ts
 import { createApp } from "vue";
-import { createPinia } from "pinia";
 import { createVuetify } from "vuetify";
-import axios from "axios";
-import vqVuetify from "@qnx/vuetify";
-import { AxiosPlugin } from "@qnx/composables/axios";
+import VqVuetify from "@qnx/vuetify";
 import "vuetify/styles";
 import App from "./App.vue";
-
-// Every Vq* request goes through this instance. Relative `action` values
-// resolve against its baseURL, and this is where to add auth interceptors.
-AxiosPlugin.setInstance(axios.create({ baseURL: "https://api.example.com/" }));
+import "./plugins/axios";
 
 createApp(App)
   .use(createVuetify())
-  .use(createPinia())
-  .use(vqVuetify) // Optional: registers every Vq* component globally
+  .use(VqVuetify) // registers every Vq* component, and Pinia if the app has none
   .mount("#app");
 ```
 
-Without the `vqVuetify` plugin, import each component where you use it. The plugin doesn't register `VqTextEditor`, which comes from a [separate entry point](/components/integration).
+The plugin installs Pinia only when the app has none, so `app.use(createPinia())` before it is fine too. It takes `VqPluginOptions`, whose `locale` overrides the built-in strings (see [setVqLocale](/composables/set-vq-locale)):
+
+```typescript
+app.use(VqVuetify, { locale: { submit: "Save" } });
+```
+
+Without the plugin, import each component where you use it, and install Pinia yourself. The plugin doesn't register `VqTextEditor`, which comes from a [separate entry point](/components/integration).
 
 ::: tip Vuetify components in your templates
 The `v-*` components in these examples need the usual Vuetify setup: `vite-plugin-vuetify` with `autoImport: true`, or `components` passed to `createVuetify`.
 :::
 
-## Handle expired sessions
+## Point requests at your API
 
-A `401` response calls one global handler, which you can set once at startup:
+Every `Vq*` request goes through the axios instance you pass to `setAxiosInstance` from `@qnx/composables`. Until you set one, axios itself is used.
 
 ```typescript
-import { setHandleUnauthenticated } from "@qnx/composables/axios";
+// plugins/axios.ts
+import axios from "axios";
+import { setAxiosInstance } from "@qnx/composables";
+
+export const api = axios.create({
+  baseURL: "https://api.example.com/",
+  headers: { Accept: "application/json" },
+});
+setAxiosInstance(api);
+```
+
+A relative `action` such as `"users"` resolves against the instance's `baseURL`. There is one instance for the whole app, so put per-request data, such as the user's token, in a request interceptor.
+
+## Handle expired sessions
+
+The components treat a `401` like any other failed request. Redirect to the login page in a response interceptor:
+
+```typescript
+import axios from "axios";
+import { api } from "./plugins/axios";
 import router from "./router";
 
-setHandleUnauthenticated(() => {
-  router.push("/login");
+api.interceptors.response.use(undefined, (error) => {
+  if (axios.isAxiosError(error) && error.response?.status === 401) void router.push("/login");
+  return Promise.reject(error);
 });
 ```
+
+::: info Changed in 1.0
+`AxiosPlugin.setInstance` and `setHandleUnauthenticated` from `@qnx/composables/axios` are gone. Use `setAxiosInstance` and an interceptor, as above.
+:::
 
 ## Server-side rendering
 

@@ -18,7 +18,7 @@ const schema = object({
 </script>
 
 <template>
-  <VqForm id="invite" action="users/invite" :validation-schema="schema">
+  <VqForm action="users/invite" :validation-schema="schema">
     <VqTextField name="name" label="Name" prepend-inner-icon="mdi-account" />
     <VqAutocomplete name="role" label="Role" :items="['Admin', 'Editor', 'Viewer']" />
     <VqSubmitBtn>Invite</VqSubmitBtn>
@@ -26,69 +26,112 @@ const schema = object({
 </template>
 ```
 
+Every field also takes:
+
+| Prop | Description |
+|------|-------------|
+| `rules` | Vuetify-style rules, `VqFieldRule[]`: each a function returning `true` or a message. Use them in a form without a `validation-schema`; a form with one ignores them and logs a warning. |
+| `validate-on` | When this field validates, overriding the form's. |
+| `error-messages` | Extra messages shown after the field's validation error. |
+
 ## When validation runs
 
-Fields validate **only when the form is submitted**. Blurring or typing doesn't validate, and an error stays on screen until the next submit, even after the value is corrected.
-
-## Values and v-model
-
-Don't use `v-model` on a field. The form owns the value, so `v-model` only changes what the input displays: in testing, a field showed `hello` from `v-model` while the form submitted an empty value.
-
-Set starting values with `initial-values` on [`VqForm`](/components/form/vq-form). To read or change values while the form is open, use vee-validate's composables in a component **inside** the form:
+By default fields validate **on submit**. Set `validate-on` on `VqForm` (or on one field) to validate earlier. The values are `VqValidateOn`: `"input"`, `"blur"`, or `"submit"`.
 
 ```vue
-<!-- FormSummary.vue, rendered inside VqForm -->
 <script setup>
-import { useFormContext, useFormValues } from "vee-validate";
+import { VqForm, VqTextField } from "@qnx/vuetify";
 
-const values = useFormValues();
-const { setFieldValue } = useFormContext();
+const required = (value) => !!value || "Email is required";
 </script>
 
 <template>
-  <p>Name: {{ values.name }}</p>
-  <v-btn @click="setFieldValue('name', 'Asha')">Use default name</v-btn>
+  <VqForm action="users" validate-on="blur">
+    <VqTextField name="email" label="Email" :rules="[required]" />
+  </VqForm>
+</template>
+```
+
+After a field shows an error, it validates again on every change, so the error clears as soon as the value is fixed.
+
+## Values and v-model
+
+The form owns the values. Set starting values with `initial-values` on [`VqForm`](/components/form/vq-form). `v-model` on a field is two-way: it shows the form's value and writes to it, so you can use it when a parent needs the value.
+
+```vue
+<script setup>
+import { ref } from "vue";
+import { VqForm, VqTextField } from "@qnx/vuetify";
+
+const name = ref("Asha");
+</script>
+
+<template>
+  <VqForm action="users">
+    <VqTextField v-model="name" name="name" label="Name" />
+  </VqForm>
+  <p>Hello, {{ name }}</p>
+</template>
+```
+
+The default slot of `VqForm` gives `values`, `errors`, `meta` and `loading` (`VqFormSlotProps`), and a template ref gives methods such as `setFieldValue` and `reset` (`VqFormExposed`):
+
+```vue
+<script setup>
+import { ref } from "vue";
+import { VqForm, VqTextField, VqSubmitBtn } from "@qnx/vuetify";
+
+const form = ref();
+</script>
+
+<template>
+  <VqForm ref="form" v-slot="{ values, loading }" action="users">
+    <VqTextField name="name" label="Name" />
+    <p>Name: {{ values.name }}</p>
+    <v-btn :disabled="loading" @click="form.setFieldValue('name', 'Asha')">Use default name</v-btn>
+    <VqSubmitBtn />
+  </VqForm>
 </template>
 ```
 
 ## After submitting
 
-`VqForm` reports each outcome differently:
+`VqForm` fires one event for each outcome:
 
-| Outcome | What happens |
-|---------|--------------|
-| Client validation fails | Errors appear on the fields, and no request is sent. No event fires. |
-| Success (2xx) | `submited-success` fires with an `ApiResponse`. |
-| `400` or `422` | The response's `errors` are set on the fields, and `submited-error` fires. |
-| `401` | The [`setHandleUnauthenticated`](/guide/installation/#handle-expired-sessions) handler runs. No event fires. |
-| Anything else, or no response | Unhandled promise rejection. No event fires. See the workaround below. |
+| Outcome | Event |
+|---------|-------|
+| Client validation fails | `invalid`, with vee-validate's `InvalidSubmissionContext`. No request is sent. |
+| Success (2xx) | `success`, with an `ApiResponse`. |
+| `400` or `422`, or an error body with an `errorCode` at any status | The response's `errors` are set on the fields, and `error` fires with an `ApiResponse`. |
+| Anything else: a network error, or a `5xx` without an `errorCode` | `request-error`, with the `Error`. |
 
-To handle every failure, pass `error-response-handler`. It replaces the built-in error handling, so you also take over setting field errors:
+A `401` follows the same rules. To redirect to the login page, use an [axios interceptor](/guide/installation/#handle-expired-sessions).
+
+While a request is in flight, the form is busy: pressing Enter doesn't submit again, and every `VqSubmitBtn` for the form shows a spinner.
 
 ```vue
 <script setup>
 import { VqForm, VqTextField, VqSubmitBtn } from "@qnx/vuetify";
 
-const onFailure = (error, { setErrors }) => {
-  if (error.response?.status === 422) {
-    setErrors(error.response.data.errors);
-    return;
-  }
-  console.error("Request failed", error);
-};
+const onSaved = (response) => console.log(response.getMessage());
+const onFailed = (error) => console.error("Request failed", error);
 </script>
 
 <template>
-  <VqForm id="safe-form" action="users" :error-response-handler="onFailure">
+  <VqForm action="users" @success="onSaved" @request-error="onFailed">
     <VqTextField name="name" label="Name" />
     <VqSubmitBtn />
   </VqForm>
 </template>
 ```
 
-## Resetting after success
+::: info Changed in 1.0
+The events were `submited-success` and `submited-error`, and other failures fired nothing. They are now `success`, `error`, `invalid` and `request-error`.
+:::
 
-`success-response-handler` receives vee-validate's submission actions, which include `resetForm`. It replaces the `submited-success` event.
+## Handling the response yourself
+
+`success-response-handler` replaces the `success` event, and `error-response-handler` replaces the built-in error handling, so with it you also take over setting field errors. Both receive vee-validate's submission actions, which include `resetForm` and `setErrors`.
 
 ```vue
 <script setup>
@@ -101,7 +144,7 @@ const onSaved = (response, { resetForm }) => {
 </script>
 
 <template>
-  <VqForm id="note" action="notes" :success-response-handler="onSaved">
+  <VqForm action="notes" :success-response-handler="onSaved">
     <VqTextField name="body" label="Note" />
     <VqSubmitBtn>Add</VqSubmitBtn>
   </VqForm>
@@ -110,36 +153,27 @@ const onSaved = (response, { resetForm }) => {
 
 ## Tables, lists, and filters
 
-Give a filter and a table or list the same `id` to connect them. Changing a filter field refetches from page 1.
+Give a filter and a table or list the same `id` to connect them. Changing a filter field refetches from page 1. Pressing Enter in a filter field doesn't reload the page.
 
 ```vue
 <script setup>
-import { VqDataTable, VqSerialNo, VqTableFilter, VqTextField, collectVqHeaders } from "@qnx/vuetify";
+import { VqDataTable, VqTableFilter, VqTextField } from "@qnx/vuetify";
 
-const headers = collectVqHeaders([
+const headers = [
   { title: "Name", key: "name" },
   { title: "Email", key: "email" },
-]);
-
-// Without an onSubmit, pressing Enter in a filter field reloads the page.
-const ignoreSubmit = () => {};
+];
 </script>
 
 <template>
-  <VqTableFilter id="users" @submit="ignoreSubmit">
+  <VqTableFilter id="users">
     <VqTextField name="search" label="Search" />
   </VqTableFilter>
 
-  <VqDataTable id="users" action="users" :headers="headers">
-    <template #item="{ item, index }">
-      <tr>
-        <VqSerialNo :index="index + 1" />
-        <td>{{ item.name }}</td>
-        <td>{{ item.email }}</td>
-      </tr>
-    </template>
-  </VqDataTable>
+  <VqDataTable id="users" action="users" :headers="headers" serial-no />
 </template>
 ```
+
+`serial-no` adds a numbered first column that follows the page. To reload or change rows from elsewhere, use [`useVqListControls`](/composables/use-vq-list-controls) with the same `id`.
 
 Your API has to return the [expected response shape](/guide/server-contract).

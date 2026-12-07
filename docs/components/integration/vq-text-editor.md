@@ -4,38 +4,42 @@ A TinyMCE rich text editor bound to the parent form by `name`. It's exported fro
 
 ## Setup
 
-TinyMCE isn't bundled. The component loads its script at runtime from `baseUrl` + `filesPath`.
+TinyMCE isn't bundled. The component loads its script at runtime from `baseUrl` joined to `filesPath` with one slash, so a trailing slash on `baseUrl` is optional.
 
 ```bash
 pnpm add @tinymce/tinymce-vue
 ```
 
+By default the script loads from `/static/tinymce/tinymce.min.js` on your app's own origin, so self-hosting needs no setup. To load it from elsewhere, set the base URL once:
+
 ```typescript
 import { setConfig } from "@qnx/vuetify/integrations";
 
-// The trailing slash is required: the two parts are joined as they are.
-setConfig({ baseUrl: "https://cdnjs.cloudflare.com/ajax/libs/tinymce/7.9.1/" });
+setConfig({ baseUrl: "/tinymce" });
 ```
 
-Without this, `baseUrl` is `http://localhost:3000/`, which only works in local development if you serve TinyMCE yourself. To self-host, serve it from `<baseUrl>static/tinymce/tinymce.min.js`, the default `filesPath`.
+A CDN lays the files out differently, so set `files-path` too, as in the example below.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `name` | `string` | required | The field's key in the form values. |
+| `label` | `string` | `""` | Label shown above the editor, as a Vuetify `VLabel`. |
+| `placeholder` | `string` | `""` | Shown while the editor is empty. |
 | `height` | `number` | `250` | Editor height in pixels. |
-| `isDark` | `boolean` | `false` | Uses the dark skin and content style. |
-| `baseUrl` | `string` | The `setConfig` value | Where TinyMCE is hosted, with a trailing slash. |
+| `isDark` | `boolean` | the Vuetify theme's | Uses TinyMCE's dark skin and content style. By default it follows the current Vuetify theme. |
+| `baseUrl` | `string` | the `setConfig` value | Where TinyMCE is hosted. |
 | `filesPath` | `string` | `"static/tinymce/tinymce.min.js"` | Path of the script, relative to `baseUrl`. |
-| `label` | `string` | `""` | Has no effect in this version. |
-| `placeholder` | `string` | `""` | Has no effect in this version. |
+| `init` | `VqTextEditorInit` | `undefined` | Extra TinyMCE options, merged over the defaults, such as `{ menubar: false }`. |
+| `rules` | `VqFieldRule[]` | `undefined` | Vuetify-style rules. Ignored when the form has a `validation-schema`. |
+| `validateOn` | `VqValidateOn` | the form's | When this field validates. |
 
-Other attributes aren't passed to the editor.
+Other attributes go to the editor. It follows the form's `disabled` and `readonly`, and shows its validation error below.
 
 ## Events and slots
 
-None. Don't use `v-model`: see [Values and v-model](/guide/usage/#values-and-v-model).
+`update:modelValue` fires when the value changes, so `v-model` works as on the other fields.
 
 ## Value
 
@@ -55,19 +59,23 @@ const schema = object({
 </script>
 
 <template>
-  <VqForm id="post" action="posts" :validation-schema="schema">
-    <p class="text-subtitle-2 mb-2">Content</p>
+  <VqForm action="posts" :validation-schema="schema">
     <VqTextEditor
       name="content"
+      label="Content"
+      placeholder="Write your post"
       :height="400"
-      base-url="https://cdnjs.cloudflare.com/ajax/libs/tinymce/7.9.1/"
+      base-url="https://cdnjs.cloudflare.com/ajax/libs/tinymce/7.9.1"
       files-path="tinymce.min.js"
+      :init="{ license_key: 'gpl' }"
     />
     <VqSubmitBtn>Publish</VqSubmitBtn>
   </VqForm>
 </template>
 ```
 
-## Limitations
+## License key
 
-The built-in plugin list includes `template`, which TinyMCE 7 removed. With TinyMCE 7, the browser logs a failed request for that plugin, but the editor still works.
+A self-hosted or CDN copy of TinyMCE 7 without a license key shows an evaluation notice. Pass `license_key: 'gpl'` in `init` for the open-source licence, or your commercial key.
+
+The default plugin list has only free TinyMCE 7 plugins. Override it with `init.plugins`.

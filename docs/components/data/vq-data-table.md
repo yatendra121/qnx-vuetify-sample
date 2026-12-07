@@ -18,27 +18,45 @@ The demo uses an in-browser mock API.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | `string` | required | Identifies the table. A `VqTableFilter` with the same `id` filters it. |
-| `action` | `string` | required | URL to fetch from. See the [Server Contract](/guide/server-contract#vqdatatable). |
-| `method` | `string` | `"GET"` | HTTP method. |
-| `page` | `number` | `1` | Starting page. |
-| `itemsPerPage` | `number` | `10` | Starting page size. |
-| `sortBy` | `{ key, order }[]` | `[{ key: "name", order: "asc" }]` | Starting sort. Set this if your data has no `name` column. |
+| `id` | `string` | generated | Needed only to link the table: a `VqTableFilter` with the same `id` filters it, and [`useVqListControls(id)`](/composables/use-vq-list-controls) reloads it or changes its rows. |
+| `action` | `string` | required | URL to fetch from. See the [Server Contract](/guide/server-contract#vqdatatable). A change refetches from page 1. |
+| `method` | `HttpMethod` | `"GET"` | HTTP method. |
+| `page` | `number` | `1` | Page shown first. A later change moves the table to that page. |
+| `itemsPerPage` | `number` | `10` | Rows per page. |
+| `sortBy` | `{ key, order }[]` | `[]` | Starting sort. The user can change it from the column headers. |
+| `search` | `string` | `undefined` | Sent as `search`. A change refetches from page 1, after `filterDebounce`. |
+| `params` | `object` | `undefined` | Extra query values sent with every request, such as `{ status: "active" }`. A change refetches from page 1. |
+| `filterDebounce` | `number` | `0` | Delay in ms before a filter or `search` change refetches. |
+| `serialNo` | `boolean` | `false` | Adds a first `#` column numbering the rows across pages. Needs `headers`. |
+| `loadingColor` | `string` | `"primary"` | Colour of the progress bar while a page loads. |
+| `modelValue` | `unknown[]` | `undefined` | The selected rows' `item-value`s, for `v-model` with `show-select`. |
+| `keepSelection` | `boolean` | `false` | Keeps the selection when a filter, `search`, `params` or `action` changes. By default it's cleared then. |
 
-`page`, `itemsPerPage`, `sortBy`, and `id` are only read once. Any other attribute goes to [`VDataTableServer`](https://vuetifyjs.com/api/v-data-table-server), including `headers`.
+Any other attribute goes to [`VDataTableServer`](https://vuetifyjs.com/api/v-data-table-server), including `headers`, `show-select` and `item-value`. `filterDebounce` and `loadingColor` can also be set app-wide with `createVuetify({ defaults: { VqDataTable: { ... } } })`.
 
 ## Events
 
-There are no events of its own. Listeners go to `VDataTableServer`, such as `@update:options`. A failed request fires no event: see [Limitations](/guide/limitations#tables-and-lists).
+| Event | Payload | Fires when |
+|-------|---------|------------|
+| `error` | `unknown` | A request failed. A request superseded by a newer one doesn't emit. |
+| `update:modelValue` | `unknown[]` | The selection changed. |
+
+Other listeners go to `VDataTableServer`, such as `@update:options`.
 
 ## Slots
 
-All slots go to `VDataTableServer`. The one you'll use most is `item`, which renders a row:
+| Slot | Props | Description |
+|------|-------|-------------|
+| `error` | `VqLoadErrorSlotProps` | Replaces the message and Retry button shown when a page fails to load. Gets `{ error, retry, props }`. |
+
+Every other slot goes to `VDataTableServer`. The one you'll use most is `item`, which renders a row:
 
 | Slot prop | Description |
 |-----------|-------------|
 | `item` | The row object from your API. |
 | `index` | The row's position on the current page, starting at `0`. |
+
+For an action button in each row, see [`VqDataTableItemAction`](/components/data/vq-data-table-item-action).
 
 ## Basic example
 
@@ -53,13 +71,15 @@ const headers = [
 </script>
 
 <template>
-  <VqDataTable id="users" action="users" :headers="headers" />
+  <VqDataTable action="users" :headers="headers" serial-no />
 </template>
 ```
 
-Without an `item` slot, cells come from each header's `key`.
+Without an `item` slot, cells come from each header's `key`, and `serial-no` adds the `#` column.
 
 ## Custom rows and filters
+
+With an `item` slot, render [`VqSerialNo`](/components/data/vq-serial-no) yourself.
 
 ```vue
 <script setup>
@@ -69,12 +89,10 @@ const headers = collectVqHeaders([
   { title: "Name", key: "name" },
   { title: "Status", key: "status" },
 ]);
-
-const ignoreSubmit = () => {};
 </script>
 
 <template>
-  <VqTableFilter id="members" @submit="ignoreSubmit">
+  <VqTableFilter id="members">
     <VqTextField name="search" label="Search" />
   </VqTableFilter>
 

@@ -2,6 +2,10 @@
 
 A table cell that shows a row number. It renders a `<td>` for use in an `item` slot of `VqDataTable`.
 
+::: tip Without an item slot
+`<VqDataTable serial-no>` adds a numbered `#` column by itself, counting across pages. Use `VqSerialNo` only when you render the rows yourself.
+:::
+
 ## Props
 
 | Prop | Type | Default | Description |
@@ -20,7 +24,7 @@ const headers = collectVqHeaders([{ title: "Name", key: "name" }]);
 </script>
 
 <template>
-  <VqDataTable id="users" action="users" :headers="headers">
+  <VqDataTable action="users" :headers="headers">
     <template #item="{ item, index }">
       <tr>
         <VqSerialNo :index="index + 1" />
@@ -49,7 +53,7 @@ const onOptions = ({ page, itemsPerPage }) => {
 </script>
 
 <template>
-  <VqDataTable id="users" action="users" :headers="headers" @update:options="onOptions">
+  <VqDataTable action="users" :headers="headers" @update:options="onOptions">
     <template #item="{ item, index }">
       <tr>
         <VqSerialNo :index="offset + index + 1" />

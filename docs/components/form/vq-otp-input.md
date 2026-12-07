@@ -7,45 +7,28 @@ A one-time password input. Wraps Vuetify's `VOtpInput` and binds to the parent f
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `name` | `string` | required | The field's key in the form values. |
+| `rules` | `VqFieldRule[]` | `undefined` | Vuetify-style rules, `(value) => true \| "message"`. Ignored when the form has a `validation-schema`. |
+| `validateOn` | `VqValidateOn` | the form's | When this field validates: `"input"`, `"blur"`, or `"submit"`. |
+| `modelValue` | | `undefined` | For `v-model`, which follows the form's value both ways. |
 
-Any other attribute goes to [`VOtpInput`](https://vuetifyjs.com/api/v-otp-input), including `length`. `base-color` defaults to `primary`.
+Any other attribute goes to [`VOtpInput`](https://vuetifyjs.com/api/v-otp-input), including `length` and `base-color`.
 
 ## Events and slots
 
-There are no events of its own. Listeners and slots go to `VOtpInput`. Don't use `v-model`: see [Values and v-model](/guide/usage/#values-and-v-model).
+`update:modelValue` fires when the value changes. Other listeners and slots go to `VOtpInput`.
 
 ## Value
 
-A string. It starts as `""`, and the component clears any value from `initial-values` when it's created.
+A string. A value from `initial-values` is kept.
 
-::: warning Errors aren't displayed
-`VOtpInput` has no place for messages, so a validation failure stops the submit with nothing on screen. Show the error yourself, as in the example below.
-:::
+## Validation
 
-## Example with a visible error
-
-Show the message from a small component rendered inside the form:
-
-```vue
-<!-- OtpField.vue, rendered inside VqForm -->
-<script setup>
-import { VqOtpInput } from "@qnx/vuetify";
-import { useFieldError } from "vee-validate";
-
-const error = useFieldError("otp");
-</script>
-
-<template>
-  <VqOtpInput name="otp" :length="6" />
-  <p v-if="error" class="text-error text-caption">{{ error }}</p>
-</template>
-```
+`VOtpInput` has no message area of its own, so `VqOtpInput` adds one below the boxes, linked to the input for screen readers. The validation error, and any `error-messages`, show there.
 
 ```vue
 <script setup>
-import { VqForm, VqSubmitBtn } from "@qnx/vuetify";
+import { VqForm, VqOtpInput, VqSubmitBtn } from "@qnx/vuetify";
 import { object, string } from "yup";
-import OtpField from "./OtpField.vue";
 
 const schema = object({
   otp: string().required("Enter the code").length(6, "The code has 6 digits"),
@@ -53,8 +36,8 @@ const schema = object({
 </script>
 
 <template>
-  <VqForm id="verify" action="auth/verify" :validation-schema="schema">
-    <OtpField />
+  <VqForm action="auth/verify" :validation-schema="schema">
+    <VqOtpInput name="otp" :length="6" />
     <VqSubmitBtn block>Verify</VqSubmitBtn>
   </VqForm>
 </template>

@@ -7,16 +7,19 @@ A validated autocomplete with static options, or options loaded from your API. W
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `name` | `string` | required | The field's key in the form values. |
-| `items` | `array` | `[]` | Static options. Read once when the component is created. |
-| `action` | `string` | `undefined` | URL to load options from, once when the component is created. See the [response shape](/guide/server-contract#vqautocomplete). |
+| `rules` | `VqFieldRule[]` | `undefined` | Vuetify-style rules, `(value) => true \| "message"`. Ignored when the form has a `validation-schema`. |
+| `validateOn` | `VqValidateOn` | the form's | When this field validates: `"input"`, `"blur"`, or `"submit"`. |
+| `modelValue` | | `undefined` | For `v-model`, which follows the form's value both ways. |
+| `items` | `array` | `[]` | Static options, used when there is no `action`. Changes are followed. |
+| `action` | `string` | `undefined` | URL to load options from, on mount and again when it changes. See the [response shape](/guide/server-contract#vqautocomplete). |
 
 Any other attribute goes to [`VAutocomplete`](https://vuetifyjs.com/api/v-autocomplete), including `item-title`, `item-value`, `multiple`, and `chips`.
 
 ## Events and slots
 
-There are no events of its own. Listeners and slots go to `VAutocomplete`. Don't use `v-model`: see [Values and v-model](/guide/usage/#values-and-v-model).
+`update:modelValue` fires when the value changes, from the input or from the form. Other listeners and slots go to `VAutocomplete`. An `error-messages` attribute is shown after the validation error.
 
-A failed `action` request logs to the console and leaves the options empty.
+It also emits `error` when loading the options from `action` fails; the options stay empty. While they load, the field shows its loading bar.
 
 ## Static options
 
@@ -31,7 +34,7 @@ const schema = object({
 </script>
 
 <template>
-  <VqForm id="assign-role" action="users/role" method="PUT" :validation-schema="schema">
+  <VqForm action="users/role" method="PUT" :validation-schema="schema">
     <VqAutocomplete name="role" label="Role" :items="['Admin', 'Editor', 'Viewer']" />
     <VqSubmitBtn>Assign</VqSubmitBtn>
   </VqForm>
@@ -51,7 +54,7 @@ const schema = object({
 </script>
 
 <template>
-  <VqForm id="address" action="address" :validation-schema="schema">
+  <VqForm action="address" :validation-schema="schema">
     <VqAutocomplete
       name="country_id"
       label="Country"
@@ -81,7 +84,7 @@ const schema = object({
 
 ## Options that change
 
-`items` and `action` are only read once. To load different options, for example cities for a selected country, give the component a new `key`:
+`items` and `action` are followed, so a computed `action` loads new options when it changes, for example cities for a selected country:
 
 ```vue
 <script setup>
@@ -93,6 +96,6 @@ const citiesUrl = computed(() => `countries/${countryId.value}/cities`);
 </script>
 
 <template>
-  <VqAutocomplete :key="citiesUrl" name="city_id" label="City" :action="citiesUrl" />
+  <VqAutocomplete name="city_id" label="City" :action="citiesUrl" />
 </template>
 ```

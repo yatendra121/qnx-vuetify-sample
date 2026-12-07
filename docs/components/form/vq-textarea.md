@@ -7,12 +7,15 @@ A validated multi-line text input. Wraps Vuetify's `VTextarea` and binds to the 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `name` | `string` | required | The field's key in the form values. |
+| `rules` | `VqFieldRule[]` | `undefined` | Vuetify-style rules, `(value) => true \| "message"`. Ignored when the form has a `validation-schema`. |
+| `validateOn` | `VqValidateOn` | the form's | When this field validates: `"input"`, `"blur"`, or `"submit"`. |
+| `modelValue` | | `undefined` | For `v-model`, which follows the form's value both ways. |
 
 Any other attribute goes to [`VTextarea`](https://vuetifyjs.com/api/v-textarea), including `rows`, `auto-grow`, and `counter`.
 
 ## Events and slots
 
-There are no events of its own. Listeners and slots go to `VTextarea`. Don't use `v-model`: see [Values and v-model](/guide/usage/#values-and-v-model).
+`update:modelValue` fires when the value changes, from the input or from the form. Other listeners and slots go to `VTextarea`. An `error-messages` attribute is shown after the validation error.
 
 ## Example
 
@@ -27,7 +30,7 @@ const schema = object({
 </script>
 
 <template>
-  <VqForm id="contact" action="contact" :validation-schema="schema">
+  <VqForm action="contact" :validation-schema="schema">
     <VqTextarea name="message" label="Message" :rows="4" counter />
     <VqSubmitBtn>Send</VqSubmitBtn>
   </VqForm>

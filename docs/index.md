@@ -37,9 +37,15 @@ features:
 
   - icon: 📜
     title: Paginated Lists
-    details: "VqList fetches pages and appends them, and VqListLoadMoreBtn loads the next one."
+    details: "VqList fetches pages and appends them, with a built-in Load more button or infinite scroll."
     link: /components/data/vq-list
     linkText: View VqList
+
+  - icon: 🗑️
+    title: Row Actions and Messages
+    details: "VqDataTableItemAction confirms and sends a row action, and VqMessageQueue shows the server's message."
+    link: /components/data/vq-data-table-item-action
+    linkText: View VqDataTableItemAction
 
   - icon: 🔎
     title: Filters
@@ -49,7 +55,7 @@ features:
 
   - icon: ⚠️
     title: Known Limitations
-    details: "What the installed version doesn't do yet, confirmed by testing, with workarounds."
+    details: "What the 1.0 beta still doesn't do, confirmed by testing, with workarounds."
     link: /guide/limitations
     linkText: View limitations
 ---

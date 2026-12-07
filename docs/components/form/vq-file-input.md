@@ -1,26 +1,31 @@
 # VqFileInput
 
-A validated single-file input. Wraps Vuetify's `VFileInput` and binds to the parent form.
+A validated file input. Wraps Vuetify's `VFileInput` and binds to the parent form by `name`.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `name` | `string` | required | Base name. The value is stored under **`name[file]`**. |
+| `name` | `string` | required | The field's key in the form values. |
+| `rules` | `VqFieldRule[]` | `undefined` | Vuetify-style rules, `(value) => true \| "message"`. Ignored when the form has a `validation-schema`. |
+| `validateOn` | `VqValidateOn` | the form's | When this field validates: `"input"`, `"blur"`, or `"submit"`. |
+| `modelValue` | | `undefined` | For `v-model`, which follows the form's value both ways. |
 
-Any other attribute goes to [`VFileInput`](https://vuetifyjs.com/api/v-file-input), including `accept` and `show-size`. It's single-file by default, and for several files you can use [`VqFileUpload`](/components/form/vq-file-upload).
+Any other attribute goes to [`VFileInput`](https://vuetifyjs.com/api/v-file-input), including `accept`, `multiple` and `show-size`. For drag and drop, use [`VqFileUpload`](/components/form/vq-file-upload).
 
 ## Events and slots
 
-There are no events of its own. Listeners and slots go to `VFileInput`. Don't use `v-model`: see [Values and v-model](/guide/usage/#values-and-v-model).
+`update:modelValue` fires when the value changes. Other listeners and slots go to `VFileInput`.
 
 ## Value
 
-A `File`, under the literal key `name[file]`. With `form-data`, the server receives a field called `avatar[file]` for `name="avatar"`.
+A `File`, or a `File[]` with `multiple`, stored at `name`. With `form-data`, the server receives a file part called `avatar` for `name="avatar"`.
+
+::: info Changed in 1.0
+The value used to be stored under `name[file]`, so a schema had to be keyed on that. It's now stored at `name`, like every other field.
+:::
 
 ## Validation
-
-Key the schema on `name[file]`, in quotes:
 
 ```vue
 <script setup>
@@ -28,20 +33,16 @@ import { VqForm, VqFileInput, VqSubmitBtn } from "@qnx/vuetify";
 import { mixed, object } from "yup";
 
 const schema = object({
-  "avatar[file]": mixed().required("Please select a file"),
+  avatar: mixed().required("Please select a file"),
 });
 </script>
 
 <template>
-  <VqForm id="upload-avatar" action="users/avatar" form-data :validation-schema="schema">
+  <VqForm action="users/avatar" form-data :validation-schema="schema">
     <VqFileInput name="avatar" label="Profile picture" accept="image/*" />
     <VqSubmitBtn>Upload</VqSubmitBtn>
   </VqForm>
 </template>
 ```
-
-::: danger A schema keyed on the plain name blocks the form
-With `avatar: mixed().required()`, no field ever fills `avatar`, so validation always fails. The error also doesn't show, because no field displays `avatar`. The user sees a form that does nothing.
-:::
 
 Set `form-data` on the form, because a JSON body can't carry a file.

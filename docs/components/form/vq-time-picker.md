@@ -1,24 +1,33 @@
 # VqTimePicker
 
-A validated time input: a read-only text field that opens Vuetify's `VTimePicker` in a menu or dialog.
+A validated time input: a read-only `VTextField` that opens Vuetify's `VTimePicker` in a menu.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `name` | `string` | required | The field's key in the form values. |
-| `label` | `string` | `""` | Label of the text field. |
-| `type` | `boolean` | `false` | `false` opens a menu, `true` opens a dialog. Read once. |
+| `pickerProps` | `object` | `undefined` | Props for the `VTimePicker`, such as `{ format: "24hr", useSeconds: true }`. |
+| `menuProps` | `object` | `undefined` | Props for the `VMenu`. |
+| `rules` | `VqFieldRule[]` | `undefined` | Vuetify-style rules, `(value) => true \| "message"`. Ignored when the form has a `validation-schema`. |
+| `validateOn` | `VqValidateOn` | the form's | When this field validates: `"input"`, `"blur"`, or `"submit"`. |
+| `modelValue` | | `undefined` | For `v-model`, which follows the form's value both ways. |
 
-Any other attribute goes to [`VTimePicker`](https://vuetifyjs.com/api/v-time-picker), **not** the text field. The picker defaults to `format="24hr"` and `title="Select Time"`, and you can override both.
+Any other attribute goes to the [`VTextField`](https://vuetifyjs.com/api/v-text-field), such as `label`, `variant` and `clearable`. The field has a `$clock` prepend icon by default.
 
 ## Events and slots
 
-There are no events of its own. Listeners and slots go to `VTimePicker`. Don't use `v-model`: see [Values and v-model](/guide/usage/#values-and-v-model).
+`update:modelValue` fires when the value changes. Other listeners and slots go to the `VTextField`.
+
+Clicking the field, or pressing Space or the down arrow in it, opens the picker. Enter still submits the form.
 
 ## Value
 
-The string `VTimePicker` emits, such as `14:30`.
+An `HH:mm` string, such as `14:30`, or `HH:mm:ss` with `useSeconds`. The clock follows Vuetify's default format for the locale.
+
+::: info Changed in 1.0
+Attributes used to go to the picker, and a `type` prop chose a menu or a dialog. Attributes now go to the text field, and picker props go in `picker-props`.
+:::
 
 ## Example
 
@@ -33,17 +42,17 @@ const schema = object({
 </script>
 
 <template>
-  <VqForm id="schedule" action="meetings" :validation-schema="schema">
+  <VqForm action="meetings" :validation-schema="schema">
     <VqTimePicker name="meetingTime" label="Meeting time" />
     <VqSubmitBtn>Schedule</VqSubmitBtn>
   </VqForm>
 </template>
 ```
 
-## Dialog with a 12-hour clock
+## A 24-hour clock
 
 ```vue
 <template>
-  <VqTimePicker name="alarm" label="Alarm" type format="ampm" />
+  <VqTimePicker name="alarm" label="Alarm" variant="outlined" :picker-props="{ format: '24hr' }" />
 </template>
 ```

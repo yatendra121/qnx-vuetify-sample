@@ -18,35 +18,71 @@ The demo uses an in-browser mock API. Submit the name `taken` to see a server er
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | `string` | required | Identifies the form, and is set as the `<form>` id. `VqSubmitBtn` uses it to find the busy state. |
+| `id` | `string` | generated | Set as the `<form>` id. Give one only for a [`VqSubmitBtn`](/components/form/vq-submit-btn#outside-a-form) outside the form. |
 | `action` | `string` | required | URL to submit to. Relative URLs resolve against your axios instance's `baseURL`. |
-| `method` | `Method` | `"POST"` | HTTP method. |
-| `initialValues` | `object` | `undefined` | Starting values. When this changes, the form resets to the new values. |
+| `method` | `HttpMethod` | `"POST"` | HTTP method. |
+| `initialValues` | `object` | `undefined` | Starting values. When it changes to different content, the form resets to it; an equal object does nothing. |
 | `valuesSchema` | `object` | `undefined` | [Maps nested values](#mapping-nested-values) onto field names. |
 | `validationSchema` | `object` | `undefined` | Schema for vee-validate, such as a Yup object. |
+| `validateOn` | `VqValidateOn` | `"submit"` | When fields validate: `"input"`, `"blur"`, or `"submit"`. A field's own `validate-on` wins. |
+| `disabled` | `boolean` | `false` | Disables every field and submit button, and blocks submitting. |
+| `readonly` | `boolean` | `false` | Makes every field read-only. |
 | `formData` | `boolean` | `false` | Submits as `multipart/form-data`. Required for files. |
-| `successResponseHandler` | `(response, actions) => void` | `undefined` | Runs on success, **instead of** `submited-success`. Gets the response body and [submission actions](https://vee-validate.logaretm.com/v4/api/use-form/#handlesubmit). |
+| `successResponseHandler` | `(response, actions) => void` | `undefined` | Runs on success, **instead of** the `success` event. Gets the response body and [submission actions](https://vee-validate.logaretm.com/v4/api/use-form/#handlesubmit). |
 | `errorResponseHandler` | `(error, actions) => void` | `undefined` | Runs on any failure, **instead of** the built-in handling. Gets the axios error and submission actions. |
 
-Other attributes go to the `<form>` element.
+The form renders Vuetify's `VForm`. Other attributes go to the `<form>` element.
 
 ## Events
 
-The names are spelled with one `t`.
-
 | Event | Payload | Fires when |
 |-------|---------|------------|
-| `submited-success` | `ApiResponse` | The request succeeded, and there's no `successResponseHandler`. |
-| `submited-error` | `ApiResponse` | The server returned `400` or `422`, and there's no `errorResponseHandler`. |
-| `submited-client-error` | | Never in this version. See [Limitations](/guide/limitations#forms). |
+| `success` | `ApiResponse` | The request succeeded, and there's no `successResponseHandler`. |
+| `error` | `ApiResponse` | The server returned `400` or `422`, or an error body with an `errorCode` at any status. Its field errors are already shown. |
+| `invalid` | `InvalidSubmissionContext` | Client validation failed, so nothing was sent. Has the `values`, the `errors` by field and the `results`. |
+| `request-error` | `Error` | The request failed without a usable error body: a network error, or a `5xx` without an `errorCode`. |
 
-See the [Server Contract](/guide/server-contract#vqform) for `ApiResponse`.
+With an `errorResponseHandler`, neither `error` nor `request-error` fires. See the [Server Contract](/guide/server-contract#vqform) for `ApiResponse`.
+
+::: info Changed in 1.0
+`submited-success` and `submited-error` became `success` and `error`, and `submited-client-error` became `invalid`.
+:::
 
 ## Slots
 
 | Slot | Props | Description |
 |------|-------|-------------|
-| `default` | None | The form's fields. To read values, see [Values and v-model](/guide/usage/#values-and-v-model). |
+| `default` | `VqFormSlotProps` | The form's fields. Gets `{ values, errors, meta, loading }`. |
+
+## Template ref
+
+A template ref to the form is `VqFormExposed`:
+
+| Member | Description |
+|--------|-------------|
+| `submit()` | Validates, then submits, as the submit button does. |
+| `validate()` | Validates every field and shows the errors. |
+| `reset(state?)` | Resets the values, or sets new ones, and clears the errors. |
+| `resetValidation()` | Clears the errors and keeps the values. |
+| `setValues(values)`, `setFieldValue(name, value)`, `setErrors(errors)` | vee-validate's setters. |
+| `values`, `errors`, `meta`, `loading` | The current state, as in the slot. |
+
+```vue
+<script setup>
+import { ref } from "vue";
+import { VqForm, VqTextField } from "@qnx/vuetify";
+
+const form = ref();
+</script>
+
+<template>
+  <VqForm ref="form" action="users">
+    <VqTextField name="name" label="Name" />
+  </VqForm>
+  <v-btn @click="form.submit()">Save</v-btn>
+  <v-btn variant="text" @click="form.reset()">Clear</v-btn>
+</template>
+```
 
 ## Editing a record
 
@@ -69,12 +105,11 @@ const onSuccess = (res) => {
 
 <template>
   <VqForm
-    id="edit-user"
     :action="`users/${user.id}`"
     method="PUT"
     :validation-schema="schema"
     :initial-values="user"
-    @submited-success="onSuccess"
+    @success="onSuccess"
   >
     <VqTextField name="name" label="Name" />
     <VqTextField name="email" label="Email" />
@@ -96,14 +131,14 @@ const onServerError = (res) => {
 </script>
 
 <template>
-  <VqForm id="signup" action="users" @submited-error="onServerError">
+  <VqForm action="users" @error="onServerError">
     <VqTextField name="email" label="Email" />
     <VqSubmitBtn>Sign up</VqSubmitBtn>
   </VqForm>
 </template>
 ```
 
-Only `400` and `422` reach `submited-error`. To handle `5xx` and network failures, see [After submitting](/guide/usage/#after-submitting).
+A network error or a `5xx` without an `errorCode` fires `request-error` instead. See [After submitting](/guide/usage/#after-submitting).
 
 ## Mapping nested values
 
@@ -122,7 +157,7 @@ const valuesSchema = { city: "address.city" };
 </script>
 
 <template>
-  <VqForm id="profile" action="profile" :initial-values="user" :values-schema="valuesSchema">
+  <VqForm action="profile" :initial-values="user" :values-schema="valuesSchema">
     <VqTextField name="city" label="City" />
     <VqSubmitBtn>Save</VqSubmitBtn>
   </VqForm>
@@ -131,11 +166,7 @@ const valuesSchema = { city: "address.city" };
 
 The original values stay in the form, so this example submits `address` as well as `city`.
 
-::: warning Rough edges in this version
-- A path that doesn't exist sets the field to the whole schema object, so make sure every path exists.
-- `*` arrays come back reversed: `tags.*.id` gives `[2, 1]` for ids `1, 2`.
-- A `*` on a missing array throws an error when the form is created.
-:::
+A path that doesn't exist gives `undefined`. With `*`, `tags.*.id` gives the ids in the array's order, and a missing array gives `undefined`.
 
 <script setup>
 import FormExample from '../../../src/components/examples/form/FormExample.vue'

@@ -9,7 +9,9 @@ A submit button that shows a spinner while its form's request runs. Wraps Vuetif
 | `text` | `string` | `undefined` | Button text, when there's no default slot. Falls back to the [locale](/composables/set-vq-locale) `submit` text. |
 | `form` | `string` | `undefined` | The `id` of the form to submit, for a button placed outside it. |
 
-Any other attribute goes to [`VBtn`](https://vuetifyjs.com/api/v-btn), including `block`, `size`, and `variant`. `color` defaults to `primary`.
+Any other attribute goes to [`VBtn`](https://vuetifyjs.com/api/v-btn), including `block`, `size`, and `variant`. `color` defaults to `primary`; change it app-wide with `createVuetify({ defaults: { VqSubmitBtn: { color: "success" } } })`.
+
+The button is disabled while its form is `disabled`.
 
 ## Events and slots
 
@@ -19,7 +21,7 @@ There are no events of its own. Listeners go to `VBtn`.
 |------|-------------|
 | `default` | Button content. Replaces `text`. |
 
-`VBtn` ignores clicks while its spinner shows, but pressing Enter in a field can still submit the form again.
+While the request runs, the button shows a spinner, and neither a click nor pressing Enter in a field submits again.
 
 ## Inside a form
 
@@ -29,7 +31,7 @@ import { VqForm, VqTextField, VqSubmitBtn } from "@qnx/vuetify";
 </script>
 
 <template>
-  <VqForm id="create-user" action="users">
+  <VqForm action="users">
     <VqTextField name="name" label="Name" />
     <VqSubmitBtn text="Create user" />
   </VqForm>
@@ -38,7 +40,7 @@ import { VqForm, VqTextField, VqSubmitBtn } from "@qnx/vuetify";
 
 ## Outside a form
 
-The `form` prop connects the button to the form, but it doesn't show the spinner in this version.
+Give the form an `id`, and pass it as `form`. The button shows the form's spinner and disabled state like one inside it.
 
 ```vue
 <script setup>

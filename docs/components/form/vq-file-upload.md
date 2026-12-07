@@ -7,6 +7,9 @@ A drag-and-drop file upload. Wraps Vuetify's `VFileUpload` and binds to the pare
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `name` | `string` | required | The field's key in the form values. |
+| `rules` | `VqFieldRule[]` | `undefined` | Vuetify-style rules, `(value) => true \| "message"`. Ignored when the form has a `validation-schema`. |
+| `validateOn` | `VqValidateOn` | the form's | When this field validates: `"input"`, `"blur"`, or `"submit"`. |
+| `modelValue` | | `undefined` | For `v-model`, which follows the form's value both ways. |
 
 Any other attribute goes to [`VFileUpload`](https://vuetifyjs.com/api/v-file-upload), including `multiple` and `accept`.
 
@@ -14,11 +17,11 @@ Any other attribute goes to [`VFileUpload`](https://vuetifyjs.com/api/v-file-upl
 
 ## Events and slots
 
-There are no events of its own. Listeners and slots go to `VFileUpload`. Don't use `v-model`: see [Values and v-model](/guide/usage/#values-and-v-model).
+`update:modelValue` fires when the value changes, from the input or from the form. Other listeners and slots go to `VFileUpload`. An `error-messages` attribute is shown after the validation error.
 
 ## Value
 
-A `File`, or a `File[]` with `multiple`. Unlike `VqFileInput`, it's stored under `name` itself.
+A `File`, or a `File[]` with `multiple`. Like `VqFileInput`, it's stored under `name` itself.
 
 ## Example
 
@@ -35,7 +38,7 @@ const schema = object({
 </script>
 
 <template>
-  <VqForm id="upload" action="files" form-data :validation-schema="schema">
+  <VqForm action="files" form-data :validation-schema="schema">
     <VqFileUpload name="file" />
     <VqSubmitBtn>Upload</VqSubmitBtn>
   </VqForm>

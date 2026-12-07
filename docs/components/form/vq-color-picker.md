@@ -1,24 +1,29 @@
 # VqColorPicker
 
-A validated color input: a read-only text field that opens Vuetify's `VColorPicker` in a menu or dialog.
+A validated color input. Wraps Vuetify's `VColorInput`: a text field that opens a color picker in a menu.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `name` | `string` | required | The field's key in the form values. |
-| `label` | `string` | `""` | Label of the text field. |
-| `type` | `boolean` | `false` | `false` opens a menu, `true` opens a dialog. Read once. |
+| `rules` | `VqFieldRule[]` | `undefined` | Vuetify-style rules, `(value) => true \| "message"`. Ignored when the form has a `validation-schema`. |
+| `validateOn` | `VqValidateOn` | the form's | When this field validates: `"input"`, `"blur"`, or `"submit"`. |
+| `modelValue` | | `undefined` | For `v-model`, which follows the form's value both ways. |
 
-Any other attribute goes to [`VColorPicker`](https://vuetifyjs.com/api/v-color-picker), **not** the text field.
+Any other attribute goes to [`VColorInput`](https://vuetifyjs.com/api/v-color-input): text field props such as `label` and `variant`, and picker props such as `mode`, `swatches` and `hide-canvas`. The menu has OK and Cancel buttons; `hide-actions` applies the color as it changes instead.
 
 ## Events and slots
 
-There are no events of its own. Listeners and slots go to `VColorPicker`. Don't use `v-model`: see [Values and v-model](/guide/usage/#values-and-v-model).
+`update:modelValue` fires when the value changes. Other listeners and slots go to `VColorInput`.
 
 ## Value
 
-A hex string such as `#FF0000`. `VColorPicker` returns values in the format it's given, so an object initial value such as `{ r, g, b }` stays an object, and the text field shows `[object Object]`. Use strings.
+A string such as `#FF0000`.
+
+::: info Changed in 1.0
+The picker was a `VColorPicker` in a menu or dialog, set by a `type` prop. It's now `VColorInput`, without `type`.
+:::
 
 ## Example
 
@@ -33,17 +38,17 @@ const schema = object({
 </script>
 
 <template>
-  <VqForm id="branding" action="branding" method="PUT" :validation-schema="schema">
+  <VqForm action="branding" method="PUT" :validation-schema="schema">
     <VqColorPicker name="brandColor" label="Brand color" />
     <VqSubmitBtn>Save</VqSubmitBtn>
   </VqForm>
 </template>
 ```
 
-## Dialog without the canvas
+## Without the canvas
 
 ```vue
 <template>
-  <VqColorPicker name="themeColor" label="Theme color" type hide-canvas />
+  <VqColorPicker name="themeColor" label="Theme color" hide-canvas hide-actions />
 </template>
 ```

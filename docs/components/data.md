@@ -5,34 +5,34 @@ Components that fetch from your API. See the [Server Contract](/guide/server-con
 | Component | Description |
 |-----------|-------------|
 | [`VqDataTable`](/components/data/vq-data-table) | Server-side paginated table |
+| [`VqDataTableItemAction`](/components/data/vq-data-table-item-action) | Confirmed row action, such as delete |
 | [`VqSerialNo`](/components/data/vq-serial-no) | Row number cell |
 | [`VqList`](/components/data/vq-list) | List that appends each page it fetches |
-| [`VqListLoadMoreBtn`](/components/data/vq-list-load-more-btn) | "Load More" button for `VqList` |
+| [`VqListLoadMoreBtn`](/components/data/vq-list-load-more-btn) | Load more button you place yourself in a `VqList` |
 | [`VqTableFilter`](/components/data/vq-table-filter) | Filter form paired to a table or list by `id` |
 
-Related helpers: [`useVqDataTable`](/composables/use-vq-data-table), [`useVqList`](/composables/use-vq-list), [`collectVqHeaders`](/composables/collect-vq-headers), [`useFormFilterRepository`](/composables/use-form-filter-repository), and the [list item helpers](/composables/list-item-helpers).
+Related helpers: [`useVqDataTable`](/composables/use-vq-data-table), [`useVqList`](/composables/use-vq-list), [`useVqListControls`](/composables/use-vq-list-controls), and [`collectVqHeaders`](/composables/collect-vq-headers).
 
 ## How the id works
 
-A table or list keeps its rows under its `id`. `VqTableFilter` stores its values under the same `id`, so the two find each other wherever they are on the page.
+A table or list keeps its rows under its `id`, which is generated when you don't set one. `VqTableFilter` stores its values under the same `id`, so the two find each other wherever they are on the page. [`useVqListControls`](/composables/use-vq-list-controls) uses it too.
 
 ```vue
 <script setup>
-import { VqList, VqListLoadMoreBtn, VqTableFilter, VqTextField } from "@qnx/vuetify";
-
-const ignoreSubmit = () => {};
+import { VqList, VqTableFilter, VqTextField } from "@qnx/vuetify";
 </script>
 
 <template>
-  <VqTableFilter id="posts" @submit="ignoreSubmit">
+  <VqTableFilter id="posts">
     <VqTextField name="search" label="Search" />
   </VqTableFilter>
 
   <VqList id="posts" action="posts" :page-size="15">
     <template #default="{ items }">
       <v-list-item v-for="post in items" :key="post.id" :title="post.title" />
-      <VqListLoadMoreBtn />
     </template>
   </VqList>
 </template>
 ```
+
+The list shows its own Load more button below the items until every page is loaded.

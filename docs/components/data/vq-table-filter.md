@@ -26,12 +26,10 @@ const headers = [
   { title: "Name", key: "name" },
   { title: "Role", key: "role" },
 ];
-
-const ignoreSubmit = () => {};
 </script>
 
 <template>
-  <VqTableFilter id="users" @submit="ignoreSubmit">
+  <VqTableFilter id="users">
     <v-row>
       <v-col cols="12" md="6">
         <VqTextField name="search" label="Search" />
@@ -48,23 +46,27 @@ const ignoreSubmit = () => {};
 
 ## Pressing Enter
 
-Without an `onSubmit`, vee-validate submits the form natively, so pressing Enter in a field **reloads the page**. Always pass a handler, even an empty one, as the example does.
+Pressing Enter in a field doesn't submit or reload the page. Pass `@submit` to run something of your own on Enter.
 
 ## Requests per keystroke
 
-Each keystroke in a text field triggers a request, and the previous one is cancelled. There's no debounce option in this version.
+By default each keystroke in a text field sends a request, and the previous one is cancelled. Set `filter-debounce` on the table or list to wait for a pause in typing:
+
+```vue
+<template>
+  <VqDataTable id="users" action="users" :filter-debounce="300" />
+</template>
+```
 
 ## Initial values
 
 ```vue
 <script setup>
 import { VqList, VqTableFilter, VqTextField } from "@qnx/vuetify";
-
-const ignoreSubmit = () => {};
 </script>
 
 <template>
-  <VqTableFilter id="posts" :initial-values="{ search: 'vue' }" @submit="ignoreSubmit">
+  <VqTableFilter id="posts" :initial-values="{ search: 'vue' }">
     <VqTextField name="search" label="Search" />
   </VqTableFilter>
 
@@ -76,4 +78,6 @@ const ignoreSubmit = () => {};
 </template>
 ```
 
-Render the filter before the list, or its initial values aren't in the first request. `VqDataTable` doesn't send them in its first request either way.
+The initial values are in the first request of the table or list, wherever the filter is on the page.
+
+`reset()` from [`useVqListControls`](/composables/use-vq-list-controls) reloads from page 1 but doesn't clear the filter's fields.
