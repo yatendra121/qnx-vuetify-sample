@@ -4,8 +4,9 @@
     :key="formId"
     :action="mockAction('members', 'success', 300)"
     :validation-schema="schema"
-    @submited-success="log('submitedSuccess', $event)"
-    @submited-error="log('submitedError', $event)"
+    @success="log('success', $event)"
+    @error="log('error', $event)"
+    @request-error="log('requestError', { message: $event.message })"
   >
     <FormBridge v-slot="{ form }">
       <component :is="entry.component" v-bind="fieldProps">

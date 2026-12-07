@@ -7,10 +7,12 @@ import { BTN_VARIANTS, COLORS, QNX, bool, marker, mockLatency, mockMode, scenari
 const CATEGORY = 'Forms'
 const MODES = ['success', 'validation', 'server']
 const SUBMIT_EVENTS = [
-    { name: 'submitedSuccess', type: 'ApiResponse', description: 'The server accepted the form. Listen with `@submited-success`.' },
-    { name: 'submitedError', type: 'ApiResponse', description: 'The server answered 400 or 422. Field errors are applied first.' }
+    { name: 'success', type: 'ApiResponse', description: 'The server accepted the form. Listen with `@success`.' },
+    { name: 'error', type: 'ApiResponse', description: 'The server answered with an error body: a 400 or 422, or one with an `errorCode` at any status. Field errors are shown first.' },
+    { name: 'invalid', type: 'InvalidSubmissionContext', description: 'Client-side validation failed, so nothing was sent.' },
+    { name: 'requestError', type: 'Error', description: 'The request failed without a usable error body, such as a network error or a 5xx without an `errorCode`. Listen with `@request-error`.' }
 ]
-const BUSY_NOTE = 'Only 400 and 422 responses emit `submitedError`. Other failures, such as a 500, reject inside the library, emit nothing and log an uncaught error. Use `errorResponseHandler` if you need to catch them.'
+const BUSY_NOTE = 'A failure without an error body, such as a 500 or a network error, emits `request-error` with the error. `errorResponseHandler` replaces the default handling of every failure.'
 
 const form: PlaygroundEntry = {
     name: 'VqForm',
@@ -28,7 +30,7 @@ const form: PlaygroundEntry = {
         initialValues: 'Starting values. Replacing the object resets the form.',
         valuesSchema: 'Maps nested paths of `initialValues` to flat field names, such as `{ city: "address.city" }`.',
         formData: 'Sends multipart/form-data instead of JSON.',
-        successResponseHandler: '`(response, actions)`. Replaces the `submitedSuccess` event.',
+        successResponseHandler: '`(response, actions)`. Replaces the `success` event.',
         errorResponseHandler: '`(error, actions)`. Replaces the default error handling and event.',
         validationSchema: 'Yup or other vee-validate schema. Read once in setup.'
     },
@@ -52,8 +54,7 @@ const form: PlaygroundEntry = {
         { label: 'Multipart', config: { formData: true, withInitial: true } }
     ],
     events: [
-        ...SUBMIT_EVENTS,
-        { name: 'submitedClientError', description: 'Declared by the component, but the installed version never emits it.' }
+        ...SUBMIT_EVENTS
     ],
     slots: [{ name: 'default', description: 'The fields and submit button. No slot props: use `useFormContext()` in a child to reach form state.' }],
     notes: [BUSY_NOTE],
@@ -82,7 +83,7 @@ const form: PlaygroundEntry = {
                     ...(config.withInitial ? [':initial-values="initialValues"'] : []),
                     ...(config.withHandlers
                         ? [':success-response-handler="onSuccess"', ':error-response-handler="onError"']
-                        : ['@submited-success="onSaved"', '@submited-error="onRejected"'])
+                        : ['@success="onSaved"', '@error="onRejected"'])
                 ],
                 ['<VqTextField name="name" label="Name" />', '<VqTextField name="email" label="Email" />', '<VqSubmitBtn text="Save" />']
             )
@@ -187,8 +188,10 @@ const useVqForm: PlaygroundEntry = {
         { name: 'resetForm', type: '(state?, opts?) => void', description: 'vee-validate reset for this form.' }
     ],
     events: [
-        { name: 'submitedSuccess', type: 'ApiResponse', description: 'Emitted by `wrapper` on success.' },
-        { name: 'submitedError', type: 'ApiResponse', description: 'Emitted by `wrapper` on 400 or 422.' }
+        { name: 'success', type: 'ApiResponse', description: 'Emitted by `wrapper` on success.' },
+        { name: 'error', type: 'ApiResponse', description: 'Emitted by `wrapper` for an error body.' },
+        { name: 'invalid', type: 'InvalidSubmissionContext', description: 'Emitted by `wrapper` when client validation fails.' },
+        { name: 'requestError', type: 'Error', description: 'Emitted by `wrapper` for a failure without an error body.' }
     ],
     slots: [{ name: 'default', description: 'Slot of `wrapper`: the fields and submit button.' }],
     controls: [

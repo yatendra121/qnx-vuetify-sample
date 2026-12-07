@@ -10,8 +10,10 @@ const localeControls = [
     text('confirmDeleteDescription', 'confirmDeleteDescription'),
     text('confirm', 'confirm'),
     text('cancel', 'cancel'),
-    text('changeStatusTooltip', 'changeStatusTooltip'),
-    text('submitErrorMessage', 'submitErrorMessage')
+    text('deleteTooltip', 'deleteTooltip'),
+    text('submitErrorMessage', 'submitErrorMessage'),
+    text('requestErrorMessage', 'requestErrorMessage'),
+    text('retry', 'retry')
 ].map((control) => ({ ...control, scope: 'scenario' as const }))
 
 const localeLines = (config: Record<string, unknown>) =>
@@ -43,7 +45,7 @@ const setLocale: PlaygroundEntry = {
     ],
     notes: [
         LOCALE_NOTE,
-        'Keys such as `confirmTitle` describe `VqDatatableItemAction`, which the installed version does not export, so nothing visible uses them here.'
+        'Keys such as `confirmTitle` and `deleteTooltip` are read by `VqDataTableItemAction`, shown on the /consumer-check page.'
     ],
     code: ({ config }) => ({
         imports: { [QNX]: ['setVqLocale'] },

@@ -1,7 +1,7 @@
 <template>
   <v-card variant="outlined" rounded="lg" border>
     <v-card-text class="pa-6">
-      <ComposableForm action="users" @submited-success="onSuccess" @submited-error="onError">
+      <ComposableForm action="users" @success="onSuccess" @error="onError">
         <v-row>
           <v-col cols="12" md="6">
             <vq-text-field

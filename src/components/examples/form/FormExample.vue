@@ -14,8 +14,8 @@
       id="showcase-form"
       action="users"
       :validation-schema="userSchema"
-      @submited-success="onSuccess"
-      @submited-error="onError"
+      @success="onSuccess"
+      @error="onError"
     >
       <TextInputsCard />
       <AutocompleteCard />
@@ -71,8 +71,8 @@ const userSchema = object({
   time:  string().label('Time'),
   color: string().label('Color'),
 
-  // File: VqFileInput stores its value under `name[file]`
-  'file[file]': mixed().label('Attachment'),
+  // File: VqFileInput stores its value at `name`, like every field
+  file: mixed().label('Attachment'),
 
   // Toggles
   isAdmin: boolean().label('Is Admin'),

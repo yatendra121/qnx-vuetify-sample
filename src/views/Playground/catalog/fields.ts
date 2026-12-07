@@ -77,7 +77,7 @@ const fieldCode =
                     'id="member-form"',
                     'action="members"',
                     ...(schema ? [':validation-schema="validationSchema"'] : []),
-                    '@submited-success="onSaved"'
+                    '@success="onSaved"'
                 ],
                 [field, '<VqSubmitBtn />']
             )
@@ -312,21 +312,18 @@ const checkbox = define(VqCheckbox, 'VqCheckbox', 'VCheckbox', VCheckbox, {
 
 const pickerControls = (name: string, label: string): ControlDef[] => [
     text('name', 'name', name),
-    text('label', 'label', label),
-    { ...bool('type', 'type (use dialog)', false, true), hint: 'Boolean: on opens a dialog, off opens a menu.' }
+    text('label', 'label', label)
 ]
 
 const pickerPresets = (extra: Preset[] = []): Preset[] => [
-    { label: 'Menu' },
-    { label: 'Dialog', config: { type: true } },
+    { label: 'Default' },
     { label: 'Error', fieldError: 'Pick a valid value.' },
     { label: 'Required', config: { rule: 'required' } },
     ...extra
 ]
 
 const PICKER_PROP_DOCS = {
-    label: 'Label of the read-only text field that opens the picker.',
-    type: 'Despite the name this is a boolean. `true` opens a dialog, `false` a menu. Read once in setup.'
+    label: 'Label of the field that opens the picker.'
 }
 
 const datePicker = define(VqDatePicker, 'VqDatePicker', 'VDatePicker', VDatePicker, {
@@ -471,9 +468,8 @@ const otpInput = define(VqOtpInput, 'VqOtpInput', 'VOtpInput', VOtpInput, {
 })
 
 const fileInput = define(VqFileInput, 'VqFileInput', 'VFileInput', VFileInput, {
-    description: 'File picker bound to form state. Single file by default, and the value is stored under the literal key `name[file]`.',
-    propDocs: { name: 'Base key. The value is stored under the literal key `name[file]`, not under `name`, so a validation schema has to use that key.' },
-    fieldPath: (name) => `${name}[file]`,
+    description: 'File picker bound to form state. Single file by default, stored and submitted at `name` like every other field.',
+    propDocs: { name: 'Key of the file in the form values. Set `name="photo[file]"` to submit it under that key.' },
     controls: [
         ...inputControls('photo', 'Member photo').filter((control) => control.key !== 'readonly'),
         { ...text('accept', 'accept', '', 'For example image/*'), nativeAttr: true },
@@ -509,7 +505,7 @@ const fileInput = define(VqFileInput, 'VqFileInput', 'VFileInput', VFileInput, {
     ],
     notes: ['Combine it with `form-data` on VqForm when the endpoint expects multipart uploads.'],
     sample: () => new File(['sample'], 'sample.txt', { type: 'text/plain' }),
-    code: fieldCode('VqFileInput', QNX, (name) => `${name}[file]`),
+    code: fieldCode('VqFileInput', QNX),
     examples: [
         {
             title: 'Multipart upload',

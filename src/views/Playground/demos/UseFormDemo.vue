@@ -2,8 +2,9 @@
   <MemberForm
     :action="mockAction('members', config.mockMode, config.mockLatency)"
     :method="String(config.method)"
-    @submited-success="log('submitedSuccess', $event)"
-    @submited-error="log('submitedError', $event)"
+    @success="log('success', $event)"
+    @error="log('error', $event)"
+    @request-error="log('requestError', { message: $event.message })"
   >
     <VqTextField name="name" label="Name" />
     <VqTextField name="email" label="Email" />

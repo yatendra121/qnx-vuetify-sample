@@ -8,9 +8,10 @@
     :validation-schema="schema"
     :success-response-handler="handlers.success"
     :error-response-handler="handlers.error"
-    @submited-success="log('submitedSuccess', describe($event))"
-    @submited-error="log('submitedError', describe($event))"
-    @submited-client-error="log('submitedClientError')"
+    @success="log('success', describe($event))"
+    @error="log('error', describe($event))"
+    @invalid="log('invalid', { errors: $event.errors })"
+    @request-error="log('requestError', { message: $event.message })"
   >
     <FormBridge v-slot="{ form }">
       <VqTextField name="name" label="Name" />

@@ -81,7 +81,7 @@ export const FIELD_EXAMPLES: SlotExample[] = [
 export const insideForm = (tagName: string, attrs: string): PracticalExample => ({
     title: 'Inside a server-backed form',
     description: 'The field reads and writes form state by `name`, so it needs no v-model.',
-    code: `<VqForm id="member" action="members" @submited-success="onSaved">
+    code: `<VqForm id="member" action="members" @success="onSaved">
   <${tagName} ${attrs} />
   <VqSubmitBtn />
 </VqForm>`

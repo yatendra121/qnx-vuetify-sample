@@ -47,7 +47,11 @@ const registered = computed(() =>
 
 const readUrl = () => {
   const { baseUrl, filesPath } = integrations.VqTextEditor.props
-  return `${baseUrl.default()}${filesPath.default()}`
+  // A prop default is a value or a factory, as Vue allows either.
+  const value = (prop: { default?: unknown }) =>
+    String(typeof prop.default === 'function' ? prop.default() : prop.default)
+  // Joined with one slash, as VqTextEditor joins them.
+  return `${value(baseUrl).replace(/\/+$/, '')}/${value(filesPath).replace(/^\/+/, '')}`
 }
 const scriptUrl = ref(readUrl())
 
