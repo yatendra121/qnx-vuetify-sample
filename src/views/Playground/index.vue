@@ -198,6 +198,7 @@ import FilterDemo from './demos/FilterDemo.vue'
 import FormDemo from './demos/FormDemo.vue'
 import ListDemo from './demos/ListDemo.vue'
 import LocaleDemo from './demos/LocaleDemo.vue'
+import MessageDemo from './demos/MessageDemo.vue'
 import PluginDemo from './demos/PluginDemo.vue'
 import TableDemo from './demos/TableDemo.vue'
 import UseFormDemo from './demos/UseFormDemo.vue'
@@ -210,7 +211,8 @@ const demos = {
   list: ListDemo,
   filter: FilterDemo,
   locale: LocaleDemo,
-  plugin: PluginDemo
+  plugin: PluginDemo,
+  message: MessageDemo
 }
 
 const route = useRoute()

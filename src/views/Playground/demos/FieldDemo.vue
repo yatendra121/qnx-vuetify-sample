@@ -110,6 +110,7 @@ const autocompleteProps = computed(() => {
 const fieldProps = computed(() => ({
   ...propsFromConfig(props.config, props.entry.controls),
   ...autocompleteProps.value,
+  ...props.entry.extraProps?.(props.config),
   ...listeners.value
 }))
 

@@ -12,6 +12,7 @@ export type DemoId =
     | 'filter'
     | 'locale'
     | 'plugin'
+    | 'message'
 
 export interface ControlDef {
     key: string
@@ -103,6 +104,8 @@ export interface PlaygroundEntry {
     // Field demos only.
     sample?: () => unknown
     fieldPath?: (name: string) => string
+    // Props built from scenario controls, such as VqTimePicker's `picker-props`.
+    extraProps?: (config: PlaygroundConfig) => Record<string, unknown>
     rules?: string[]
     gallery?: boolean
 }

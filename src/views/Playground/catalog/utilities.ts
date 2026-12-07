@@ -13,7 +13,9 @@ const localeControls = [
     text('deleteTooltip', 'deleteTooltip'),
     text('submitErrorMessage', 'submitErrorMessage'),
     text('requestErrorMessage', 'requestErrorMessage'),
-    text('retry', 'retry')
+    text('retry', 'retry'),
+    text('close', 'close'),
+    text('next', 'next')
 ].map((control) => ({ ...control, scope: 'scenario' as const }))
 
 const localeLines = (config: Record<string, unknown>) =>
@@ -81,7 +83,12 @@ const plugin = (name: string, importPath: PlaygroundEntry['importPath'], local: 
     demo: 'plugin',
     signature: `app.use(${local})`,
     returns: [{ name: 'void', description: 'Registers each `Vq*` component globally.' }],
-    params: [{ name: 'app', type: 'App', description: 'The Vue app, passed by `app.use`.' }],
+    params: [
+        { name: 'app', type: 'App', description: 'The Vue app, passed by `app.use`.' },
+        importPath === QNX
+            ? { name: 'options', type: 'VqPluginOptions', description: '`{ locale }`: strings to override, as `setVqLocale` takes them.' }
+            : { name: 'options', type: 'VqIntegrationsOptions', description: '`{ baseUrl }`: where TinyMCE is loaded from, as `setConfig` takes it.' }
+    ],
     events: [],
     slots: [],
     controls: [],
@@ -99,7 +106,7 @@ const setConfig: PlaygroundEntry = {
     exportName: 'setConfig',
     kind: 'utility',
     signature: 'setConfig({ baseUrl: string }): void',
-    params: [{ name: 'baseUrl', type: 'string', description: 'URL prefix ending in `/`. An empty string is ignored.' }],
+    params: [{ name: 'baseUrl', type: 'string', description: 'URL that `filesPath` is resolved against, with or without a trailing `/`. Defaults to `/`, the app\'s own origin. An empty string is ignored.' }],
     returns: [{ name: 'void', description: 'Changes the default for editors mounted afterwards.' }],
     controls: [{ ...text('baseUrl', 'baseUrl', 'https://cdn.example.com/'), scope: 'scenario' }],
     notes: ['This page puts the app\'s own value back when you leave.'],
@@ -112,8 +119,8 @@ const setConfig: PlaygroundEntry = {
 }
 
 export const utilityEntries = [
-    plugin('vqVuetify (default)', QNX, 'vqVuetify', 'Vue plugin that registers the components of the main entry globally. Composables and helpers still need an import.'),
-    plugin('VqVuetifyIntegrations (default)', QNX_INTEGRATIONS, 'VqVuetifyIntegrations', 'Vue plugin that registers VqTextEditor globally.'),
+    plugin('vqVuetify (default)', QNX, 'vqVuetify', 'Vue plugin that registers the components of the main entry globally, and installs Pinia when the app has none. Takes `{ locale }`. Composables and helpers still need an import.'),
+    plugin('VqVuetifyIntegrations (default)', QNX_INTEGRATIONS, 'VqVuetifyIntegrations', 'Vue plugin that registers VqTextEditor globally. Takes `{ baseUrl }` for TinyMCE.'),
     setConfig,
     setLocale,
     resetLocale

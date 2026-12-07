@@ -18,14 +18,26 @@
       <VqListLoadMoreBtn class="ma-2" />
     </template>
   </VqList>
+
+  <!-- confirmTitle, confirmDeleteDescription, confirm, cancel, deleteTooltip; the result
+       message shows in the queue, with close / next. -->
+  <div class="d-flex align-center ga-2 mt-3">
+    <span class="text-body-medium">Row action:</span>
+    <VqDataTableItemAction :action="mockAction('members', 'server')" item-id="m-01" />
+  </div>
+  <!-- requestErrorMessage and retry: this list's endpoint always fails. -->
+  <VqList id="playground-locale-failing" class="mt-3" :action="mockAction('members', 'server')" :page-size="2" />
+  <VqMessageQueue />
 </template>
 
 <script setup lang="ts">
 import { onBeforeUnmount } from 'vue'
 import {
+  VqDataTableItemAction,
   VqForm,
   VqList,
   VqListLoadMoreBtn,
+  VqMessageQueue,
   VqSubmitBtn,
   resetVqLocale,
   setVqLocale

@@ -15,18 +15,17 @@ import { VqTextEditor } from '@qnx/vuetify/integrations'
 import {
     VAutocomplete,
     VCheckbox,
-    VColorPicker,
-    VDatePicker,
+    VColorInput,
+    VDateInput,
     VFileInput,
     VFileUpload,
     VListItem,
     VOtpInput,
     VTextField,
-    VTextarea,
-    VTimePicker
+    VTextarea
 } from 'vuetify/components'
 import type { Component } from 'vue'
-import type { CodeContext, ControlDef, Preset, PlaygroundEntry, SlotDoc, SlotExample } from '../types'
+import type { CodeContext, ControlDef, Preset, PlaygroundConfig, PlaygroundEntry, SlotDoc, SlotExample } from '../types'
 import { attrsFromConfig, slotTemplates, tag, yupSchema } from '../utils/codegen'
 import {
     COLORS,
@@ -125,9 +124,6 @@ const modelEvents = [
 
 const clearEvent = { name: 'click:clear', type: 'MouseEvent', description: 'Clear icon pressed.' }
 
-const pickerNote = (tagName: string) =>
-    `Extra attributes reach the picker inside the menu, not the read-only text field, so \`${tagName}\` can't take \`variant\`, \`hint\` or \`disabled\` for the field itself. Vue also logs an "Extraneous non-props attributes" warning in development until the picker is first opened.`
-
 const define = (
     component: Component,
     name: string,
@@ -209,10 +205,10 @@ const textarea = define(VqTextarea, 'VqTextarea', 'VTextarea', VTextarea, {
 })
 
 const autocomplete = define(VqAutocomplete, 'VqAutocomplete', 'VAutocomplete', VAutocomplete, {
-    description: 'Searchable select bound to form state. Takes static `items`, or fetches them once from `action`.',
+    description: 'Searchable select bound to form state. Takes `items`, or fetches them from `action`.',
     propDocs: {
-        action: 'Endpoint that returns `{ data: { data: items } }`. Fetched once in setup and shows the loading state meanwhile.',
-        items: 'Initial options. Read once in setup, so later changes to the array are ignored.'
+        action: 'Endpoint that returns `{ data: items }` (or `{ data: { data: items } }`). Fetched again when it changes, dropping the old options; shows the loading state meanwhile.',
+        items: 'Options when there is no `action`. Follows changes to the array.'
     },
     controls: [
         ...inputControls('plan', 'Plan'),
@@ -312,124 +308,134 @@ const checkbox = define(VqCheckbox, 'VqCheckbox', 'VCheckbox', VCheckbox, {
 
 const pickerControls = (name: string, label: string): ControlDef[] => [
     text('name', 'name', name),
-    text('label', 'label', label)
+    text('label', 'label', label),
+    select('variant', 'variant', VARIANTS),
+    select('density', 'density', DENSITIES),
+    bool('clearable', 'clearable'),
+    bool('disabled', 'disabled'),
+    bool('readonly', 'readonly')
 ]
 
 const pickerPresets = (extra: Preset[] = []): Preset[] => [
     { label: 'Default' },
+    { label: 'Disabled', config: { disabled: true } },
+    { label: 'Read-only', config: { readonly: true } },
     { label: 'Error', fieldError: 'Pick a valid value.' },
     { label: 'Required', config: { rule: 'required' } },
     ...extra
 ]
 
 const PICKER_PROP_DOCS = {
-    label: 'Label of the field that opens the picker.'
+    label: 'Label of the text field.'
 }
 
-const datePicker = define(VqDatePicker, 'VqDatePicker', 'VDatePicker', VDatePicker, {
-    description: 'Read-only text field that opens a VDatePicker in a menu or dialog and stores the picked date in form state.',
+const datePicker = define(VqDatePicker, 'VqDatePicker', 'VDateInput', VDateInput, {
+    description: 'Vuetify\'s VDateInput bound to form state: a text field that takes a typed date or opens a date picker, and stores `YYYY-MM-DD`.',
     propDocs: {
         ...PICKER_PROP_DOCS,
-        multiple: 'Declared, but the installed version does not pass it to the picker.'
+        multiple: 'Pick several dates (`true`), a range (`"range"`) or up to that many dates. The value is then an array.',
+        dateOnly: 'Stores `YYYY-MM-DD` strings (the default). `false` stores a `Date` at local midnight, which JSON sends as the previous day east of Greenwich.'
     },
     controls: [
         ...pickerControls('joined_on', 'Joined on'),
-        text('title', 'title', 'Select date'),
-        select('color', 'color', COLORS, 'primary'),
+        select('multiple', 'multiple', ['', 'range']),
         text('min', 'min', '', 'For example 2026-01-01'),
         text('max', 'max'),
-        bool('hideHeader', 'hide-header'),
+        text('displayFormat', 'display-format', '', 'For example keyboardDate'),
+        select('color', 'color', COLORS),
+        bool('hideActions', 'hide-actions'),
         bool('showAdjacentMonths', 'show-adjacent-months'),
-        bool('disabled', 'disabled (picker)'),
         ruleControl(['required'])
     ],
     presets: pickerPresets([
-        { label: 'Compact', config: { hideHeader: true, showAdjacentMonths: true } },
-        { label: 'Disabled picker', config: { disabled: true } }
+        { label: 'Range', config: { multiple: 'range' } },
+        { label: 'Outlined, no actions', config: { variant: 'outlined', hideActions: true } }
     ]),
     events: [
-        { name: 'update:modelValue', type: 'Date', description: 'Date picked.' },
-        { name: 'update:month', type: 'number', description: 'Month changed.' },
-        { name: 'update:year', type: 'number', description: 'Year changed.' },
-        { name: 'update:viewMode', type: `'month' | 'months' | 'year'`, description: 'View changed.' }
+        { name: 'update:modelValue', type: 'Date | Date[]', description: 'Date picked or typed. The form stores it as `YYYY-MM-DD`.' },
+        { name: 'update:focused', type: 'boolean', description: 'Focus gained or lost.' },
+        { name: 'save', type: 'Date', description: 'OK pressed in the picker.' },
+        { name: 'cancel', type: '', description: 'Cancel pressed in the picker.' }
     ],
-    slots: [
-        { name: 'title', description: 'Replaces the picker title.' },
-        { name: 'header', scope: '{ header, transition }', description: 'Replaces the selected date header.' },
-        { name: 'actions', description: 'Action row under the calendar.' },
-        { name: 'day', scope: '{ props, item, i }', description: 'Renders one day.' },
-        { name: 'controls', scope: 'controls props', description: 'Replaces the month and year controls.' }
-    ],
-    slotExamples: [marker('title', 'Membership start'), marker('actions', 'Custom actions row')],
-    notes: [pickerNote('VqDatePicker'), 'The stored value is whatever the picker emits (a Date). A string works as a starting value because the component parses it with `new Date()`.'],
+    slots: [...INPUT_SLOTS, ...FIELD_SLOTS],
+    slotExamples: [marker('prepend', 'Before'), marker('details', 'Custom details row')],
+    notes: ['The field shows the date in the format of Vuetify\'s locale and accepts a typed date. The stored value is a `YYYY-MM-DD` string in every time zone; an initial value can also be a `Date` or a UTC-midnight timestamp such as Laravel\'s.'],
     sample: () => '2026-11-03',
-    examples: [insideForm('VqDatePicker', 'name="joined_on" label="Joined on" color="primary"')]
+    examples: [insideForm('VqDatePicker', 'name="joined_on" label="Joined on" min="2026-01-01"')]
 })
 
-const timePicker = define(VqTimePicker, 'VqTimePicker', 'VTimePicker', VTimePicker, {
-    description: 'Read-only text field that opens a VTimePicker in a menu or dialog. Defaults to 24-hour format.',
-    propDocs: PICKER_PROP_DOCS,
+// The clock's props go through `picker-props`; everything else reaches the text field.
+const timePickerProps = (config: PlaygroundConfig) => ({
+    ...(config.clockFormat ? { format: config.clockFormat } : {}),
+    ...(config.useSeconds ? { useSeconds: true } : {})
+})
+
+const timePicker = define(VqTimePicker, 'VqTimePicker', 'VTextField', VTextField, {
+    description: 'A read-only text field that opens a VTimePicker in a menu, and stores `HH:mm`. Space or ArrowDown opens it; Enter still submits the form.',
+    propDocs: {
+        ...PICKER_PROP_DOCS,
+        pickerProps: 'Props for the VTimePicker, such as `{ format: "24hr" }`.',
+        menuProps: 'Props for the VMenu.'
+    },
     controls: [
         ...pickerControls('opens_at', 'Opens at'),
-        text('title', 'title', 'Select Time'),
-        select('format', 'format', ['ampm', '24hr'], '24hr'),
-        select('color', 'color', COLORS, 'primary'),
-        bool('useSeconds', 'use-seconds'),
-        bool('scrollable', 'scrollable'),
-        bool('disabled', 'disabled (picker)'),
+        scenario(select('clockFormat', 'picker-props: format', ['', 'ampm', '24hr']), false),
+        scenario(bool('useSeconds', 'picker-props: use-seconds'), false),
         ruleControl(['required'])
     ],
     presets: pickerPresets([
-        { label: '12-hour', config: { format: 'ampm' } },
+        { label: '24-hour', config: { clockFormat: '24hr' } },
         { label: 'With seconds', config: { useSeconds: true } }
     ]),
     events: [
-        { name: 'update:modelValue', type: 'string', description: 'Time changed, as `HH:mm` or `HH:mm:ss`.' },
-        { name: 'update:hour', type: 'number', description: 'Hour changed.' },
-        { name: 'update:minute', type: 'number', description: 'Minute changed.' },
-        { name: 'update:second', type: 'number', description: 'Second changed.' },
-        { name: 'update:period', type: `'am' | 'pm'`, description: 'Period changed.' },
-        { name: 'update:viewMode', type: `'hour' | 'minute' | 'second'`, description: 'Clock view changed.' }
+        { name: 'update:modelValue', type: 'string | null', description: 'Cleared with the clear icon. A picked time updates the form directly.' },
+        { name: 'update:focused', type: 'boolean', description: 'Focus gained or lost.' },
+        clearEvent
     ],
-    slots: [
-        { name: 'title', description: 'Replaces the title.' },
-        { name: 'actions', description: 'Action row under the clock.' }
-    ],
-    slotExamples: [marker('title', 'Opening hour'), marker('actions', 'Custom actions row')],
-    notes: [pickerNote('VqTimePicker')],
+    slots: [...INPUT_SLOTS, ...FIELD_SLOTS],
+    slotExamples: [marker('prepend', 'Before'), marker('details', 'Custom details row')],
+    notes: ['Vuetify\'s clock defaults apply, so the format follows the locale. Pass `:picker-props="{ format: \'24hr\' }"` for a 24-hour clock.'],
     sample: () => '14:30',
-    examples: [insideForm('VqTimePicker', 'name="opens_at" label="Opens at"')]
+    extraProps: (config) => {
+        const pickerProps = timePickerProps(config)
+        return Object.keys(pickerProps).length ? { pickerProps } : {}
+    },
+    code: fieldCode('VqTimePicker', QNX, undefined, undefined, ({ config }) => {
+        const pickerProps = Object.entries(timePickerProps(config)).map(([key, value]) => `${key}: ${typeof value === 'string' ? `'${value}'` : value}`)
+        return pickerProps.length ? [`:picker-props="{ ${pickerProps.join(', ')} }"`] : []
+    }),
+    examples: [insideForm('VqTimePicker', 'name="opens_at" label="Opens at" :picker-props="{ format: \'24hr\' }"')]
 })
 
-const colorPicker = define(VqColorPicker, 'VqColorPicker', 'VColorPicker', VColorPicker, {
-    description: 'Read-only text field that opens a VColorPicker in a menu or dialog and stores the color in form state.',
+const colorPicker = define(VqColorPicker, 'VqColorPicker', 'VColorInput', VColorInput, {
+    description: 'Vuetify\'s VColorInput bound to form state: a text field that opens a color picker, and stores the color string.',
     propDocs: PICKER_PROP_DOCS,
     controls: [
         ...pickerControls('brand_color', 'Brand color'),
         select('mode', 'mode', ['', 'rgb', 'rgba', 'hsl', 'hsla', 'hex', 'hexa']),
+        bool('hideActions', 'hide-actions'),
         bool('hideCanvas', 'hide-canvas'),
-        bool('hideInputs', 'hide-inputs'),
         bool('hideSliders', 'hide-sliders'),
         bool('showSwatches', 'show-swatches'),
-        bool('disabled', 'disabled (picker)'),
         ruleControl(['required'])
     ],
     presets: pickerPresets([
-        { label: 'Swatches only', config: { showSwatches: true, hideCanvas: true, hideInputs: true, hideSliders: true } },
-        { label: 'Disabled picker', config: { disabled: true } }
+        { label: 'Swatches only', config: { showSwatches: true, hideCanvas: true, hideSliders: true } },
+        { label: 'No actions', config: { hideActions: true } }
     ]),
     events: [
-        { name: 'update:modelValue', type: 'string | object', description: 'Color changed.' },
-        { name: 'update:mode', type: 'string', description: 'Input mode changed.' }
+        { name: 'update:modelValue', type: 'string', description: 'Color changed.' },
+        { name: 'update:focused', type: 'boolean', description: 'Focus gained or lost.' }
     ],
-    slots: [],
-    notes: [pickerNote('VqColorPicker')],
+    slots: [...INPUT_SLOTS, ...FIELD_SLOTS],
+    slotExamples: [marker('prepend', 'Before'), marker('details', 'Custom details row')],
+    notes: ['The picker shows OK and Cancel by default, and the value changes on OK. `hide-actions` removes them, so every change is stored straight away.'],
     sample: () => '#3F51B5',
     examples: [insideForm('VqColorPicker', 'name="brand_color" label="Brand color" show-swatches')]
 })
 
 const otpInput = define(VqOtpInput, 'VqOtpInput', 'VOtpInput', VOtpInput, {
-    description: 'One-time password boxes bound to form state by name. Starts empty and uses the primary base color.',
+    description: 'One-time password boxes bound to form state by name. Starts empty, and shows its error in a message row below the boxes.',
     controls: [
         text('name', 'name', 'otp'),
         num('length', 'length', 6),
@@ -462,7 +468,7 @@ const otpInput = define(VqOtpInput, 'VqOtpInput', 'VOtpInput', VOtpInput, {
         { name: 'loader', description: 'Replaces the loading indicator.' }
     ],
     slotExamples: [marker('default', 'Code sent to your phone'), marker('divider', '·')],
-    notes: ['VOtpInput renders no message row, so the library sets its error color but the error text is not displayed. Show the message yourself if the user needs it.'],
+    notes: ['A number from the server, such as `1234`, shows in the boxes. `hide-details` removes the message row.'],
     sample: () => '123456',
     examples: [insideForm('VqOtpInput', 'name="otp" :length="6"')]
 })
@@ -575,12 +581,15 @@ const textEditor: PlaygroundEntry = {
         baseUrl: 'Prefix of the script URL. Defaults to the value given to `setConfig`.',
         filesPath: 'Script path appended to `baseUrl`.',
         height: 'Editor height in pixels.',
-        isDark: 'Uses the dark TinyMCE skin and content styles. Read when the editor initialises.',
-        label: 'Declared, but the installed version does not render it.',
-        placeholder: 'Declared, but the installed version does not pass it to TinyMCE.'
+        isDark: 'Uses the dark TinyMCE skin and content styles. Defaults to the current Vuetify theme, and the editor reloads when the theme changes.',
+        label: 'Label above the editor, rendered with VLabel. Also names the editing area for screen readers.',
+        placeholder: 'Shown while the editor is empty.',
+        init: 'Extra TinyMCE options merged over the defaults, typed as `VqTextEditorInit`.'
     },
     controls: [
         text('name', 'name', 'description'),
+        text('label', 'label', 'Description'),
+        { ...text('placeholder', 'placeholder', 'Write something…'), remount: true },
         { ...num('height', 'height', 250), remount: true },
         bool('isDark', 'is-dark', false, true),
         { ...text('filesPath', 'files-path', 'tinymce.min.js'), remount: true },
@@ -595,7 +604,7 @@ const textEditor: PlaygroundEntry = {
     events: [],
     slots: [],
     notes: [
-        'It declares no events and renders no slots. Read the content from form state, as the panel under the preview does.',
+        'It declares no events and renders no slots. Read the content from form state, as the panel under the preview does. Its error shows in Vuetify\'s message row, and it follows `disabled` and `readonly` on the form.',
         'TinyMCE is not bundled. The script loads from `baseUrl` + `filesPath`, and the editor stays blank if that URL fails. This sample loads it from the cdnjs CDN, so the preview needs network access.'
     ],
     sample: () => '<p>Welcome to the <strong>gym</strong>.</p>',
