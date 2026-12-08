@@ -10,8 +10,15 @@ Inputs that bind to a form by `name`, plus the form and its submit button.
 | [`VqSubmitBtn`](/components/form/vq-submit-btn) | `VBtn` | |
 | [`VqTextField`](/components/form/vq-text-field) | `VTextField` | `string` |
 | [`VqTextarea`](/components/form/vq-textarea) | `VTextarea` | `string` |
-| [`VqCheckbox`](/components/form/vq-checkbox) | `VCheckbox` | `boolean`, `false` until checked |
+| [`VqSelect`](/components/form/vq-select) | `VSelect` | The selected value or values |
+| [`VqCombobox`](/components/form/vq-combobox) | `VCombobox` | The chosen or typed value or values |
 | [`VqAutocomplete`](/components/form/vq-autocomplete) | `VAutocomplete` | The selected value or values |
+| [`VqCheckbox`](/components/form/vq-checkbox) | `VCheckbox` | `boolean`, `false` until checked |
+| [`VqSwitch`](/components/form/vq-switch) | `VSwitch` | `boolean`, `false` until switched on |
+| [`VqRadioGroup`](/components/form/vq-radio-group) | `VRadioGroup` | The `value` of the radio that is on |
+| [`VqNumberInput`](/components/form/vq-number-input) | `VNumberInput` | `number`, `null` once cleared |
+| [`VqSlider`](/components/form/vq-slider) | `VSlider` | `number`, `min` until moved |
+| [`VqRangeSlider`](/components/form/vq-range-slider) | `VRangeSlider` | `[start, end]`, `[min, max]` until moved |
 | [`VqDatePicker`](/components/form/vq-date-picker) | `VDateInput` | `string`, such as `2026-12-07` |
 | [`VqTimePicker`](/components/form/vq-time-picker) | `VTextField` with a `VTimePicker` in a menu | `string`, such as `14:30` |
 | [`VqColorPicker`](/components/form/vq-color-picker) | `VColorInput` | `string`, such as `#FF0000` |

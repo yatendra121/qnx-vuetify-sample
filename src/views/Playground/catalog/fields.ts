@@ -3,10 +3,17 @@ import {
     VqAutocomplete,
     VqCheckbox,
     VqColorPicker,
+    VqCombobox,
     VqDatePicker,
     VqFileInput,
     VqFileUpload,
+    VqNumberInput,
     VqOtpInput,
+    VqRadioGroup,
+    VqRangeSlider,
+    VqSelect,
+    VqSlider,
+    VqSwitch,
     VqTextField,
     VqTextarea,
     VqTimePicker
@@ -16,11 +23,19 @@ import {
     VAutocomplete,
     VCheckbox,
     VColorInput,
+    VCombobox,
     VDateInput,
     VFileInput,
     VFileUpload,
     VListItem,
+    VNumberInput,
     VOtpInput,
+    VRadio,
+    VRadioGroup,
+    VRangeSlider,
+    VSelect,
+    VSlider,
+    VSwitch,
     VTextField,
     VTextarea
 } from 'vuetify/components'
@@ -50,7 +65,14 @@ const CATEGORY = 'Form fields'
 const NAME_DOC = { name: 'Form state key. The field registers itself with vee-validate under this path.' }
 
 const fieldCode =
-    (tagName: string, importPath: string, fieldPath = (name: string) => name, extraScript?: (c: CodeContext) => string, extraAttrs?: (c: CodeContext) => string[]) =>
+    (
+        tagName: string,
+        importPath: string,
+        fieldPath = (name: string) => name,
+        extraScript?: (c: CodeContext) => string,
+        extraAttrs?: (c: CodeContext) => string[],
+        children: string[] = []
+    ) =>
     (context: CodeContext) => {
         const { config, controls, slots } = context
         const schema = yupSchema(fieldPath(String(config.name)), config.rule)
@@ -63,7 +85,7 @@ const fieldCode =
         const field = tag(
             tagName,
             [...attrsFromConfig(config, controls), ...(extraAttrs?.(context) ?? [])],
-            slotTemplates(slots)
+            [...children, ...slotTemplates(slots)]
         )
         return {
             imports,
@@ -304,6 +326,275 @@ const checkbox = define(VqCheckbox, 'VqCheckbox', 'VCheckbox', VCheckbox, {
     slotExamples: [marker('label', 'I agree to the custom terms'), marker('prepend', 'Before'), marker('append', 'After'), marker('details', 'Custom details row')],
     sample: () => true,
     examples: [insideForm('VqCheckbox', 'name="terms" label="Accept the terms"')]
+})
+
+// Options of the select and combobox previews, set in the code sample as in the preview.
+const ROLES = ['Member', 'Trainer', 'Admin']
+const CLASSES = ['Cardio', 'Strength', 'Yoga']
+const itemsAttr = (items: string[]) => `:items="[${items.map((item) => `'${item}'`).join(', ')}]"`
+
+const listSlots: SlotDoc[] = [
+    ...INPUT_SLOTS,
+    ...FIELD_SLOTS,
+    { name: 'item', scope: '{ item, internalItem, index, props }', description: 'Renders one option. Bind `props` so selecting still works.' },
+    { name: 'chip', scope: '{ item, internalItem, index, props }', description: 'Renders a selected value when `chips` is on.' },
+    { name: 'selection', scope: '{ item, internalItem, index }', description: 'Renders a selected value.' },
+    { name: 'no-data', description: 'Shown when there are no options.' },
+    { name: 'prepend-item', description: 'Above the options.' },
+    { name: 'append-item', description: 'Below the options.' }
+]
+
+const listEvents = [...modelEvents, clearEvent, { name: 'update:menu', type: 'boolean', description: 'Options menu opened or closed.' }]
+
+const select_ = define(VqSelect, 'VqSelect', 'VSelect', VSelect, {
+    description: 'Select bound to form state by name, built on VSelect. Takes its `items` from the app; for options from an API, use VqAutocomplete with `action`.',
+    controls: [
+        ...inputControls('role', 'Role'),
+        bool('multiple', 'multiple'),
+        bool('chips', 'chips'),
+        bool('closableChips', 'closable-chips'),
+        ruleControl(['required'])
+    ],
+    presets: statePresets([{ label: 'Multiple', config: { multiple: true, chips: true, closableChips: true } }]),
+    events: listEvents,
+    slots: listSlots,
+    slotExamples: [marker('prepend-item', 'Pick a role'), marker('prepend-inner', '@'), marker('details', 'Custom details row')],
+    sample: () => 'Trainer',
+    extraProps: () => ({ items: ROLES }),
+    code: fieldCode('VqSelect', QNX, undefined, undefined, () => [itemsAttr(ROLES)]),
+    examples: [
+        insideForm('VqSelect', 'name="role" label="Role" :items="roles"'),
+        {
+            title: 'Objects as options',
+            description: '`item-value` is what the form stores; `item-title` is what the user sees.',
+            code: `<VqSelect
+  name="status"
+  label="Status"
+  :items="[{ id: 1, name: 'Active' }, { id: 0, name: 'Paused' }]"
+  item-title="name"
+  item-value="id"
+/>`
+        }
+    ]
+})
+
+const combobox = define(VqCombobox, 'VqCombobox', 'VCombobox', VCombobox, {
+    description: 'Combobox bound to form state by name, built on VCombobox: the user picks from `items` or types a value of their own.',
+    controls: [
+        ...inputControls('classes', 'Classes'),
+        bool('multiple', 'multiple'),
+        bool('chips', 'chips'),
+        bool('closableChips', 'closable-chips'),
+        ruleControl(['required'])
+    ],
+    presets: statePresets([{ label: 'Tags', config: { multiple: true, chips: true, closableChips: true } }]),
+    events: [...listEvents, { name: 'update:search', type: 'string', description: 'Typed text changed.' }],
+    slots: listSlots,
+    slotExamples: [marker('prepend-item', 'Pick or type a class'), marker('details', 'Custom details row')],
+    notes: ['Without `multiple`, the typed text is stored as the user types. With `multiple`, Enter or leaving the field adds the typed text as a value.'],
+    sample: () => 'Pilates',
+    extraProps: () => ({ items: CLASSES }),
+    code: fieldCode('VqCombobox', QNX, undefined, undefined, () => [itemsAttr(CLASSES)]),
+    examples: [insideForm('VqCombobox', 'name="tags" label="Tags" :items="tags" multiple chips')]
+})
+
+const switch_ = define(VqSwitch, 'VqSwitch', 'VSwitch', VSwitch, {
+    description: 'Switch bound to form state by name, built on VSwitch. Starts as `false` (or its `false-value`), so an untouched switch is submitted too.',
+    controls: [
+        text('name', 'name', 'active'),
+        text('label', 'label', 'Active member'),
+        text('hint', 'hint'),
+        bool('persistentHint', 'persistent-hint'),
+        bool('disabled', 'disabled'),
+        bool('readonly', 'readonly'),
+        bool('loading', 'loading'),
+        bool('inset', 'inset'),
+        select('color', 'color', COLORS),
+        select('density', 'density', DENSITIES),
+        ruleControl(['required'])
+    ],
+    presets: [
+        { label: 'Default' },
+        { label: 'Disabled', config: { disabled: true } },
+        { label: 'Read-only', config: { readonly: true } },
+        { label: 'Inset', config: { inset: true, color: 'primary' } },
+        { label: 'Error', fieldError: 'This setting is required.' }
+    ],
+    events: [
+        { name: 'update:modelValue', type: 'boolean', description: 'Toggled.' },
+        { name: 'update:focused', type: 'boolean', description: 'Focus gained or lost.' }
+    ],
+    slots: [
+        ...INPUT_SLOTS,
+        { name: 'label', scope: '{ label, props }', description: 'Replaces the label.' },
+        { name: 'thumb', scope: '{ model, icon }', description: 'Replaces the thumb.' }
+    ],
+    slotExamples: [marker('label', 'Custom label'), marker('prepend', 'Before'), marker('details', 'Custom details row')],
+    sample: () => true,
+    examples: [insideForm('VqSwitch', 'name="active" label="Active member"')]
+})
+
+const PLAN_OPTIONS = [
+    ['Monthly', 'monthly'],
+    ['Quarterly', 'quarterly'],
+    ['Yearly', 'yearly']
+]
+
+const radioGroup = define(VqRadioGroup, 'VqRadioGroup', 'VRadioGroup', VRadioGroup, {
+    description: 'Radio group bound to form state by name, built on VRadioGroup. Put `v-radio` components in it, each with its `value`.',
+    controls: [
+        text('name', 'name', 'billing'),
+        text('label', 'label', 'Billing'),
+        text('hint', 'hint'),
+        bool('persistentHint', 'persistent-hint'),
+        bool('inline', 'inline'),
+        bool('disabled', 'disabled'),
+        bool('readonly', 'readonly'),
+        select('color', 'color', COLORS),
+        select('density', 'density', DENSITIES),
+        ruleControl(['required'])
+    ],
+    presets: [
+        { label: 'Default' },
+        { label: 'Inline', config: { inline: true } },
+        { label: 'Disabled', config: { disabled: true } },
+        { label: 'Error', fieldError: 'Choose how to bill.' },
+        { label: 'Required', config: { rule: 'required' } }
+    ],
+    events: [
+        { name: 'update:modelValue', type: 'value', description: 'Another radio was picked.' },
+        { name: 'update:focused', type: 'boolean', description: 'Focus moved into or out of the group.' }
+    ],
+    slots: [
+        ...INPUT_SLOTS,
+        { name: 'default', description: 'The `v-radio` components.' },
+        { name: 'label', scope: '{ label, props }', description: 'Replaces the group label.' }
+    ],
+    slotExamples: [marker('label', 'Custom label'), marker('details', 'Custom details row')],
+    defaultContent: () => PLAN_OPTIONS.map(([label, value]) => h(VRadio, { label, value })),
+    sample: () => 'yearly',
+    code: fieldCode(
+        'VqRadioGroup',
+        QNX,
+        undefined,
+        undefined,
+        undefined,
+        PLAN_OPTIONS.map(([label, value]) => `<v-radio label="${label}" value="${value}" />`)
+    ),
+    examples: [
+        {
+            title: 'Inside a server-backed form',
+            description: 'The group reads and writes form state by `name`; each `v-radio` gives its `value`.',
+            code: `<VqForm id="member" action="members" @success="onSaved">
+  <VqRadioGroup name="billing" label="Billing" inline>
+    <v-radio label="Monthly" value="monthly" />
+    <v-radio label="Yearly" value="yearly" />
+  </VqRadioGroup>
+  <VqSubmitBtn />
+</VqForm>`
+        }
+    ]
+})
+
+const numberInput = define(VqNumberInput, 'VqNumberInput', 'VNumberInput', VNumberInput, {
+    description: 'Number input bound to form state by name, built on VNumberInput. Stores a number, or `null` once cleared.',
+    controls: [
+        ...inputControls('sessions', 'Sessions per week'),
+        num('min', 'min', 0),
+        num('max', 'max', 14),
+        num('step', 'step', 1),
+        select('controlVariant', 'control-variant', ['', 'default', 'stacked', 'split', 'hidden']),
+        ruleControl(['required'])
+    ],
+    presets: statePresets([
+        { label: 'Split buttons', config: { controlVariant: 'split' } },
+        { label: 'Decimals', config: { name: 'weight', label: 'Weight (kg)', min: 30, max: 200, step: 0.5 } }
+    ]),
+    events: [...modelEvents, clearEvent],
+    slots: [
+        ...INPUT_SLOTS,
+        ...FIELD_SLOTS,
+        { name: 'increment', scope: '{ props }', description: 'Replaces the + button.' },
+        { name: 'decrement', scope: '{ props }', description: 'Replaces the − button.' }
+    ],
+    slotExamples: [marker('prepend-inner', '#'), marker('append-inner', 'per week'), marker('details', 'Custom details row')],
+    notes: ['The value is clamped to `min` and `max` as the user types or uses the buttons.'],
+    sample: () => 3,
+    examples: [insideForm('VqNumberInput', 'name="sessions" label="Sessions per week" :min="0" :max="14"')]
+})
+
+const sliderControls = (name: string, label: string, max: number): ControlDef[] => [
+    text('name', 'name', name),
+    text('label', 'label', label),
+    num('min', 'min', 0),
+    num('max', 'max', max),
+    num('step', 'step', 1),
+    select('thumbLabel', 'thumb-label', ['', 'always', 'hover']),
+    select('showTicks', 'show-ticks', ['', 'always']),
+    text('hint', 'hint'),
+    bool('persistentHint', 'persistent-hint'),
+    bool('disabled', 'disabled'),
+    bool('readonly', 'readonly'),
+    select('color', 'color', COLORS),
+    ruleControl(['required'])
+]
+
+const sliderPresets: Preset[] = [
+    { label: 'Default' },
+    { label: 'Thumb label', config: { thumbLabel: 'always' } },
+    { label: 'Steps', config: { step: 10, showTicks: 'always' } },
+    { label: 'Disabled', config: { disabled: true } },
+    { label: 'Error', fieldError: 'Pick another value.' }
+]
+
+const sliderSlots: SlotDoc[] = [
+    ...INPUT_SLOTS,
+    { name: 'label', scope: '{ label, props }', description: 'Replaces the label.' },
+    { name: 'thumb-label', scope: '{ modelValue }', description: 'Renders the value over the thumb.' },
+    { name: 'tick-label', scope: '{ tick, index }', description: 'Renders a tick label.' }
+]
+
+const slider = define(VqSlider, 'VqSlider', 'VSlider', VSlider, {
+    description: 'Slider bound to form state by name, built on VSlider. Starts at `min` when the form has no value, so an untouched slider is submitted as shown.',
+    controls: sliderControls('intensity', 'Intensity', 100),
+    presets: sliderPresets,
+    events: [
+        { name: 'update:modelValue', type: 'number', description: 'Value changed.' },
+        { name: 'update:focused', type: 'boolean', description: 'Focus gained or lost.' },
+        { name: 'start', type: 'number', description: 'Dragging started.' },
+        { name: 'end', type: 'number', description: 'Dragging ended.' }
+    ],
+    slots: sliderSlots,
+    slotExamples: [marker('prepend', 'Low'), marker('append', 'High'), marker('details', 'Custom details row')],
+    sample: () => 70,
+    examples: [insideForm('VqSlider', 'name="intensity" label="Intensity" thumb-label')]
+})
+
+const rangeSlider = define(VqRangeSlider, 'VqRangeSlider', 'VRangeSlider', VRangeSlider, {
+    description: 'Range slider bound to form state by name, built on VRangeSlider. Stores `[start, end]`, and starts at `[min, max]` when the form has no value.',
+    controls: [...sliderControls('price', 'Price range', 500), bool('strict', 'strict')],
+    presets: sliderPresets,
+    events: [
+        { name: 'update:modelValue', type: '[number, number]', description: 'Either end moved.' },
+        { name: 'update:focused', type: 'boolean', description: 'Focus gained or lost.' },
+        { name: 'start', type: '[number, number]', description: 'Dragging started.' },
+        { name: 'end', type: '[number, number]', description: 'Dragging ended.' }
+    ],
+    slots: sliderSlots,
+    slotExamples: [marker('prepend', 'Min'), marker('append', 'Max'), marker('details', 'Custom details row')],
+    notes: ['In a VqTableFilter the range is sent as `price[0]` and `price[1]`. An untouched range is sent as the full `[min, max]`.'],
+    sample: () => [100, 300],
+    examples: [
+        insideForm('VqRangeSlider', 'name="price" label="Price" :max="500" thumb-label'),
+        {
+            title: 'As a table filter',
+            description: 'Moving either end reloads the paired table.',
+            code: `<VqTableFilter id="products">
+  <VqRangeSlider name="price" label="Price" :max="500" />
+</VqTableFilter>
+<VqDataTable id="products" action="products" :headers="headers" />`
+        }
+    ]
 })
 
 const pickerControls = (name: string, label: string): ControlDef[] => [
@@ -615,8 +906,15 @@ const textEditor: PlaygroundEntry = {
 export const fieldEntries = [
     textField,
     textarea,
+    select_,
+    combobox,
     autocomplete,
     checkbox,
+    switch_,
+    radioGroup,
+    numberInput,
+    slider,
+    rangeSlider,
     datePicker,
     timePicker,
     colorPicker,

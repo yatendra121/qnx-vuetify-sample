@@ -10,7 +10,7 @@
   >
     <FormBridge v-slot="{ form }">
       <component :is="entry.component" v-bind="fieldProps">
-        <template v-for="slot in slotExamples" :key="slot.name" #[slot.name]="scope">
+        <template v-for="slot in renderedSlots" :key="slot.name" #[slot.name]="scope">
           <SlotContent :example="slot" :scope="scope" />
         </template>
       </component>
@@ -113,6 +113,13 @@ const fieldProps = computed(() => ({
   ...props.entry.extraProps?.(props.config),
   ...listeners.value
 }))
+
+// A field whose default slot holds its options keeps them unless that slot's marker is on.
+const renderedSlots = computed(() => {
+  const content = props.entry.defaultContent
+  if (!content || props.slotExamples.some((slot) => slot.name === 'default')) return props.slotExamples
+  return [...props.slotExamples, { name: 'default', content: '', render: content }]
+})
 
 const validate = async (context: any) => {
   props.log('validate()', await context.validate())
