@@ -14,9 +14,18 @@ A row button that asks for confirmation, sends a request for that row, shows the
 | `description` | `string` | locale `confirmDeleteDescription` | Text of the confirmation dialog. |
 | `icon` | `string` | a delete icon | Icon of the button. |
 | `tooltip` | `string` | locale `deleteTooltip` | Tooltip and accessible label of the button. |
-| `dialogProps` | `object` | `{ maxWidth: 400 }` | Props for the confirmation `VDialog`, merged over the default `maxWidth: 400`, such as `{ maxWidth: 600 }`. |
+| `dialogProps` | `object` | `undefined` | Props for the confirmation `VDialog`, such as `{ maxWidth: 600 }`. It is 400px wide unless these, or your app's `defaults: { VDialog }`, set a width. |
 
 Any other attribute goes to the button, a [`VBtn`](https://vuetifyjs.com/api/v-btn). It defaults to `color="primary"`, `variant="text"` and `density="comfortable"`, so it fits a compact row.
+
+## Events
+
+| Event | Payload | Description |
+|-------|---------|-------------|
+| `success` | `ApiResponse` | The request succeeded. |
+| `error` | `unknown` | The request failed. Gets what it threw, usually an `AxiosError`. |
+
+The message and the reload need no listener; use the events for something of your own, such as updating a counter.
 
 ## Behaviour
 

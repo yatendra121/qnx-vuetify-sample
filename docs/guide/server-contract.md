@@ -52,7 +52,7 @@ The first is what `@qnx/response` 1.0 sends; the second is the shape earlier ver
 
 ## VqAutocomplete
 
-**Request:** when `action` is set, one `GET` with no query. It is sent again when `action` changes.
+**Request:** when `action` is set, a `GET` with the `params` prop as its query. It is sent again when either changes. With [`server-search`](/components/form/vq-autocomplete#searching-on-the-server), typing sends it with `search=<text>`; match the option titles against it.
 
 **Response:** the options are read like a page, without a total: `{ "data": [...] }` or `{ "data": { "data": [...] } }`.
 

@@ -15,14 +15,14 @@ Pass the row type to have keys suggested and values checked: `useVqListControls<
 | Method | Description |
 |--------|-------------|
 | `reload()` | Refetches. A table stays on its page. |
-| `reset()` | Refetches from page 1. It doesn't clear the fields of a `VqTableFilter`. |
+| `reset()` | Refetches from page 1. It doesn't clear the fields of a `VqTableFilter`; the filter's own [`reset()`](/components/data/vq-table-filter#clearing-the-filter) does. |
 | `updateItem(itemId, row)` | Replaces a loaded row. |
 | `updateItem(itemId, key, value)` | Sets one key of a loaded row. |
 | `removeItem(itemId)` | Removes a loaded row, and drops it from the selection. |
 
 They work on tables and lists, with or without a `VqTableFilter`.
 
-Rows are found by their `id` key, and ids match loosely: `"7"`, such as a route param, finds the row whose id is the number `7`. When no row matches, nothing changes and `Item id not exist` is logged.
+Rows are found by the `item-value` of their table or list, else by their `id` key. Ids match loosely: `"7"`, such as a route param, finds the row whose id is the number `7`. When no row matches, nothing changes and an error naming the id and the list is logged.
 
 ## Example
 

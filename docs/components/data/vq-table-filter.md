@@ -7,6 +7,7 @@ A filter form connected to a `VqDataTable` or `VqList` by a shared `id`. When a 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `id` | `string` | required | The `id` of the table or list to filter. |
+| `validOnly` | `boolean` | `false` | Sends only valid values. See [Only valid values](#only-valid-values). |
 
 Any other attribute goes to vee-validate's [`Form`](https://vee-validate.logaretm.com/v4/api/form/), including `initial-values`.
 
@@ -15,6 +16,12 @@ Any other attribute goes to vee-validate's [`Form`](https://vee-validate.logaret
 | Slot | Description |
 |------|-------------|
 | `default` | The filter fields, such as `VqTextField` or `VqAutocomplete`. |
+
+## Exposed
+
+| Method | Description |
+|--------|-------------|
+| `reset()` | Puts every field back to its starting value, which refetches. |
 
 ## Example
 
@@ -41,6 +48,35 @@ const headers = [
   </VqTableFilter>
 
   <VqDataTable id="users" action="users" :headers="headers" />
+</template>
+```
+
+## Clearing the filter
+
+Call `reset()` on a template ref, or put a `type="reset"` button in the filter:
+
+```vue
+<template>
+  <VqTableFilter id="users">
+    <VqTextField name="search" label="Search" />
+    <v-btn type="reset">Clear</v-btn>
+  </VqTableFilter>
+</template>
+```
+
+## Only valid values
+
+By default a value is sent even while its field shows an error. With `valid-only`, the table or list keeps the last valid values until every field is valid again. The starting values are always sent.
+
+```vue
+<template>
+  <VqTableFilter id="users" valid-only>
+    <VqTextField
+      name="search"
+      label="Search"
+      :rules="[(v) => !v || v.length >= 3 || 'Type at least 3 characters']"
+    />
+  </VqTableFilter>
 </template>
 ```
 
@@ -80,4 +116,4 @@ import { VqList, VqTableFilter, VqTextField } from "@qnx/vuetify";
 
 The initial values are in the first request of the table or list, wherever the filter is on the page.
 
-`reset()` from [`useVqListControls`](/composables/use-vq-list-controls) reloads from page 1 but doesn't clear the filter's fields.
+`reset()` from [`useVqListControls`](/composables/use-vq-list-controls) reloads from page 1 but doesn't clear the filter's fields; the filter's own `reset()` does.
