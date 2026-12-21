@@ -6,7 +6,7 @@
 |-------------|---------|
 | Node.js | `^20.19` or `>=22.12` |
 | Vue | `^3.5.2` |
-| Vuetify | `^4.1` |
+| Vuetify | `^4.3` |
 
 The app must already have Vuetify set up. See the [Vuetify installation guide](https://vuetifyjs.com/en/getting-started/installation/).
 
@@ -50,11 +50,25 @@ The plugin installs Pinia only when the app has none, so `app.use(createPinia())
 app.use(VqVuetify, { locale: { submit: "Save" } });
 ```
 
-Without the plugin, import each component where you use it, and install Pinia yourself. The plugin doesn't register `VqTextEditor`, which comes from a [separate entry point](/components/integration).
+The plugin registers every component, so your app bundles all of them. To bundle only what you use, leave it out: import each component where you use it, install Pinia yourself, and set locale strings with [`setVqLocale`](/composables/set-vq-locale). The plugin doesn't register `VqTextEditor`, which comes from a [separate entry point](/components/integration).
 
 ::: tip Vuetify components in your templates
 The `v-*` components in these examples need the usual Vuetify setup: `vite-plugin-vuetify` with `autoImport: true`, or `components` passed to `createVuetify`.
 :::
+
+## Set app-wide defaults
+
+`createVuetify({ defaults })` sets the props of `Vq*` components as it does Vuetify's own: the components' own props, and those of the Vuetify component they render. A prop set on the component wins.
+
+```typescript
+createVuetify({
+  defaults: {
+    VqDataTable: { itemsPerPage: 25, density: "compact" },
+    VqForm: { validateOn: "blur" },
+    VqTextField: { variant: "outlined" },
+  },
+});
+```
 
 ## Point requests at your API
 

@@ -13,7 +13,7 @@ A drag-and-drop file upload. Wraps Vuetify's `VFileUpload` and binds to the pare
 
 Any other attribute goes to [`VFileUpload`](https://vuetifyjs.com/api/v-file-upload), including `multiple` and `accept`.
 
-`VFileUpload` is a regular Vuetify component from version 4.1, so no Labs import is needed.
+`VFileUpload` is a regular Vuetify component, so no Labs import is needed.
 
 ## Model
 
