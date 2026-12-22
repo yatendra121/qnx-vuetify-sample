@@ -1,6 +1,6 @@
 # VqDataTable
 
-A table that fetches its rows from your API, with server-side pagination and sorting. Wraps Vuetify's `VDataTableServer`.
+A table that fetches its rows from your API, one page at a time, with server-side sorting. Wraps Vuetify's [`VDataTableServer`](https://vuetifyjs.com/en/api/v-data-table-server/).
 
 ## Live demo
 
@@ -8,7 +8,7 @@ A table that fetches its rows from your API, with server-side pagination and sor
   <DataTableExample />
 </VDemo>
 
-The demo uses an in-browser mock API.
+The demo uses a mock API.
 
 ::: details View source code
 <<< ../../../src/components/examples/data/DataTableExample.vue
@@ -18,105 +18,126 @@ The demo uses an in-browser mock API.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | `string` | generated | Needed only to link the table: a `VqTableFilter` with the same `id` filters it, and [`useVqListControls(id)`](/composables/use-vq-list-controls) reloads it or changes its rows. |
-| `action` | `string` | required | URL to fetch from. See the [Server Contract](/guide/server-contract#vqdatatable). A change refetches from page 1. |
+| `action` | `string` | required | URL to fetch from. See the [request and response](/guide/server-contract#vqdatatable). |
+| `id` | `string` | generated | Links the table to a `VqTableFilter` or `useVqListControls`. See [The id](/components/data#the-id). |
+| `search` | `string` | `undefined` | Sent as `search`. |
+| `params` | `object` | `undefined` | Extra query values, such as `{ status: "active" }`. |
+| `filterDebounce` | `number \| string` | `0` | Delay in ms before a changed filter or `search` is sent. |
+| `page` | `number \| string` | `1` | The page, for `v-model:page`. |
+| `itemsPerPage` | `number \| string` | `10` | Rows per page, for `v-model:items-per-page`. |
+| `sortBy` | `{ key, order }[]` | `[]` | The sorting, for `v-model:sort-by`. |
+| `modelValue` | `unknown[]` | `undefined` | The [selected rows](#selecting-rows), for `v-model`. |
+| `keepSelection` | `boolean` | `false` | Keeps the selection when a filter, `search`, `params`, or `action` changes. |
+| `serialNo` | `boolean` | `false` | Adds a first `#` column that numbers the rows across pages. |
+| `loadingColor` | `string` | `"primary"` | Colour of the progress bar. |
 | `method` | `HttpMethod` | `"GET"` | HTTP method. |
-| `page` | `number \| string` | `1` | Page shown first. A later change moves the table to that page. |
-| `itemsPerPage` | `number \| string` | `10` | Rows per page. |
-| `sortBy` | `{ key, order }[]` | `[]` | Starting sort. The user can change it from the column headers. |
-| `search` | `string` | `undefined` | Sent as `search`. A change refetches from page 1, after `filterDebounce`. |
-| `params` | `object` | `undefined` | Extra query values sent with every request, such as `{ status: "active" }`. A change refetches from page 1. |
-| `filterDebounce` | `number \| string` | `0` | Delay in ms before a filter or `search` change refetches. |
-| `serialNo` | `boolean` | `false` | Adds a first `#` column numbering the rows across pages. Needs `headers`. |
-| `loadingColor` | `string` | `"primary"` | Colour of the progress bar while a page loads. |
-| `modelValue` | `unknown[]` | `undefined` | The selected rows' `item-value`s, for `v-model` with `show-select`. |
-| `keepSelection` | `boolean` | `false` | Keeps the selection when a filter, `search`, `params` or `action` changes. By default it's cleared then. |
 
-Any other attribute goes to [`VDataTableServer`](https://vuetifyjs.com/api/v-data-table-server), including `headers`, `show-select` and `item-value`. `filterDebounce` and `loadingColor` can also be set app-wide with `createVuetify({ defaults: { VqDataTable: { ... } } })`.
+It also takes any `VDataTableServer` prop except `items` and `items-length`, such as `headers`, `show-select`, `item-value`, and `density`.
+
+Changing any prop of the request fetches again. A new filter, `search`, `params`, `action`, or page size starts from page 1.
 
 ## Events
 
 | Event | Payload | Fires when |
 |-------|---------|------------|
-| `error` | `unknown` | A request failed. A request superseded by a newer one doesn't emit. |
+| `error` | `unknown` | A page failed to load. |
 | `update:modelValue` | `unknown[]` | The selection changed. |
+| `update:page` | `number` | The table moved to another page. |
 
-Other listeners go to `VDataTableServer`, such as `@update:options`.
+Every other event is `VDataTableServer`'s own.
 
 ## Slots
 
 | Slot | Props | Description |
 |------|-------|-------------|
-| `error` | `VqLoadErrorSlotProps` | Replaces the message and Retry button shown when a page fails to load. Gets `{ error, retry, props }`. |
+| `error` | `{ error, retry, props }` | Replaces the message and Retry button shown when a page fails to load. |
 
-Every other slot goes to `VDataTableServer`. The one you'll use most is `item`, which renders a row:
+Every other slot is `VDataTableServer`'s own, such as `item.<key>` for a cell and `item` for a whole row.
 
-| Slot prop | Description |
-|-----------|-------------|
-| `item` | The row object from your API. |
-| `index` | The row's position on the current page, starting at `0`. |
+## Template ref
 
-For an action button in each row, see [`VqDataTableItemAction`](/components/data/vq-data-table-item-action).
+| Method | Description |
+|--------|-------------|
+| `reload()` | Fetches the current page again. |
 
-## Basic example
+## Example
 
 ```vue
 <script setup>
+import { ref } from "vue";
 import { VqDataTable } from "@qnx/vuetify";
+
+const search = ref("");
 
 const headers = [
   { title: "Name", key: "name" },
   { title: "Email", key: "email" },
+  { title: "Status", key: "status", sortable: false },
 ];
 </script>
 
 <template>
-  <VqDataTable action="users" :headers="headers" serial-no />
-</template>
-```
-
-Without an `item` slot, cells come from each header's `key`, and `serial-no` adds the `#` column.
-
-## Custom rows and filters
-
-With an `item` slot, render [`VqSerialNo`](/components/data/vq-serial-no) yourself.
-
-```vue
-<script setup>
-import { VqDataTable, VqSerialNo, VqTableFilter, VqTextField, collectVqHeaders } from "@qnx/vuetify";
-
-const headers = collectVqHeaders([
-  { title: "Name", key: "name" },
-  { title: "Status", key: "status" },
-]);
-</script>
-
-<template>
-  <VqTableFilter id="members">
-    <VqTextField name="search" label="Search" />
-  </VqTableFilter>
+  <v-text-field v-model="search" label="Search" />
 
   <VqDataTable
-    id="members"
-    action="members"
+    action="users"
     :headers="headers"
-    :items-per-page="20"
-    :sort-by="[{ key: 'status', order: 'desc' }]"
+    :search="search"
+    :filter-debounce="300"
+    :sort-by="[{ key: 'name', order: 'asc' }]"
+    serial-no
   >
-    <template #item="{ item }">
-      <tr>
-        <VqSerialNo />
-        <td>{{ item.name }}</td>
-        <td>
-          <v-chip :color="item.status === 'active' ? 'success' : 'error'">{{ item.status }}</v-chip>
-        </td>
-      </tr>
+    <template #item.status="{ item }">
+      <v-chip :color="item.status === 'active' ? 'success' : 'error'" :text="item.status" />
     </template>
   </VqDataTable>
 </template>
 ```
 
-For a typed `item`, see [`useVqDataTable`](/composables/use-vq-data-table).
+For several filter fields, use a [`VqTableFilter`](/components/data/vq-table-filter). For a typed `item`, use [`useVqDataTable`](/composables/use-vq-data-table).
+
+## Selecting rows
+
+With `show-select`, `v-model` holds the `item-value` of each selected row, its `id` by default. The selection is kept across pages and sorting. It is cleared when a filter, `search`, `params`, or `action` changes, unless you set `keep-selection`.
+
+```vue
+<script setup>
+import { ref } from "vue";
+import { VqDataTable } from "@qnx/vuetify";
+
+const selected = ref([]);
+const headers = [{ title: "Name", key: "name" }];
+</script>
+
+<template>
+  <VqDataTable v-model="selected" action="users" :headers="headers" show-select />
+  <p>{{ selected.length }} selected</p>
+</template>
+```
+
+## When loading fails
+
+The table shows a message with a Retry button. To show your own, use the `error` slot:
+
+```vue
+<script setup>
+import { VqDataTable } from "@qnx/vuetify";
+
+const headers = [{ title: "Name", key: "name" }];
+</script>
+
+<template>
+  <VqDataTable action="users" :headers="headers">
+    <template #error="{ props }">
+      <v-alert type="error" text="Couldn't load the users.">
+        <template #append>
+          <v-btn v-bind="props" text="Try again" />
+        </template>
+      </v-alert>
+    </template>
+  </VqDataTable>
+</template>
+```
 
 <script setup>
 import DataTableExample from '../../../src/components/examples/data/DataTableExample.vue'

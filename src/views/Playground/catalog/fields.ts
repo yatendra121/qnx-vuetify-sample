@@ -251,7 +251,8 @@ const autocomplete = define(VqAutocomplete, 'VqAutocomplete', 'VAutocomplete', V
         ...modelEvents,
         clearEvent,
         { name: 'update:search', type: 'string', description: 'Search text changed.' },
-        { name: 'update:menu', type: 'boolean', description: 'Options menu opened or closed.' }
+        { name: 'update:menu', type: 'boolean', description: 'Options menu opened or closed.' },
+        { name: 'error', type: 'unknown', description: 'Loading the options failed. The menu shows a message and a Retry button.' }
     ],
     slots: [
         ...INPUT_SLOTS,
@@ -280,7 +281,7 @@ const autocomplete = define(VqAutocomplete, 'VqAutocomplete', 'VAutocomplete', V
         insideForm('VqAutocomplete', 'name="plan" label="Plan" :items="plans"'),
         {
             title: 'Options from an API',
-            description: 'The endpoint must answer `{ data: { data: [...] } }`.',
+            description: 'The endpoint answers `{ data: [...] }`.',
             code: `<VqAutocomplete
   name="category_id"
   label="Category"

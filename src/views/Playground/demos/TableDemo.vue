@@ -50,6 +50,8 @@
         :action="mockAction('members', config.mockMode, config.mockLatency)"
         :item-id="(item as any).id"
         v-bind="actionProps"
+        @success="log('success', $event)"
+        @error="log('error', $event)"
       />
     </template>
     <template v-for="slot in slotExamples" :key="slot.name" #[slot.name]="scope">

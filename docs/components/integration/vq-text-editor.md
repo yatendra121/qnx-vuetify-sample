@@ -1,78 +1,50 @@
 # VqTextEditor
 
-A TinyMCE rich text editor bound to the parent form by `name`. It's exported from `@qnx/vuetify/integrations`.
+A TinyMCE rich text editor for a form. It comes from `@qnx/vuetify/integrations`.
 
 ## Setup
 
-TinyMCE isn't bundled. The component loads its script at runtime.
+Install the Vue wrapper of TinyMCE:
 
 ```bash
 pnpm add @tinymce/tinymce-vue
 ```
 
-By default the script loads from `/static/tinymce/tinymce.min.js` on your app's own origin, so self-hosting there needs no setup. To load it from elsewhere, set the script's URL on the editor, or once for every editor in Vuetify's defaults:
+TinyMCE itself isn't bundled. The editor loads its script from `/static/tinymce/tinymce.min.js` in your app. To load it from elsewhere, set its URL in Vuetify's defaults:
 
 ```typescript
 import { createVuetify } from "vuetify";
 
-createVuetify({
+export default createVuetify({
   defaults: {
-    VqTextEditor: { tinymceScriptSrc: "/tinymce/tinymce.min.js" },
+    VqTextEditor: {
+      tinymceScriptSrc: "/tinymce/tinymce.min.js",
+      licenseKey: "gpl",
+    },
   },
 });
 ```
 
-::: warning Changed in 1.0.0-beta.2
-`base-url` and `files-path` are one prop now, `tinymce-script-src`: `base-url="/tinymce" files-path="tinymce.min.js"` is `tinymce-script-src="/tinymce/tinymce.min.js"`. `setConfig({ baseUrl })` still works, but is deprecated.
-:::
+TinyMCE 7 shows a notice until it has a license key. `"gpl"` accepts its open-source license. With a commercial license, use your own key.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `name` | `string` | required | The field's key in the form values. |
-| `label` | `string` | `""` | Label shown above the editor, as a Vuetify `VLabel`. |
+| `label` | `string` | `""` | Label above the editor. |
 | `placeholder` | `string` | `""` | Shown while the editor is empty. |
-| `height` | `number \| string` | `250` | Editor height in pixels. |
-| `isDark` | `boolean` | the Vuetify theme's | Uses TinyMCE's dark skin and content style. By default it follows the current Vuetify theme. |
+| `height` | `number \| string` | `250` | Height in pixels, or a CSS length such as `"50vh"`. |
+| `isDark` | `boolean` | the Vuetify theme's | Uses TinyMCE's dark skin. |
 | `tinymceScriptSrc` | `string` | `"/static/tinymce/tinymce.min.js"` | URL of the TinyMCE script. |
-| `init` | `VqTextEditorInit` | `undefined` | Extra TinyMCE options, merged over the defaults, such as `{ menubar: false }`. |
-| `rules` | `VqFieldRule[]` | `undefined` | Vuetify-style rules. Ignored when the form has a `validation-schema`. |
-| `validateOn` | `VqValidateOn` | the form's | When this field validates. |
-| `hint`, `persistentHint`, `messages`, `errorMessages`, `maxErrors`, `hideDetails` | | | The message below the editor, as on Vuetify's inputs. |
+| `init` | `VqTextEditorInit` | `undefined` | TinyMCE options, merged over the defaults. |
 
-Other attributes go to the editor. It follows the form's `disabled` and `readonly`, and shows its validation error below.
+It also takes [`name`, `rules`, `validateOn`, and `modelValue`](/components/form#field-props) like every field, `disabled`, `readonly`, and the message props of Vuetify's inputs, such as `hint` and `hide-details`. Any other attribute goes to the TinyMCE component, such as `license-key`.
 
-## Model
-
-`v-model` is optional. It holds the editor's HTML `string`, the same value the form has at `name`, and follows it both ways: a change in the field updates your ref, and setting the ref (or `initial-values`, or a form reset) updates the field.
-
-```vue
-<script setup>
-import { ref } from "vue";
-import { VqForm } from "@qnx/vuetify";
-import { VqTextEditor } from "@qnx/vuetify/integrations";
-
-const content = ref("");
-</script>
-
-<template>
-  <VqForm action="profile">
-    <VqTextEditor v-model="content" name="content" label="Content" />
-  </VqForm>
-  <p>Current value: {{ content }}</p>
-</template>
-```
-
-## Events and slots
-
-`update:modelValue` fires when the value changes, so `v-model` works as on the other fields.
-
-## Value
-
-The editor's HTML as a string.
+TinyMCE's skins style the whole page, so don't show a light and a dark editor at the same time.
 
 ## Example
+
+The form stores the editor's HTML as a `string`.
 
 ```vue
 <script setup>
@@ -92,16 +64,9 @@ const schema = object({
       label="Content"
       placeholder="Write your post"
       :height="400"
-      tinymce-script-src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/7.9.1/tinymce.min.js"
-      license-key="gpl"
+      :init="{ menubar: false, toolbar: 'undo redo | bold italic | bullist numlist | link' }"
     />
     <VqSubmitBtn>Publish</VqSubmitBtn>
   </VqForm>
 </template>
 ```
-
-## License key
-
-A self-hosted or CDN copy of TinyMCE 7 without a license key shows an evaluation notice. Pass `license-key="gpl"` to accept its open-source licence, or your commercial key. For every editor, set it in Vuetify's defaults: `VqTextEditor: { licenseKey: "gpl" }`. `license_key` in `init`, which the notice suggests, works too since 1.0.0-beta.2.
-
-The default plugin list has only free TinyMCE 7 plugins. Override it with `init.plugins`.

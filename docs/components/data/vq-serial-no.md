@@ -1,38 +1,36 @@
 # VqSerialNo
 
-A table cell that shows a row number. It renders a `<td>` for use in an `item` slot of `VqDataTable`.
+A table cell with the row's number, counted across pages. Use it to start a row that you render yourself in the `item` slot of a [`VqDataTable`](/components/data/vq-data-table).
 
-::: tip Without an item slot
-`<VqDataTable serial-no>` adds a numbered `#` column by itself, counting across pages. Use `VqSerialNo` only when you render the rows yourself.
-:::
+If you don't use the `item` slot, you don't need it: `serial-no` on the table is enough.
 
 ## Props
 
-None. It numbers the row across pages: with 10 rows per page, page 2 starts at 11.
+None.
 
 ## Example
 
-Pair it with [`collectVqHeaders`](/composables/collect-vq-headers) for the `#` header.
+`serial-no` adds the `#` column to the headers, and `VqSerialNo` fills it.
 
 ```vue
 <script setup>
-import { VqDataTable, VqSerialNo, collectVqHeaders } from "@qnx/vuetify";
+import { VqDataTable, VqSerialNo } from "@qnx/vuetify";
 
-const headers = collectVqHeaders([{ title: "Name", key: "name" }]);
+const headers = [
+  { title: "Name", key: "name" },
+  { title: "Email", key: "email" },
+];
 </script>
 
 <template>
-  <VqDataTable action="users" :headers="headers">
+  <VqDataTable action="users" :headers="headers" serial-no>
     <template #item="{ item }">
       <tr>
         <VqSerialNo />
         <td>{{ item.name }}</td>
+        <td>{{ item.email }}</td>
       </tr>
     </template>
   </VqDataTable>
 </template>
 ```
-
-::: warning Changed in 1.0.0-beta.2
-The `index` prop is gone: `<VqSerialNo :index="index + 1" />` is `<VqSerialNo />`. It works in the `item` slot of a table only. Anywhere else, write `<td>{{ index + 1 }}</td>`.
-:::

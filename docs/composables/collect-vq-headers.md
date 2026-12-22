@@ -1,31 +1,22 @@
 # collectVqHeaders
 
-Adds a `#` column to the start of a table's headers. Use it with [`VqSerialNo`](/components/data/vq-serial-no).
+Adds a `#` column to the start of a table's headers. [`serial-no`](/components/data/vq-serial-no#example) on `VqDataTable` does the same without it.
 
 ## Signature
 
 ```ts
-function collectVqHeaders<T extends unknown[]>(headers: T): unknown[];
+import type { DataTableHeader } from "vuetify";
+
+declare function collectVqHeaders<T extends DataTableHeader[]>(headers: T): DataTableHeader[];
 ```
-
-## Returns
-
-A new array, starting with `{ title: "#", sortable: false }`.
 
 ## Example
 
 ```ts
 import { collectVqHeaders } from "@qnx/vuetify";
 
-const headers = collectVqHeaders([
-  { title: "Name", key: "name" },
-  { title: "Email", key: "email" },
-]);
-// [
-//   { title: "#", sortable: false },
-//   { title: "Name", key: "name" },
-//   { title: "Email", key: "email" },
-// ]
+const headers = collectVqHeaders([{ title: "Name", key: "name" }]);
+// [{ title: "#", sortable: false }, { title: "Name", key: "name" }]
 ```
 
-The added header has no `key`, so render rows yourself with the `item` slot, as in the [`VqSerialNo` example](/components/data/vq-serial-no#example).
+The added column has no `key`, so fill it with a [`VqSerialNo`](/components/data/vq-serial-no) in the table's `item` slot.

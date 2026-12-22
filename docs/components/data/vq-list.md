@@ -1,8 +1,8 @@
 # VqList
 
-A list that fetches pages from your API and appends each new page to the items it has. Wraps Vuetify's `VList`.
+A list that fetches its items from your API, and adds each new page to the items it has. Wraps Vuetify's [`VList`](https://vuetifyjs.com/en/api/v-list/).
 
-Below the list it shows a Load more button until every item is loaded. With `infinite`, it loads the next page as the end scrolls into view instead.
+A Load more button below the list fetches the next page. With `infinite`, scrolling to the end does.
 
 ## Live demo
 
@@ -10,7 +10,7 @@ Below the list it shows a Load more button until every item is loaded. With `inf
   <ListExample />
 </VDemo>
 
-The demo uses an in-browser mock API.
+The demo uses a mock API.
 
 ::: details View source code
 <<< ../../../src/components/examples/data/ListExample.vue
@@ -20,49 +20,58 @@ The demo uses an in-browser mock API.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | `string` | generated | Needed only to link the list: a `VqTableFilter` with the same `id` filters it, and [`useVqListControls(id)`](/composables/use-vq-list-controls) reloads it or changes its items. |
-| `action` | `string` | required | URL to fetch from. See the [Server Contract](/guide/server-contract#vqlist). A change reloads from page 1. |
+| `action` | `string` | required | URL to fetch from. See the [request and response](/guide/server-contract#vqlist). |
+| `id` | `string` | generated | Links the list to a `VqTableFilter` or `useVqListControls`. See [The id](/components/data#the-id). |
+| `itemsPerPage` | `number \| string` | `10` | Items to fetch at a time. |
+| `search` | `string` | `undefined` | Sent as `search`. |
+| `params` | `object` | `undefined` | Extra query values, such as `{ status: "active" }`. |
+| `filterDebounce` | `number \| string` | `0` | Delay in ms before a changed filter or `search` is sent. |
+| `infinite` | `boolean` | `false` | Fetches the next page on scroll, with Vuetify's [`VInfiniteScroll`](https://vuetifyjs.com/en/api/v-infinite-scroll/). |
+| `infiniteProps` | `object` | `undefined` | Props for the `VInfiniteScroll`, such as `{ height: 400 }`. |
+| `loadMoreBtn` | `boolean` | `true` | Shows the Load more button. |
+| `selected` | `unknown[]` | `undefined` | The selected values, for `v-model:selected` with `VList`'s `selectable`. |
+| `keepSelection` | `boolean` | `false` | Keeps the selection when a filter, `search`, `params`, or `action` changes. |
 | `method` | `HttpMethod` | `"GET"` | HTTP method. |
-| `itemsPerPage` | `number \| string` | `10` | Items to load at a time, sent as `itemsPerPage`. A change reloads from page 1. Before 1.0.0-beta.2, it was `pageSize` and sent as `page_size`. |
-| `search` | `string` | `undefined` | Sent as `search`. A change refetches from page 1, after `filterDebounce`. |
-| `params` | `object` | `undefined` | Extra query values sent with every request. A change refetches from page 1. |
-| `filterDebounce` | `number \| string` | `0` | Delay in ms before a filter or `search` change refetches. |
-| `loadMoreBtn` | `boolean` | `true` | Shows the built-in Load more button. It's left out with a `load-more` slot, with `infinite`, or while a `VqListLoadMoreBtn` is in the list. |
-| `infinite` | `boolean` | `false` | Loads the next page as the end of the list scrolls into view, with Vuetify's `VInfiniteScroll`. |
-| `infiniteProps` | `object` | `undefined` | Props for the `VInfiniteScroll`, such as `{ height: 400 }` or `{ mode: "manual" }`. |
-| `selected` | `unknown[]` | `undefined` | `VList`'s selected values, for `v-model:selected` with `selectable`. |
-| `keepSelection` | `boolean` | `false` | Keeps the selection when a filter, `search`, `params` or `action` changes. |
 
-Any other attribute goes to [`VList`](https://vuetifyjs.com/api/v-list).
+It also takes any `VList` prop except `items`, such as `item-title`, `item-value`, `lines`, and `density`.
+
+Changing any prop of the request starts again from page 1.
 
 ## Events
 
 | Event | Payload | Fires when |
 |-------|---------|------------|
-| `error` | `unknown` | A request failed. A request superseded by a newer one doesn't emit. |
+| `error` | `unknown` | A page failed to load. |
 | `update:selected` | `unknown[]` | The selection changed. |
 
 ## Slots
 
 | Slot | Props | Description |
 |------|-------|-------------|
-| `default` | `VqListSlotProps` | The list's content. |
-| `load-more` | `VqListSlotProps` | Rendered below the list, in place of the built-in button. |
-| `no-data` | | Replaces the "No data available" row. An empty one, `<template #no-data />`, hides it, in place of the `hideNoData` prop that 1.0.0-beta.2 removes. |
-| `error` | `VqLoadErrorSlotProps` | Replaces the message and Retry button shown when a page fails to load. Gets `{ error, retry, props }`. |
-| `loading`, `empty` | | With `infinite`, passed to `VInfiniteScroll`. |
+| `default` | `VqListSlotProps` | The content of the list. Without it, `VList` shows the items by `item-title` and `item-value`. |
+| `load-more` | `VqListSlotProps` | Replaces the Load more button. |
+| `no-data` | | Replaces the text of an empty list. `<template #no-data />` hides it. |
+| `error` | `{ error, retry, props }` | Replaces the message and Retry button shown when a page fails to load. |
+| `loading`, `empty` | | With `infinite`, shown at the end while a page loads, and once every item is loaded. |
 
 `VqListSlotProps`:
 
 | Slot prop | Type | Description |
 |-----------|------|-------------|
 | `items` | `array` | Every item loaded so far. |
-| `loadMore` | `() => Promise<VqListLoadStatus>` | Fetches the next page. Resolves to `"ok"`, `"empty"` once every item is loaded, or `"error"`. While a page loads, it waits for that one instead of sending another. |
-| `finished` | `boolean` | `true` once every item has loaded. |
-| `loading` | `boolean` | `true` during a request. |
-| `error` | `unknown` | What the last request threw, until a page loads. |
+| `loadMore` | `() => Promise<"ok" \| "empty" \| "error">` | Fetches the next page. Resolves to `"empty"` once every item is loaded. |
+| `finished` | `boolean` | Every item is loaded. |
+| `loading` | `boolean` | A request is running. |
+| `error` | `unknown` | What the last request threw. |
 
-## Basic example
+## Template ref
+
+| Method | Description |
+|--------|-------------|
+| `reload()` | Fetches again from page 1. |
+| `loadMore()` | Fetches the next page. |
+
+## Example
 
 ```vue
 <script setup>
@@ -78,26 +87,11 @@ import { VqList } from "@qnx/vuetify";
 </template>
 ```
 
-## Your own controls
-
-```vue
-<script setup>
-import { VqList } from "@qnx/vuetify";
-</script>
-
-<template>
-  <VqList action="articles" :load-more-btn="false">
-    <template #default="{ items, loadMore, loading, finished }">
-      <v-list-item v-for="article in items" :key="article.id" :title="article.title" />
-      <v-progress-linear v-if="loading" indeterminate />
-      <v-btn v-if="!finished" :disabled="loading" @click="loadMore">More</v-btn>
-      <p v-else>All articles loaded.</p>
-    </template>
-  </VqList>
-</template>
-```
+For typed `items`, use [`useVqList`](/composables/use-vq-list).
 
 ## Infinite scroll
+
+Give the scroll a `height`, or put the list in a container that scrolls.
 
 ```vue
 <script setup>
@@ -113,9 +107,27 @@ import { VqList } from "@qnx/vuetify";
 </template>
 ```
 
-Give the scroll a `height`, or put the list in a container that scrolls, so the end isn't always in view.
+## Your own controls
 
-For typed items, see [`useVqList`](/composables/use-vq-list).
+```vue
+<script setup>
+import { VqList } from "@qnx/vuetify";
+</script>
+
+<template>
+  <VqList action="posts">
+    <template #default="{ items }">
+      <v-list-item v-for="post in items" :key="post.id" :title="post.title" />
+    </template>
+    <template #load-more="{ items, loadMore, loading, finished }">
+      <v-btn v-if="!finished" :loading="loading" @click="loadMore">Show more</v-btn>
+      <p v-else>That's all {{ items.length }} posts.</p>
+    </template>
+  </VqList>
+</template>
+```
+
+To restyle or move the button only, use [`VqListLoadMoreBtn`](/components/data/vq-list-load-more-btn).
 
 <script setup>
 import ListExample from '../../../src/components/examples/data/ListExample.vue'

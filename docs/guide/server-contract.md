@@ -1,36 +1,18 @@
 # Server Contract
 
-What the components send and the response shapes they expect. Requests go through the axios instance you set with [`setAxiosInstance`](/guide/installation/#point-requests-at-your-api). The bodies match what [`@qnx/response`](https://www.npmjs.com/package/@qnx/response) sends.
+What the components send to your API, and the JSON they expect back. [`@qnx/response`](https://www.npmjs.com/package/@qnx/response) builds these responses for Node.js servers, but any server can send them.
 
-## Pagination and sorting
+## VqDataTable
 
-### VqDataTable
-
-**Request:** the `method` prop (default `GET`), with this query:
+**Request:** `GET {action}` with the filter values, `params`, and `search`, then the page and the sorting:
 
 ```
-users?status=active&search=abc&page=1&itemsPerPage=10&sortBy[0][name]=asc
+GET users?status=active&search=abc&page=1&itemsPerPage=10&sortBy[0][name]=asc
 ```
 
-The brackets are percent-encoded on the wire. The order is: the [`VqTableFilter`](/components/data/vq-table-filter) values, then the `params` prop, then the `search` prop, then `page` and `itemsPerPage`, then one `sortBy[n][column]=asc|desc` for each sorted column. Empty values (`""`, `null`, `undefined`) are left out.
+The brackets are percent-encoded. There is one `sortBy[n][column]` for each sorted column, and none until a column is sorted. Empty values (`""`, `null`, `undefined`) are left out.
 
-`sortBy` defaults to `[]`, so nothing is sorted until the user clicks a column or you set the prop.
-
-### VqList
-
-**Request:** the `method` prop (default `GET`), with the filter values, `params` and `search`, then `page` and `itemsPerPage`:
-
-```
-posts?search=abc&page=1&itemsPerPage=10
-```
-
-::: warning Changed in 1.0.0-beta.2
-Before, `VqList` sent the page size as `page_size`. An endpoint that reads only that name falls back to its own page size, and the list may end too early. Read `itemsPerPage` there, or have the list send both: `:params="{ page_size: 10 }"`.
-:::
-
-### The page response
-
-Both read a page in either shape:
+**Response:** the rows of the page, and the total number of rows:
 
 ```json
 {
@@ -39,68 +21,65 @@ Both read a page in either shape:
 }
 ```
 
-```json
-{
-  "data": {
-    "data": [{ "id": 1, "name": "Asha" }],
-    "total": 37
-  }
-}
+The same object inside another `data` works too: `{ "data": { "data": [...], "total": 37 } }`.
+
+## VqList
+
+**Request:** the same query as a table, without `sortBy`:
+
+```
+GET posts?search=abc&page=1&itemsPerPage=10
 ```
 
-The first is what `@qnx/response` 1.0 sends; the second is the shape earlier versions documented. Without a `total`, a page shorter than the page size is taken as the last one.
+**Response:** the same as for a table. Without a `total`, a page with fewer items than `itemsPerPage` is taken as the last one.
+
+If your endpoint reads the page size under another name, send that too: `:params="{ page_size: 10 }"`.
 
 ## VqAutocomplete
 
-**Request:** when `action` is set, a `GET` with the `params` prop as its query. It is sent again when either changes. With [`server-search`](/components/form/vq-autocomplete#searching-on-the-server), typing sends it with `search=<text>`; match the option titles against it.
+**Request:** `GET {action}` with `params` as the query. With [`server-search`](/components/form/vq-autocomplete#searching-on-the-server), the typed text is sent as `search`.
 
-**Response:** the options are read like a page, without a total: `{ "data": [...] }` or `{ "data": { "data": [...] } }`.
+**Response:** the options, `{ "data": [...] }`.
 
 ## VqForm
 
-**Request:** the `method` prop (default `POST`) with the form values as a JSON body. With `form-data`, the body is `multipart/form-data` instead.
+**Request:** `POST {action}`, or the `method` you set, with the values as a JSON body.
 
-**Success (2xx):** any body. The `success` event wraps it in an `ApiResponse`:
+**Success:** any `2xx` response. The form's `success` event gives you the body:
 
 ```json
-{
-  "message": "Saved",
-  "data": { "id": 1 }
-}
+{ "message": "Saved", "data": { "id": 1 } }
 ```
 
-| `ApiResponse` method | Returns |
-|----------------------|---------|
-| `getMessage()` | `message` |
-| `getData()` | `data` |
-| `getErrors()` | `errors` |
-| `getError()` | `error` |
-| `getErrorCode()` | `errorCode` |
-
-**Error body:** a `400` or `422`, or any status whose body has an `errorCode`. `errors` is keyed by field name, each a message or a list of messages. They are shown on the matching fields, and the `error` event fires.
+**Rejected values:** a `400` or `422`, or any status whose body has an `errorCode`. `errors` has a message, or a list of messages, for each field name. The form shows them on the fields.
 
 ```json
 {
   "message": "The given data was invalid.",
-  "errorCode": "VALIDATION_ERROR",
+  "errorCode": "validation_failed",
   "errors": {
     "email": ["This email is already registered."]
   }
 }
 ```
 
-Any other failure, such as a network error or a `5xx` without an `errorCode`, fires `request-error`.
+See [API Responses](/guide/api-responses) for reading these bodies in your app.
 
 ### multipart/form-data values
 
-With `form-data`, nested values use bracket keys such as `address[city]` and `tags[0]`. `0` and `false` are sent, so an unchecked [`VqCheckbox`](/components/form/vq-checkbox) reaches the server as `false`. A cleared field (`null` or `""`) is sent as an empty string, so the server has to accept `price=` for an optional number. `undefined`, `NaN` and an empty array are left out. A `Date` is sent as an ISO string, and a `File` as a file part.
+With `form-data` on the form, the values are sent as `multipart/form-data`:
 
-::: info Changed in `@qnx/composables` 1.0.0-beta.4
-Before, a cleared field was left out, so an update kept its old value on the server. The components send what the installed version of `@qnx/composables` builds.
-:::
+| Value | Sent as |
+|-------|---------|
+| Objects and arrays | Bracket keys, such as `address[city]` and `tags[0]` |
+| `0` and `false` | `0` and `false` |
+| `null` and `""`, such as a cleared field | An empty string |
+| `undefined`, `NaN`, and empty arrays | Left out |
+| `Date` | An ISO string |
+| `File` | A file part |
 
 ## VqDataTableItemAction
 
-**Request:** the `method` prop (default `DELETE`) to `{action}/{itemId}`, with no body. The id is URL-encoded.
+**Request:** `DELETE {action}/{itemId}`, or the `method` you set, without a body.
 
-**Response:** on success, the body's `message` is shown through [`VqMessageQueue`](/components/feedback/vq-message-queue), and the table or list reloads. On failure, the error body's `error` or `message` is shown, or the locale's `requestErrorMessage` when there is no body.
+**Response:** the body's `message` is shown in a snackbar. If the request fails, the body's `error` or `message` is shown instead.

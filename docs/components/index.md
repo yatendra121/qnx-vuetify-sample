@@ -1,14 +1,12 @@
 # Components
 
-All components wrap Vuetify 4 components, and forward any attribute and slot they don't use themselves.
+Each component wraps a Vuetify 4 component. Any prop, event, or slot it doesn't use itself goes to that component.
 
-| Group | Contents |
-|-------|----------|
-| [Form components](/components/form) | `VqForm`, `VqSubmitBtn`, and the validated inputs |
-| [Data components](/components/data) | `VqDataTable`, `VqDataTableItemAction`, `VqSerialNo`, `VqList`, `VqListLoadMoreBtn`, `VqTableFilter` |
-| [Feedback](/components/feedback/vq-message-queue) | `VqMessageQueue` |
-| [Integration components](/components/integration) | `VqTextEditor`, from `@qnx/vuetify/integrations` |
+| Group | Components |
+|-------|------------|
+| [Form](/components/form) | [`VqForm`](/components/form/vq-form), [`VqSubmitBtn`](/components/form/vq-submit-btn), and the [fields](/components/form#fields) |
+| [Data](/components/data) | [`VqDataTable`](/components/data/vq-data-table), [`VqDataTableItemAction`](/components/data/vq-data-table-item-action), [`VqSerialNo`](/components/data/vq-serial-no), [`VqList`](/components/data/vq-list), [`VqListLoadMoreBtn`](/components/data/vq-list-load-more-btn), [`VqTableFilter`](/components/data/vq-table-filter) |
+| Feedback | [`VqMessageQueue`](/components/feedback/vq-message-queue) |
+| [Integrations](/components/integration) | [`VqTextEditor`](/components/integration/vq-text-editor) |
 
-For helper functions such as `useVqForm`, see [Composables & Utilities](/composables/).
-
-Before you use a component, finish the [setup](/guide/installation/#set-up-the-app): Vuetify, the `VqVuetify` plugin (or Pinia), and an axios instance.
+For `useVqForm`, `useVqListControls`, and the other functions, see [Composables & Utilities](/composables/).

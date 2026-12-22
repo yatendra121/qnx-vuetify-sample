@@ -16,9 +16,13 @@ pnpm docs:check
 pnpm docs:build
 ```
 
-`docs:check` compiles every Vue example, and fails if one imports something the library doesn't export, uses an unknown `Vq*` component, or links to a missing page.
+`docs:check` compiles every Vue example, and fails if one uses something the library doesn't export, or if a link is broken.
 
-Document what the installed library does, not what its source or changelog says it will do. If it behaves unexpectedly, describe that behaviour and add it to [Limitations](/guide/limitations).
+## What to write
+
+- Document what the installed library does, not what its source or changelog says it will do.
+- Describe what every field shares once, in [Form Components](/components/form#field-props). A field's page has only what is different.
+- Leave what changed between versions to the library's [changelog](https://github.com/yatendra121/vq-vuetify/blob/main/CHANGELOG.md).
 
 ## License
 

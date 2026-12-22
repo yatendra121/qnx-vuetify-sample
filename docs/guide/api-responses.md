@@ -1,50 +1,26 @@
 # API Responses
 
-The `Vq*` components send their requests for you. This page shows how to read what comes back, and how to send your own requests next to them, with the 1.0 APIs of [`@qnx/client`](https://www.npmjs.com/package/@qnx/client) and [`@qnx/composables`](https://www.npmjs.com/package/@qnx/composables).
+How to read the responses that `VqForm` gives you, and how to send requests of your own. The helpers come from [`@qnx/composables`](https://www.npmjs.com/package/@qnx/composables), which you installed with the library.
 
-| Package | What you use from it |
-|---------|----------------------|
-| `@qnx/client` | `ApiResponse`, `ApiSuccessResponse`, `ApiErrorResponse`, `isApiErrorResponse`, and the body types `ApiResponseValue`, `ApiErrorResponseValue`, `ApiResponseErrors`, `ApiErrorCode`. |
-| `@qnx/composables` | `setAxiosInstance`, `useAxios`, `useAsyncAxios`, `readErrorResponse`, `objectToFormData`, `objectToQueryString`. It also re-exports everything above from `@qnx/client`. |
+## Reading a response
 
-```bash
-pnpm add @qnx/composables@next @qnx/client@next
-```
-
-Installing `@qnx/client` yourself is only needed to import from it directly. With pnpm, a package that is only a dependency of a dependency can't be imported, so either add it, or import the same names from `@qnx/composables`.
-
-## The body the server sends
-
-The components expect the JSON bodies [`@qnx/response`](/guide/server-contract) sends:
-
-```json
-{ "data": { "id": 7, "name": "Asha" }, "message": "User created." }
-```
-
-```json
-{
-  "message": "The given data was invalid.",
-  "errorCode": "validation_failed",
-  "errors": { "email": ["Email is taken."] }
-}
-```
-
-## Reading `success` and `error`
-
-`VqForm`'s `success` and `error` events give the body wrapped in an `ApiResponse`. Its getters read the body without optional chaining:
+`VqForm`'s `success` and `error` events give the [response body](/guide/server-contract#vqform) as an `ApiResponse`:
 
 | Method | Returns |
 |--------|---------|
-| `getData()` | `data`, typed by `ApiResponse<T>` |
+| `getData()` | `data` |
 | `getMessage()` | `message` |
-| `getError()` | `error` |
-| `getErrorCode()` | `errorCode`, an `ApiErrorCode` such as `"validation_failed"` or `"conflict"` |
 | `getErrors()` | `errors`, as `Record<string, string[]>`; `{}` when there are none |
-| `getField(name)` | any other field the server added, such as `total` |
+| `getErrorCode()` | `errorCode`, such as `"validation_failed"` or `"conflict"` |
+| `getError()` | `error` |
+| `getField(name)` | Any other field of the body |
+
+`error` also gives the axios error as its second argument, for what the body doesn't have, such as the HTTP status:
 
 ```vue
 <script setup lang="ts">
-import type { ApiResponse } from "@qnx/client";
+import type { AxiosError } from "axios";
+import type { ApiResponse } from "@qnx/composables";
 import { VqForm, VqSubmitBtn, VqTextField, useMessageInstance } from "@qnx/vuetify";
 
 interface User {
@@ -56,99 +32,37 @@ const message = useMessageInstance();
 
 const onSaved = (response: ApiResponse) => {
   const user = response.getData() as User;
-  message.success(response.getMessage() ?? `Saved ${user.name}`);
+  message.success(`Saved ${user.name}`);
 };
 
-const onRejected = (response: ApiResponse) => {
-  // Field errors from a 422 are already shown on the fields.
-  switch (response.getErrorCode()) {
-    case "conflict":
-      message.warning("Someone else changed this user. Reload and try again.");
-      break;
-    case "forbidden":
-      message.error("You can't edit users.");
-      break;
-    default:
-      message.error(response.getMessage() ?? "Please fix the errors below.");
-  }
+// The field errors are already shown on the fields.
+const onRejected = (response: ApiResponse, error: AxiosError) => {
+  if (error.response?.status === 409) message.warning("Someone else changed this user.");
+  else message.error(response.getMessage() ?? "Please fix the errors below.");
 };
+
+// No error body: a network error, or a 500 page.
+const onRequestError = () => message.error("Something went wrong. Please try again.");
 </script>
 
 <template>
-  <VqForm action="users" @success="onSaved" @error="onRejected">
-    <VqTextField name="name" label="Name" />
-    <VqTextField name="email" label="Email" />
-    <VqSubmitBtn />
-  </VqForm>
-</template>
-```
-
-`getErrorCode()` returns an `ApiErrorCode`, so an editor suggests `validation_failed`, `bad_request`, `unauthenticated`, `forbidden`, `not_found`, `conflict`, `too_many_requests` and `server_error`. Your own codes, such as `"email_taken"`, work too.
-
-## Failures without an error body
-
-`request-error` fires for a network error, a timeout, or a `5xx` page without an `errorCode`. It gets the `Error`, an `AxiosError` when the request was sent. `readErrorResponse` from `@qnx/composables` tells the two kinds apart: it returns `{ status, statusText, data }` for an error body, and throws anything else again.
-
-```vue
-<script setup lang="ts">
-import axios from "axios";
-import { VqForm, VqSubmitBtn, VqTextField, useMessageInstance } from "@qnx/vuetify";
-
-const message = useMessageInstance();
-
-const onRequestError = (error: Error) => {
-  if (axios.isAxiosError(error) && !error.response) {
-    message.error("You seem to be offline. Try again.");
-    return;
-  }
-  message.error("Something went wrong on our side.");
-};
-</script>
-
-<template>
-  <VqForm action="users" @request-error="onRequestError">
+  <VqForm action="users" @success="onSaved" @error="onRejected" @request-error="onRequestError">
     <VqTextField name="name" label="Name" />
     <VqSubmitBtn />
   </VqForm>
 </template>
 ```
 
-## The HTTP status and your own error format
+If your API sends field errors in another format, read them from `error.response?.data` and pass them to [`setErrors()`](/components/form/vq-form#template-ref) on the form's template ref.
 
-`error` gets the axios error as its second argument, for what the `ApiResponse` doesn't have, such as the HTTP status:
+## Loading a record into a form
 
-```vue
-<script setup lang="ts">
-import type { AxiosError } from "axios";
-import type { ApiResponse } from "@qnx/composables";
-import { VqForm, VqSubmitBtn, VqTextField, useMessageInstance } from "@qnx/vuetify";
-
-const message = useMessageInstance();
-
-const onError = (response: ApiResponse, error: AxiosError) => {
-  if (error.response?.status === 409) message.error("Someone else changed this user. Reload the page.");
-  else message.error(response.getMessage() ?? "Couldn't save.");
-};
-</script>
-
-<template>
-  <VqForm action="users" @error="onError">
-    <VqTextField name="email" label="Email" />
-    <VqSubmitBtn />
-  </VqForm>
-</template>
-```
-
-The form has shown the field errors by then. For errors in a format of your own, read `error.response?.data` and call `setErrors()` on the form's template ref.
-
-## Loading a record into an edit form
-
-`useAxios` loads the record and keeps it in a ref. Bind it to `initial-values`: the form resets to the values when they arrive, and again when they change.
+`useAxios` loads the record, and loads it again when the URL changes. The form fills in when the values arrive:
 
 ```vue
 <script setup lang="ts">
 import { useAxios } from "@qnx/composables";
-import type { ApiSuccessResponseValue } from "@qnx/client";
+import type { ApiSuccessResponseValue } from "@qnx/composables";
 import { VqForm, VqSubmitBtn, VqTextField } from "@qnx/vuetify";
 
 interface User {
@@ -159,14 +73,13 @@ interface User {
 
 const props = defineProps<{ id: number }>();
 
-// Loads now, and again when props.id changes.
 const { data, isLoading, error } = useAxios<ApiSuccessResponseValue<User>>(() => `users/${props.id}`);
 </script>
 
 <template>
   <v-progress-linear v-if="isLoading" indeterminate />
-  <v-alert v-else-if="error" type="error">Couldn't load the user.</v-alert>
-  <VqForm v-else :action="`users/${props.id}`" method="PUT" :initial-values="data?.data">
+  <v-alert v-else-if="error" type="error" text="Couldn't load the user." />
+  <VqForm v-else :action="`users/${id}`" method="PUT" :initial-values="data?.data">
     <VqTextField name="name" label="Name" />
     <VqTextField name="email" label="Email" />
     <VqSubmitBtn />
@@ -174,16 +87,14 @@ const { data, isLoading, error } = useAxios<ApiSuccessResponseValue<User>>(() =>
 </template>
 ```
 
-`execute()` never rejects: every failure lands in `error`. When the server sent an error body, that is in `errorData` too.
+## Sending your own request
 
-## Your own request next to a list
-
-For an action that isn't a form, such as archiving a row from a menu, send it with `useAsyncAxios`, read a failure with `readErrorResponse`, and update the list with [`useVqListControls`](/composables/use-vq-list-controls):
+For an action that isn't a form, such as archiving a row, use `useAsyncAxios`. `readErrorResponse` reads the body of a rejected request, and throws a network error or a `500` page again:
 
 ```vue
 <script setup lang="ts">
 import { readErrorResponse, useAsyncAxios } from "@qnx/composables";
-import { VqDataTable, useMessageInstance, useVqListControls } from "@qnx/vuetify";
+import { useMessageInstance, useVqDataTable, useVqListControls } from "@qnx/vuetify";
 
 interface User {
   id: number;
@@ -191,13 +102,15 @@ interface User {
   status: string;
 }
 
+const UserTable = useVqDataTable<User>();
+const users = useVqListControls<User>("users");
+const message = useMessageInstance();
+
 const headers = [
   { title: "Name", key: "name" },
   { title: "Status", key: "status" },
   { title: "", key: "actions", sortable: false },
 ];
-const users = useVqListControls<User>("users");
-const message = useMessageInstance();
 
 const archive = async (user: User) => {
   try {
@@ -205,7 +118,6 @@ const archive = async (user: User) => {
     users.updateItem(user.id, "status", "archived");
     message.success(`${user.name} archived`);
   } catch (e) {
-    // Throws again for a network error or a 5xx page.
     const { status, data } = readErrorResponse(e);
     message.error(status === 409 ? "Already archived." : (data.message ?? "Couldn't archive."));
   }
@@ -213,19 +125,19 @@ const archive = async (user: User) => {
 </script>
 
 <template>
-  <VqDataTable id="users" action="users" :headers="headers">
+  <UserTable id="users" action="users" :headers="headers">
     <template #item.actions="{ item }">
       <v-btn size="small" variant="text" @click="archive(item)">Archive</v-btn>
     </template>
-  </VqDataTable>
+  </UserTable>
 </template>
 ```
 
-To delete a row with a confirmation dialog, [`VqDataTableItemAction`](/components/data/vq-data-table-item-action) does all of this for you.
+For a row action with a confirmation dialog, use [`VqDataTableItemAction`](/components/data/vq-data-table-item-action).
 
 ## Building a query or a form body
 
-`objectToQueryString` and `objectToFormData` build what the components send, for a request of your own:
+`objectToQueryString` and `objectToFormData` encode values the way the components do:
 
 ```typescript
 import { objectToFormData, objectToQueryString } from "@qnx/composables";
@@ -235,7 +147,4 @@ objectToQueryString({ search: "jo", filter: { status: 0 } });
 
 objectToFormData({ name: "Ann", tags: ["a", "b"] });
 // name=Ann, tags[0]=a, tags[1]=b
-
-objectToFormData({ name: "Ann", nickname: null });
-// name=Ann, nickname=
 ```

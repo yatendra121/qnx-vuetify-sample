@@ -1,22 +1,20 @@
 # useVqDataTable
 
-Returns `VqDataTable` with a typed `item` slot prop. It accepts the same [props, attributes, and slots](/components/data/vq-data-table) at runtime.
+Returns [`VqDataTable`](/components/data/vq-data-table) typed for your rows, so that slots such as `item.name` get your row type. It works exactly like `VqDataTable`.
 
 ## Type Parameter
 
-| Param | Description |
-|-------|-------------|
-| `TValue` | The type of each row. |
+`useVqDataTable<TItem>()`, where `TItem` is the type of a row. The props that take a function of a row, such as `item-value` and `row-props`, are typed too.
 
 ## Returns
 
-A component, typed as `VqDataTableComponent<TValue>`. The `item` slot's props are typed as `{ item: TValue; index: number }`, as are the other row slots of `VDataTableServer`.
+The component, a `VqDataTableComponent<TItem>`. Call it in `<script setup>`, and use the result in the template.
 
 ## Example
 
 ```vue
 <script setup lang="ts">
-import { useVqDataTable, collectVqHeaders, VqSerialNo } from "@qnx/vuetify";
+import { useVqDataTable } from "@qnx/vuetify";
 
 interface User {
   id: number;
@@ -26,23 +24,17 @@ interface User {
 
 const UserTable = useVqDataTable<User>();
 
-const headers = collectVqHeaders([
+const headers = [
   { title: "Name", key: "name" },
   { title: "Status", key: "status" },
-]);
+];
 </script>
 
 <template>
   <UserTable action="users" :headers="headers">
-    <template #item="{ item }">
-      <tr>
-        <VqSerialNo />
-        <td>{{ item.name }}</td>
-        <td>{{ item.status }}</td>
-      </tr>
+    <template #item.status="{ item }">
+      <v-chip :color="item.status === 'active' ? 'success' : 'error'" :text="item.status" />
     </template>
   </UserTable>
 </template>
 ```
-
-Call it in `<script setup>`, so the same component is reused across renders.

@@ -38,7 +38,7 @@ const tablePresets: Preset[] = [
 ]
 
 const tableEvents = [
-    { name: 'update:options', type: '{ page, itemsPerPage, sortBy, groupBy, search }', description: 'Any paging or sorting change. The library fetches on this too.' },
+    { name: 'update:options', type: '{ page, itemsPerPage, sortBy, groupBy, search }', description: 'Any paging or sorting change.' },
     { name: 'update:page', type: 'number', description: 'Page changed.' },
     { name: 'update:itemsPerPage', type: 'number', description: 'Page size changed.' },
     { name: 'update:sortBy', type: 'SortItem[]', description: 'Sort changed.' },
@@ -188,8 +188,8 @@ const headersEntry = table({
     name: 'collectVqHeaders',
     kind: 'utility',
     description: 'Prepends a `#` column to a headers array, for tables that render VqSerialNo.',
-    signature: 'collectVqHeaders(headers: T[]): (T | { title: string; sortable: boolean })[]',
-    params: [{ name: 'headers', type: 'T[]', description: 'Table headers.' }],
+    signature: 'collectVqHeaders(headers: DataTableHeader[]): DataTableHeader[]',
+    params: [{ name: 'headers', type: 'DataTableHeader[]', description: 'Table headers.' }],
     returns: [{ name: '(array)', type: 'array', description: 'A new array that starts with `{ title: "#", sortable: false }`.' }],
     events: [],
     slots: [],
@@ -399,9 +399,12 @@ const itemAction = table({
         description: 'Dialog text. Defaults to `confirmDeleteDescription`.',
         icon: 'Icon of the button. Defaults to a delete icon drawn as SVG.',
         tooltip: 'Tooltip and accessible label. Defaults to `deleteTooltip`.',
-        dialogProps: 'Props for the confirmation VDialog, `{ maxWidth: 400 }` by default.'
+        dialogProps: 'Props for the confirmation VDialog, such as `{ maxWidth: 600 }`. It is 400px wide by default.'
     },
-    events: [],
+    events: [
+        { name: 'success', type: 'ApiResponse', description: 'The request succeeded.' },
+        { name: 'error', type: 'unknown', description: 'The request failed. Its message is shown either way.' }
+    ],
     slots: [],
     slotExamples: [],
     controls: [

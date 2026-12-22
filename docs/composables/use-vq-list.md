@@ -1,16 +1,14 @@
 # useVqList
 
-Returns `VqList` with typed slot props. It accepts the same [props, attributes, and slots](/components/data/vq-list) at runtime.
+Returns [`VqList`](/components/data/vq-list) typed for your items, so that its slots get your item type. It works exactly like `VqList`.
 
 ## Type Parameter
 
-| Param | Description |
-|-------|-------------|
-| `TItem` | The type of each list item. |
+`useVqList<TItem>()`, where `TItem` is the type of an item.
 
 ## Returns
 
-A component, typed as `VqListComponent<TItem>`. The `default` and `load-more` slots get `VqListSlotProps<TItem>`: `items` is `TItem[]`, and `loadMore`, `finished`, `loading` and `error` are typed too.
+The component, a `VqListComponent<TItem>`. Call it in `<script setup>`, and use the result in the template. Its `default` and `load-more` slots get `VqListSlotProps<TItem>`.
 
 ## Example
 
@@ -27,13 +25,10 @@ const PostList = useVqList<Post>();
 </script>
 
 <template>
-  <PostList action="posts" :items-per-page="15" :load-more-btn="false">
-    <template #default="{ items, loadMore, finished }">
+  <PostList action="posts">
+    <template #default="{ items }">
       <v-list-item v-for="post in items" :key="post.id" :title="post.title" />
-      <v-btn v-if="!finished" @click="loadMore">More posts</v-btn>
     </template>
   </PostList>
 </template>
 ```
-
-Call it in `<script setup>`, so the same component is reused across renders.

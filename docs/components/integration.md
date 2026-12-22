@@ -1,17 +1,13 @@
 # Integration Components
 
-Components that depend on a third-party package have their own entry point, so the main bundle doesn't need that package.
-
-```typescript
-import { VqTextEditor } from "@qnx/vuetify/integrations";
-```
+Components that need a third-party package have their own entry point, `@qnx/vuetify/integrations`, so the rest of the library works without that package.
 
 | Export | Description |
 |--------|-------------|
-| [`VqTextEditor`](/components/integration/vq-text-editor) | TinyMCE rich text editor bound to the form |
-| `setConfig` | Deprecated: set `tinymceScriptSrc` in Vuetify's defaults, as in [Setup](/components/integration/vq-text-editor#setup). |
+| [`VqTextEditor`](/components/integration/vq-text-editor) | A TinyMCE rich text editor that binds to the form |
+| `setConfig` | Deprecated. Set `tinymceScriptSrc` in [Vuetify's defaults](/components/integration/vq-text-editor#setup) instead. |
 
-The entry point's default export is a plugin that registers `VqTextEditor` globally:
+Import the component where you use it, or register it for the whole app with the entry point's plugin:
 
 ```typescript
 import { createApp } from "vue";
