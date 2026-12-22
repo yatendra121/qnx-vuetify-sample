@@ -1,16 +1,16 @@
 <template>
   <v-card variant="outlined" rounded="lg" border class="mb-4">
-    <v-card-title class="d-flex align-center gap-2 pa-4 pb-3">
+    <v-card-title class="d-flex align-center ga-2 pa-4 pb-3">
       <v-avatar size="32" color="primary" variant="tonal" rounded="md">
         <v-icon icon="mdi-text-box-outline" size="18" />
       </v-avatar>
-      <span class="text-subtitle-1 font-weight-semibold">Text Inputs</span>
+      <span class="text-title-medium font-weight-semibold">Text Inputs</span>
     </v-card-title>
     <v-divider />
     <v-card-text class="pt-4">
       <v-row>
         <v-col cols="12" md="4">
-          <div class="text-caption text-medium-emphasis mb-1">vq-text-field</div>
+          <div class="text-body-small text-medium-emphasis mb-1">vq-text-field</div>
           <vq-text-field
             variant="outlined"
             :counter="50"
@@ -21,7 +21,7 @@
           />
         </v-col>
         <v-col cols="12" md="4">
-          <div class="text-caption text-medium-emphasis mb-1">vq-text-field (email)</div>
+          <div class="text-body-small text-medium-emphasis mb-1">vq-text-field (email)</div>
           <vq-text-field
             variant="outlined"
             label="E-mail"
@@ -30,7 +30,7 @@
           />
         </v-col>
         <v-col cols="12" md="4">
-          <div class="text-caption text-medium-emphasis mb-1">vq-text-field (number)</div>
+          <div class="text-body-small text-medium-emphasis mb-1">vq-text-field (number)</div>
           <vq-text-field
             variant="outlined"
             label="Mobile Number"
@@ -40,7 +40,7 @@
           />
         </v-col>
         <v-col cols="12" md="6">
-          <div class="text-caption text-medium-emphasis mb-1">vq-textarea</div>
+          <div class="text-body-small text-medium-emphasis mb-1">vq-textarea</div>
           <vq-textarea
             variant="outlined"
             :rows="3"
@@ -50,7 +50,7 @@
           />
         </v-col>
         <v-col cols="12" md="6">
-          <div class="text-caption text-medium-emphasis mb-1">vq-otp-input</div>
+          <div class="text-body-small text-medium-emphasis mb-1">vq-otp-input</div>
           <vq-otp-input label="OTP" name="otp" />
         </v-col>
       </v-row>

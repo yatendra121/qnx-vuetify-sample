@@ -2,8 +2,8 @@
   <v-container max-width="1000" class="py-6">
     <!-- Header -->
     <div class="mb-6">
-      <div class="text-h6 font-weight-bold">Form Components</div>
-      <div class="text-body-2 text-medium-emphasis mt-1">
+      <div class="text-title-large font-weight-bold">Form Components</div>
+      <div class="text-body-medium text-medium-emphasis mt-1">
         All <code class="text-primary">@qnx/vuetify</code> input components with
         vee-validate + yup schema validation.
       </div>

@@ -46,8 +46,7 @@ const { wrapper: ComposableForm, resetForm: composableResetForm } = useVqForm({
     composableName: string().required().min(2).label('Full Name'),
     composableEmail: string().email().required().label('Email'),
   }),
-  // Must be a ref in 0.8.5: a plain object or no value logs a Vue warning.
-  initialValues: ref({ composableName: '', composableEmail: '' }),
+  initialValues: { composableName: '', composableEmail: '' },
 })
 
 const message = ref<string>()
