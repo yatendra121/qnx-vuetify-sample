@@ -29,6 +29,8 @@ export default createVuetify({
     VOtpInput: { variant: 'filled' },
     VCard: { flat: true, border: true, rounded: 'lg' },
     VDialog: { maxWidth: 480 },
+    // This app uses TinyMCE under its GPL licence. Your own app needs its own choice.
+    VqTextEditor: { licenseKey: 'gpl' },
   },
   theme: {
     themes: {

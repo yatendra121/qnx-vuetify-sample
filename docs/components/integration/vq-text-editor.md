@@ -88,7 +88,7 @@ const schema = object({
       :height="400"
       base-url="https://cdnjs.cloudflare.com/ajax/libs/tinymce/7.9.1"
       files-path="tinymce.min.js"
-      :init="{ license_key: 'gpl' }"
+      license-key="gpl"
     />
     <VqSubmitBtn>Publish</VqSubmitBtn>
   </VqForm>
@@ -97,6 +97,6 @@ const schema = object({
 
 ## License key
 
-A self-hosted or CDN copy of TinyMCE 7 without a license key shows an evaluation notice. Pass `license_key: 'gpl'` in `init` for the open-source licence, or your commercial key.
+A self-hosted or CDN copy of TinyMCE 7 without a license key shows an evaluation notice. Pass `license-key="gpl"` to accept its open-source licence, or your commercial key. For every editor, set it in Vuetify's defaults: `VqTextEditor: { licenseKey: "gpl" }`. `license_key` in `init`, which the notice suggests, has no effect: TinyMCE's Vue component replaces it with this prop.
 
 The default plugin list has only free TinyMCE 7 plugins. Override it with `init.plugins`.

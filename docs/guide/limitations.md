@@ -18,4 +18,4 @@ Most of the limitations earlier versions listed here are fixed: validation now f
 
 | Limitation | Workaround |
 |------------|------------|
-| A self-hosted TinyMCE 7 without a license key shows an evaluation notice. | Pass `:init="{ license_key: 'gpl' }"`, or your commercial key, to [`VqTextEditor`](/components/integration/vq-text-editor). |
+| A self-hosted TinyMCE 7 without a license key shows an evaluation notice. | Pass `license-key="gpl"`, or your commercial key, to [`VqTextEditor`](/components/integration/vq-text-editor). |
