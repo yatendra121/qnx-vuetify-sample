@@ -43,6 +43,8 @@ const startDate = ref(null);
 
 A `YYYY-MM-DD` string, such as `2026-12-07`. It's the same date in every time zone, so it reaches the server as the date the user picked. `initial-values` can be such a string or a `Date`.
 
+Clearing the field stores `null` (`undefined` before 1.0.0-beta.2), so an optional date in a yup schema needs [`.nullable()`](/guide/usage/#cleared-fields).
+
 ::: warning dateOnly: false
 A `Date` at local midnight goes into a JSON body as UTC, so anywhere east of Greenwich the server receives the previous day. Keep the default unless you need the object.
 :::

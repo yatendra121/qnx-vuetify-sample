@@ -20,7 +20,7 @@ Pass the row type to have keys suggested and values checked: `useVqListControls<
 | `updateItem(itemId, key, value)` | Sets one key of a loaded row. |
 | `removeItem(itemId)` | Removes a loaded row, and drops it from the selection. |
 
-They work on tables and lists, with or without a `VqTableFilter`.
+They work on tables and lists, with or without a `VqTableFilter`. Since 1.0.0-beta.2, `reload()` and `reset()` warn in the console when no table or list has that `id`.
 
 Rows are found by the `item-value` of their table or list, else by their `id` key. Ids match loosely: `"7"`, such as a route param, finds the row whose id is the number `7`. When no row matches, nothing changes and an error naming the id and the list is logged.
 

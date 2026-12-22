@@ -35,7 +35,7 @@ setVqLocale({ submit: "Enviar", requestErrorMessage: "Algo salió mal." });
 resetVqLocale();
 ```
 
-The same object can be passed when installing the plugin, as `app.use(VqVuetify, { locale: { ... } })`.
+The same object can be passed when installing the plugin, as `app.use(VqVuetify, { locale: { ... } })`. Since 1.0.0-beta.2, it applies to that app only, so use it when rendering on a server, where every request has its own app. `setVqLocale` applies to every app in the process and wins over it, and `resetVqLocale()` goes back to it.
 
 The TypeScript type of the argument's full shape is exported as `VqLocale`.
 

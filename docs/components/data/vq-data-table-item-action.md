@@ -12,7 +12,7 @@ A row button that asks for confirmation, sends a request for that row, shows the
 | `id` | `string` | the enclosing table or list | `id` of the `VqDataTable` or `VqList` to reload once the request succeeds. |
 | `title` | `string` | locale `confirmTitle` | Title of the confirmation dialog. |
 | `description` | `string` | locale `confirmDeleteDescription` | Text of the confirmation dialog. |
-| `icon` | `string` | a delete icon | Icon of the button. |
+| `icon` | `string`, or a component since 1.0.0-beta.2 | a delete icon | Icon of the button. |
 | `tooltip` | `string` | locale `deleteTooltip` | Tooltip and accessible label of the button. |
 | `dialogProps` | `object` | `undefined` | Props for the confirmation `VDialog`, such as `{ maxWidth: 600 }`. It is 400px wide unless these, or your app's `defaults: { VDialog }`, set a width. |
 

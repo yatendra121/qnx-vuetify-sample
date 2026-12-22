@@ -20,7 +20,7 @@ The demo uses an in-browser mock API. Submit the name `taken` to see a server er
 |------|------|---------|-------------|
 | `id` | `string` | generated | Set as the `<form>` id. Give one only for a [`VqSubmitBtn`](/components/form/vq-submit-btn#outside-a-form) outside the form. |
 | `action` | `string` | required | URL to submit to. Relative URLs resolve against your axios instance's `baseURL`. |
-| `method` | `HttpMethod` | `"POST"` | HTTP method. |
+| `method` | `HttpMethod` | `"POST"` | HTTP method. `GET` sends the values as the query, since 1.0.0-beta.2. |
 | `initialValues` | `object` | `undefined` | Starting values. When it changes to different content, the form resets to it; an equal object does nothing. |
 | `valuesSchema` | `object` | `undefined` | [Maps nested values](#mapping-nested-values) onto field names. |
 | `validationSchema` | `object` | `undefined` | Schema for vee-validate, such as a Yup object. |
@@ -38,7 +38,7 @@ The form renders Vuetify's `VForm`. Other attributes go to the `<form>` element.
 | Event | Payload | Fires when |
 |-------|---------|------------|
 | `success` | `ApiResponse` | The request succeeded, and there's no `successResponseHandler`. |
-| `error` | `ApiResponse` | The server returned `400` or `422`, or an error body with an `errorCode` at any status. Its field errors are already shown. |
+| `error` | `ApiResponse` | The server returned `400` or `422`, or an error body with an `errorCode` at any status. Its field errors are already shown. Without a listener, a failure the fields don't fully show is logged to the console, since 1.0.0-beta.2. |
 | `invalid` | `InvalidSubmissionContext` | Client validation failed, so nothing was sent. Has the `values`, the `errors` by field and the `results`. |
 | `request-error` | `Error` | The request failed without a usable error body: a network error, or a `5xx` without an `errorCode`. |
 

@@ -39,6 +39,8 @@ const opensAt = ref(null);
 
 `update:modelValue` fires when the value changes. Other listeners and slots go to the `VTextField`.
 
+Clearing the field stores `null` (`undefined` before 1.0.0-beta.2), so an optional time in a yup schema needs [`.nullable()`](/guide/usage/#cleared-fields).
+
 Clicking the field, or pressing Space or the down arrow in it, opens the picker. Enter still submits the form.
 
 ## Value

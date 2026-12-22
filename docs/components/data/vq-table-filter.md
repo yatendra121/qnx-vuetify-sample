@@ -8,6 +8,7 @@ A filter form connected to a `VqDataTable` or `VqList` by a shared `id`. When a 
 |------|------|---------|-------------|
 | `id` | `string` | required | The `id` of the table or list to filter. |
 | `validOnly` | `boolean` | `false` | Sends only valid values. See [Only valid values](#only-valid-values). |
+| `validateOn` | `VqValidateOn` | `"submit"` | When its fields validate: `"input"`, `"blur"`, or `"submit"`. Since 1.0.0-beta.2. |
 
 Any other attribute goes to vee-validate's [`Form`](https://vee-validate.logaretm.com/v4/api/form/), including `initial-values`.
 
@@ -66,11 +67,11 @@ Call `reset()` on a template ref, or put a `type="reset"` button in the filter:
 
 ## Only valid values
 
-By default a value is sent even while its field shows an error. With `valid-only`, the table or list keeps the last valid values until every field is valid again. The starting values are always sent.
+By default a value is sent even while its field shows an error. With `valid-only`, the table or list keeps the last valid values until every field is valid again. The starting values are always sent. Set `validate-on` to `"input"` or `"blur"` so the user sees why.
 
 ```vue
 <template>
-  <VqTableFilter id="users" valid-only>
+  <VqTableFilter id="users" valid-only validate-on="input">
     <VqTextField
       name="search"
       label="Search"

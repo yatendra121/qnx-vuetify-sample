@@ -21,6 +21,8 @@ import { VqMessageQueue } from "@qnx/vuetify";
 
 None of its own. Any attribute goes to [`VSnackbarQueue`](https://vuetifyjs.com/api/v-snackbar-queue), such as `location`, `timeout` and `variant`. `location` defaults to `"top center"`. Set defaults app-wide with `createVuetify({ defaults: { VqMessageQueue: { location: "bottom end" } } })`.
 
+Since 1.0.0-beta.2, `close-text` sets the text of the last message's button, `:closable="false"` leaves the button out, and the defaults of `VSnackbarQueue` apply too.
+
 ## Slots
 
 | Slot | Props | Description |

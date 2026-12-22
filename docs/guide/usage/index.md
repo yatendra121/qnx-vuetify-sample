@@ -107,6 +107,10 @@ const schema = object({
 });
 ```
 
+::: info Changed in 1.0.0-beta.2
+`VqDatePicker` and `VqTimePicker` store `null` too. Before, they stored `undefined`, which JSON leaves out, so an update kept the old date on the server.
+:::
+
 ## After submitting
 
 `VqForm` fires one event for each outcome:
