@@ -27,7 +27,7 @@
     :action="mockAction('members', itemAction ? 'success' : config.mockMode, config.mockLatency)"
     :headers="columns"
     :sort-by="[{ key: String(config.sortKey ?? 'name'), order: (config.sortOrder ?? 'asc') as 'asc' | 'desc' }]"
-    :show-select="!!itemAction"
+    :show-select="itemAction"
     v-bind="tableProps"
     @update:options="onOptions"
     @update:page="log('update:page', $event)"
@@ -46,8 +46,7 @@
       </tr>
     </template>
     <template v-if="itemAction" #item.actions="{ item }">
-      <component
-        :is="itemAction"
+      <VqDataTableItemAction
         :action="mockAction('members', config.mockMode, config.mockLatency)"
         :item-id="(item as any).id"
         v-bind="actionProps"
@@ -65,17 +64,12 @@
 
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
-import type { Component } from 'vue'
 import {
   VqDataTable,
   VqDataTableItemAction,
-  VqDatatableItemAction,
   VqMessageQueue,
   VqSerialNo,
   collectVqHeaders,
-  deleteItemValue,
-  updateItemKeyValue,
-  updateItemValue,
   useVqDataTable,
   useVqListControls
 } from '@qnx/vuetify'
@@ -100,8 +94,7 @@ const tableComponent = computed(() =>
 const withSerial = computed(() =>
   ['VqSerialNo', 'collectVqHeaders'].includes(props.entry.name)
 )
-const itemActions: Record<string, Component> = { VqDataTableItemAction, VqDatatableItemAction }
-const itemAction = computed(() => itemActions[props.entry.name])
+const itemAction = computed(() => props.entry.name === 'VqDataTableItemAction')
 const columns = computed(() => {
   if (withSerial.value) return collectVqHeaders(HEADERS)
   if (itemAction.value) return [...HEADERS, { title: '', key: 'actions', sortable: false }]
@@ -146,43 +139,28 @@ const replacement = (rowId: string) => ({
 })
 
 const target = computed(() => String(props.config.targetId))
-const helpers = computed<Record<string, HelperCall[]>>(() => ({
-  updateItemKeyValue: [{
-    label: `updateItemKeyValue('${tableId.value}', '${target.value}', 'status', 'updated')`,
-    testId: 'apply-helper',
-    call: (id, rowId) => updateItemKeyValue(id, rowId, 'status', 'updated')
-  }],
-  updateItemValue: [{
-    label: `updateItemValue('${tableId.value}', '${target.value}', row)`,
-    testId: 'apply-helper',
-    call: (id, rowId) => updateItemValue(id, rowId, replacement(rowId))
-  }],
-  deleteItemValue: [{
-    label: `deleteItemValue('${tableId.value}', '${target.value}')`,
-    testId: 'apply-helper',
-    call: (id, rowId) => deleteItemValue(id, rowId)
-  }],
-  useVqListControls: [
-    { label: 'reload()', testId: 'controls-reload', call: (id) => useVqListControls(id).reload() },
-    { label: 'reset()', testId: 'controls-reset', call: (id) => useVqListControls(id).reset() },
-    {
-      label: `updateItem('${target.value}', 'status', 'updated')`,
-      testId: 'controls-update-key',
-      call: (id, rowId) => useVqListControls(id).updateItem(rowId, 'status', 'updated')
-    },
-    {
-      label: `updateItem('${target.value}', row)`,
-      testId: 'controls-update-row',
-      call: (id, rowId) => useVqListControls(id).updateItem(rowId, replacement(rowId))
-    },
-    {
-      label: `removeItem('${target.value}')`,
-      testId: 'controls-remove',
-      call: (id, rowId) => useVqListControls(id).removeItem(rowId)
-    }
-  ]
-}))
-const helperCalls = computed(() => helpers.value[props.entry.name] ?? [])
+const controlCalls = computed<HelperCall[]>(() => [
+  { label: 'reload()', testId: 'controls-reload', call: (id) => useVqListControls(id).reload() },
+  { label: 'reset()', testId: 'controls-reset', call: (id) => useVqListControls(id).reset() },
+  {
+    label: `updateItem('${target.value}', 'status', 'updated')`,
+    testId: 'controls-update-key',
+    call: (id, rowId) => useVqListControls(id).updateItem(rowId, 'status', 'updated')
+  },
+  {
+    label: `updateItem('${target.value}', row)`,
+    testId: 'controls-update-row',
+    call: (id, rowId) => useVqListControls(id).updateItem(rowId, replacement(rowId))
+  },
+  {
+    label: `removeItem('${target.value}')`,
+    testId: 'controls-remove',
+    call: (id, rowId) => useVqListControls(id).removeItem(rowId)
+  }
+])
+const helperCalls = computed(() =>
+  props.entry.name === 'useVqListControls' ? controlCalls.value : []
+)
 
 const run = (helper: HelperCall) => {
   try {

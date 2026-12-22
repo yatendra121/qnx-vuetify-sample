@@ -1,4 +1,4 @@
-import { VqDataTable, VqDataTableItemAction, VqDatatableItemAction, VqList, VqListLoadMoreBtn, VqSerialNo, VqTableFilter } from '@qnx/vuetify'
+import { VqDataTable, VqDataTableItemAction, VqList, VqListLoadMoreBtn, VqSerialNo, VqTableFilter } from '@qnx/vuetify'
 import { VBtn, VDataTableServer, VList } from 'vuetify/components'
 import type { CodeContext, Preset, PlaygroundEntry, SlotDoc } from '../types'
 import { attrsFromConfig, slotTemplates, tag } from '../utils/codegen'
@@ -201,71 +201,6 @@ const headersEntry = table({
     ]
 })
 
-const ROW_NOTE = 'Deprecated: use `useVqListControls(id)`. Ids match loosely (`"7"` finds the row with id `7`). An unknown id changes nothing and logs "Item id not exist". Try it with the target id control.'
-
-const rowHelper = (name: string, signature: string, description: string, params: PlaygroundEntry['params'], call: string): PlaygroundEntry =>
-    table({
-        name,
-        kind: 'utility',
-        description,
-        signature,
-        params,
-        returns: [{ name: 'void', description: 'Changes the mounted table or list in place. No request is sent.' }],
-        events: [],
-        slots: [],
-        slotExamples: [],
-        controls: [
-            scenario(text('targetId', 'Target id', 'm-01'), false),
-            ...tableControls()
-        ],
-        presets: [
-            { label: 'Existing row' },
-            { label: 'Unknown id', config: { targetId: 'missing' } }
-        ],
-        notes: [ROW_NOTE],
-        code: (context) => ({
-            imports: { [QNX]: ['VqDataTable', name] },
-            script: `${HEADERS_SCRIPT}\n\nconst applyChange = () => {\n    ${call.replace('ID', String(context.config.targetId))}\n}`,
-            template: `${tag('VqDataTable', tableAttrs(context))}\n<v-btn @click="applyChange">Apply</v-btn>`
-        }),
-        examples: [
-            {
-                title: 'After a row action succeeds',
-                description: 'Update the row without refetching the page.',
-                code: `const onSaved = (member) => {\n    ${call.replace('ID', '${member.id}').replace(/'(.*\$\{.*?)'/, '`$1`')}\n}`
-            }
-        ]
-    })
-
-const ROW_PARAMS = [
-    { name: 'filterListId', type: 'string', description: 'The `id` of the table or list.' },
-    { name: 'itemId', type: 'string | number', description: 'Row `id`, matched as a string.' }
-]
-
-const updateKey = rowHelper(
-    'updateItemKeyValue',
-    'updateItemKeyValue(filterListId, itemId, key, value): void',
-    'Changes one field of one row in a mounted table or list, without a request.',
-    [...ROW_PARAMS, { name: 'key', type: 'string', description: 'Field to change.' }, { name: 'value', type: 'any', description: 'New value.' }],
-    `updateItemKeyValue('members', 'ID', 'status', 'inactive')`
-)
-
-const updateValue = rowHelper(
-    'updateItemValue',
-    'updateItemValue(filterListId, itemId, value): void',
-    'Replaces one row in a mounted table or list, without a request.',
-    [...ROW_PARAMS, { name: 'value', type: 'object', description: 'The new row.' }],
-    `updateItemValue('members', 'ID', { id: 'ID', name: 'Renamed', email: 'new@example.com', plan: 'Premium', status: 'active' })`
-)
-
-const deleteValue = rowHelper(
-    'deleteItemValue',
-    'deleteItemValue(filterListId, itemId): void',
-    'Removes one row from a mounted table or list and lowers its total, without a request.',
-    ROW_PARAMS,
-    `deleteItemValue('members', 'ID')`
-)
-
 const listControls = () => [
     text('id', 'id', 'member-list'),
     num('pageSize', 'page-size', 5, true),
@@ -307,7 +242,7 @@ const list: PlaygroundEntry = {
     wraps: { name: 'VList', component: VList },
     propDocs: {
         id: 'Links the list to a VqTableFilter and `useVqListControls` with the same id. Generated when not set.',
-        action: 'Endpoint that returns `{ data: rows, total }` (or `{ data: { data: rows, total } }`). Receives `page` and `page_size`.',
+        action: 'Endpoint that returns `{ data: rows, total }` (or `{ data: { data: rows, total } }`). Receives `page` and `itemsPerPage` (`page_size` before 1.0.0-beta.2).',
         pageSize: 'Rows per page.',
         loadMoreBtn: 'Shows a Load more button below the list. A VqListLoadMoreBtn placed in the list takes its place.',
         infinite: 'Loads pages as the end scrolls into view, with VInfiniteScroll, instead of the button.',
@@ -444,108 +379,68 @@ const filter: PlaygroundEntry = {
     examples: [{ title: 'Shared id', description: 'The id is the only link between the two.', code: `<VqTableFilter id="members">\n  <VqTextField name="search" label="Search" />\n</VqTableFilter>\n<VqDataTable id="members" action="members" :headers="headers" />` }]
 }
 
-const filterRepo: PlaygroundEntry = {
-    name: 'useFormFilterRepository',
-    exportName: 'useFormFilterRepository',
-    importPath: QNX,
-    kind: 'composable',
-    category: LISTS,
-    description: 'Deprecated: use `useVqListControls(id)`. Asks a table or list to refetch without changing any filter value.',
-    demo: 'list',
-    signature: 'useFormFilterRepository(formKey: string): { reload, reset }',
-    params: [{ name: 'formKey', type: 'string', description: 'Filter form key: the shared id plus `_filter`.' }],
-    returns: [
-        { name: 'reload', type: '() => void', description: 'Refetches. A table stays on its page; a list starts from page 1.' },
-        { name: 'reset', type: '() => void', description: 'Refetches from page 1. It does not clear the filter values.' }
-    ],
-    events: [],
-    slots: [],
-    controls: listControls(),
-    presets: [{ label: 'Default' }, { label: 'Slow reload', config: { mockLatency: 2000 } }],
-    notes: [
-        'The key is `<id>_filter`, not the id. A wrong key does nothing and reports nothing. `useVqListControls` takes the id itself.',
-        'It works with or without a VqTableFilter, for VqList and VqDataTable alike.'
-    ],
-    code: ({ config }) => ({
-        imports: { [QNX]: ['VqList', 'VqTableFilter', 'VqTextField', 'useFormFilterRepository'] },
-        script: `const { reload, reset } = useFormFilterRepository('${config.id}_filter')`,
-        template: `${tag('VqTableFilter', [`id="${config.id}"`], ['<VqTextField name="search" label="Search" />'])}
-${tag('VqList', [`id="${config.id}"`, 'action="members"'], [`<template #default="{ items }">\n  <v-list-item v-for="item in items" :key="item.id" :title="item.name" />\n</template>`])}
-<v-btn @click="reload">Reload</v-btn>`
-    }),
-    examples: [{ title: 'Refresh after an external change', description: 'For example when a socket event arrives.', code: `const { reload } = useFormFilterRepository('members_filter')\nsocket.on('member:created', reload)` }]
-}
-
 const ITEM_ACTION_SCRIPT = HEADERS_SCRIPT.replace('\n]', ",\n    { title: '', key: 'actions', sortable: false }\n]")
 
-const itemActionEntry = (name: string, component: PlaygroundEntry['component'], deprecated: boolean): PlaygroundEntry =>
-    table({
-        name,
-        kind: 'component',
-        description: deprecated
-            ? 'Deprecated: the 0.9 name of VqDataTableItemAction. Still exported, but not registered globally.'
-            : 'Row action button with a confirmation dialog. Sends `DELETE {action}/{itemId}` by default, shows the result as a message, and reloads its table.',
-        component,
-        wraps: { name: 'VBtn', component: VBtn },
-        propDocs: {
-            action: 'URL of the request; `/{itemId}` is appended. Required.',
-            itemId: 'Id of the row, encoded as one path segment. Required.',
-            method: 'HTTP method, `DELETE` by default. Set it, with `icon`, `tooltip` and `description`, for another action.',
-            id: 'Table or list to reload after the request. Defaults to the one the button is in.',
-            title: 'Dialog title. Defaults to the `confirmTitle` locale string.',
-            description: 'Dialog text. Defaults to `confirmDeleteDescription`.',
-            icon: 'Icon of the button. Defaults to a delete icon drawn as SVG.',
-            tooltip: 'Tooltip and accessible label. Defaults to `deleteTooltip`.',
-            dialogProps: 'Props for the confirmation VDialog, `{ maxWidth: 400 }` by default.'
-        },
-        events: [],
-        slots: [],
-        slotExamples: [],
-        controls: [
-            scenario(text('id', 'Table id', 'action-members')),
-            select('method', 'method', ['', 'PUT', 'PATCH', 'POST']),
-            text('icon', 'icon', '', 'For example mdi-account-off'),
-            text('tooltip', 'tooltip'),
-            text('title', 'title'),
-            text('description', 'description'),
-            select('color', 'color', COLORS),
-            select('density', 'density', DENSITIES),
-            mockMode(['success', 'server']),
-            mockLatency()
-        ],
-        presets: [
-            { label: 'Delete' },
-            { label: 'Status change', config: { method: 'PUT', icon: 'mdi-account-off', tooltip: 'Deactivate', description: 'Deactivate this member?' } },
-            { label: 'Request fails', config: { mockMode: 'server' } },
-            { label: 'Slow request', config: { mockLatency: 2000 } }
-        ],
-        notes: [
-            deprecated
-                ? 'Use `VqDataTableItemAction`, which the plugin registers. The old name stays a named export so an app\'s own global component of that name keeps working.'
-                : 'A deleted row leaves the table\'s selection: select a row, then delete it. Closing the dialog gives focus back to the button. Messages show through VqMessageQueue, which this demo mounts.'
-        ],
-        code: ({ config, controls }) => ({
-            imports: { [QNX]: ['VqDataTable', name, 'VqMessageQueue'] },
-            script: ITEM_ACTION_SCRIPT,
-            template: `<VqMessageQueue />\n${tag('VqDataTable', [`id="${config.id}"`, 'action="members"', ':headers="headers"', 'show-select'], [
-                `<template #item.actions="{ item }">\n${tag(name, ['action="members"', ':item-id="item.id"', ...attrsFromConfig(config, controls)]).replace(/^/gm, '  ')}\n</template>`
-            ])}`
-        }),
-        examples: [
-            {
-                title: 'Delete and a status change',
-                description: 'The second one sets what a delete sets by default.',
-                code: `<template #item.actions="{ item }">
+const itemAction = table({
+    name: 'VqDataTableItemAction',
+    kind: 'component',
+    description: 'Row action button with a confirmation dialog. Sends `DELETE {action}/{itemId}` by default, shows the result as a message, and reloads its table.',
+    component: VqDataTableItemAction,
+    wraps: { name: 'VBtn', component: VBtn },
+    propDocs: {
+        action: 'URL of the request; `/{itemId}` is appended. Required.',
+        itemId: 'Id of the row, encoded as one path segment. Required.',
+        method: 'HTTP method, `DELETE` by default. Set it, with `icon`, `tooltip` and `description`, for another action.',
+        id: 'Table or list to reload after the request. Defaults to the one the button is in.',
+        title: 'Dialog title. Defaults to the `confirmTitle` locale string.',
+        description: 'Dialog text. Defaults to `confirmDeleteDescription`.',
+        icon: 'Icon of the button. Defaults to a delete icon drawn as SVG.',
+        tooltip: 'Tooltip and accessible label. Defaults to `deleteTooltip`.',
+        dialogProps: 'Props for the confirmation VDialog, `{ maxWidth: 400 }` by default.'
+    },
+    events: [],
+    slots: [],
+    slotExamples: [],
+    controls: [
+        scenario(text('id', 'Table id', 'action-members')),
+        select('method', 'method', ['', 'PUT', 'PATCH', 'POST']),
+        text('icon', 'icon', '', 'For example mdi-account-off'),
+        text('tooltip', 'tooltip'),
+        text('title', 'title'),
+        text('description', 'description'),
+        select('color', 'color', COLORS),
+        select('density', 'density', DENSITIES),
+        mockMode(['success', 'server']),
+        mockLatency()
+    ],
+    presets: [
+        { label: 'Delete' },
+        { label: 'Status change', config: { method: 'PUT', icon: 'mdi-account-off', tooltip: 'Deactivate', description: 'Deactivate this member?' } },
+        { label: 'Request fails', config: { mockMode: 'server' } },
+        { label: 'Slow request', config: { mockLatency: 2000 } }
+    ],
+    notes: [
+        'A deleted row leaves the table\'s selection: select a row, then delete it. Closing the dialog gives focus back to the button. Messages show through VqMessageQueue, which this demo mounts.'
+    ],
+    code: ({ config, controls }) => ({
+        imports: { [QNX]: ['VqDataTable', 'VqDataTableItemAction', 'VqMessageQueue'] },
+        script: ITEM_ACTION_SCRIPT,
+        template: `<VqMessageQueue />\n${tag('VqDataTable', [`id="${config.id}"`, 'action="members"', ':headers="headers"', 'show-select'], [
+            `<template #item.actions="{ item }">\n${tag('VqDataTableItemAction', ['action="members"', ':item-id="item.id"', ...attrsFromConfig(config, controls)]).replace(/^/gm, '  ')}\n</template>`
+        ])}`
+    }),
+    examples: [
+        {
+            title: 'Delete and a status change',
+            description: 'The second one sets what a delete sets by default.',
+            code: `<template #item.actions="{ item }">
   <VqDataTableItemAction action="members" :item-id="item.id" />
   <VqDataTableItemAction action="members/status" :item-id="item.id" method="PUT"
     icon="mdi-account-off" tooltip="Deactivate" description="Deactivate this member?" />
 </template>`
-            }
-        ]
-    })
-
-const itemAction = itemActionEntry('VqDataTableItemAction', VqDataTableItemAction, false)
-const itemActionAlias = itemActionEntry('VqDatatableItemAction', VqDatatableItemAction, true)
+        }
+    ]
+})
 
 const listControlsEntry = table({
     name: 'useVqListControls',
@@ -573,7 +468,7 @@ const listControlsEntry = table({
         { label: 'Existing row' },
         { label: 'Unknown id', config: { targetId: 'missing' } }
     ],
-    notes: ['Rows are matched by their `id` key, loosely: `"7"` finds the row with id `7`. An unknown id changes nothing and logs "Item id not exist". It works without a VqTableFilter.'],
+    notes: ['Rows are matched by the `item-value` of the table or list, else by their `id` key, and loosely: `"7"` finds the row with id `7`. An unknown id changes nothing and logs an error naming it. It works without a VqTableFilter.'],
     code: (context) => ({
         imports: { [QNX]: ['VqDataTable', 'useVqListControls'] },
         script: `${HEADERS_SCRIPT}\n\nconst members = useVqListControls<Member>('${context.config.id}')\n\nconst deactivate = () => members.updateItem('${context.config.targetId}', 'status', 'inactive')\nconst remove = () => members.removeItem('${context.config.targetId}')`,
@@ -588,4 +483,4 @@ const listControlsEntry = table({
     ]
 })
 
-export const dataEntries = [dataTable, useDataTable, serialNo, headersEntry, itemAction, itemActionAlias, listControlsEntry, updateKey, updateValue, deleteValue, list, useList, loadMore, filter, filterRepo]
+export const dataEntries = [dataTable, useDataTable, serialNo, headersEntry, itemAction, listControlsEntry, list, useList, loadMore, filter]

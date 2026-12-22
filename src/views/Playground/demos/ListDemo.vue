@@ -1,14 +1,4 @@
 <template>
-  <template v-if="repository">
-    <VqTableFilter :id="listId">
-      <VqTextField name="search" label="Search" />
-    </VqTableFilter>
-    <div class="d-flex flex-wrap ga-2 mb-3">
-      <v-btn size="small" color="primary" data-testid="repo-reload" @click="reloadList">reload()</v-btn>
-      <v-btn size="small" variant="tonal" data-testid="repo-reset" @click="resetList">reset()</v-btn>
-    </div>
-  </template>
-
   <component :is="listComponent" :id="listId" :action="action" v-bind="listProps">
     <template #default="scope">
       <div v-if="scope.loading && !scope.items.length" class="pa-4">
@@ -44,9 +34,6 @@ import { computed, defineComponent, shallowRef, watchEffect } from 'vue'
 import {
   VqList,
   VqListLoadMoreBtn,
-  VqTableFilter,
-  VqTextField,
-  useFormFilterRepository,
   useVqList
 } from '@qnx/vuetify'
 import { demoProps } from './demoProps'
@@ -62,7 +49,6 @@ const listComponent = computed(() =>
   props.entry.name === 'useVqList' ? typedList : VqList
 )
 const isButtonDemo = computed(() => props.entry.name === 'VqListLoadMoreBtn')
-const repository = computed(() => props.entry.name === 'useFormFilterRepository')
 
 const listId = computed(() => String(props.config.id ?? 'load-more-list'))
 const action = computed(() =>
@@ -89,13 +75,4 @@ const ScopeReporter = defineComponent({
     return () => null
   }
 })
-
-const reloadList = () => {
-  useFormFilterRepository(`${listId.value}_filter`).reload()
-  props.log('reload()')
-}
-const resetList = () => {
-  useFormFilterRepository(`${listId.value}_filter`).reset()
-  props.log('reset()')
-}
 </script>

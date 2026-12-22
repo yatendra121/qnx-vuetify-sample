@@ -27,8 +27,19 @@ export const categoryOrder = [
     'Setup & localization'
 ]
 
+// 1.0.0-beta.1 still exports these; 1.0.0-beta.2 doesn't. Remove this with that update.
+const removedNext = [
+    'VqDatatableItemAction',
+    'deleteItemValue',
+    'updateItemKeyValue',
+    'updateItemValue',
+    'useFormFilterRepository'
+]
+
 const publicExports = [
-    ...Object.keys(library).map((name) => `${QNX}:${name}`),
+    ...Object.keys(library)
+        .filter((name) => !removedNext.includes(name))
+        .map((name) => `${QNX}:${name}`),
     ...Object.keys(integrations).map((name) => `${QNX_INTEGRATIONS}:${name}`)
 ]
 
@@ -44,8 +55,3 @@ export const coverage = () => {
         stale: [...covered].filter((key) => !publicExports.includes(key))
     }
 }
-
-// In the library README, but not exported by the installed version.
-export const documentedButNotExported = ['VqDatatableItemAction'].filter(
-    (name) => !(name in library)
-)

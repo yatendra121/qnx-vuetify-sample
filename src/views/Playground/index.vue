@@ -10,21 +10,6 @@
     Not covered yet: {{ coverageReport.missing.join(', ') }}
   </v-alert>
 
-  <v-alert
-    v-if="documentedButNotExported.length"
-    type="warning"
-    variant="tonal"
-    density="compact"
-    class="mb-4"
-    closable
-    data-testid="not-exported"
-  >
-    <span class="text-body-small">
-      The library README documents {{ documentedButNotExported.join(', ') }}, but version
-      {{ libraryVersion }} does not export it, so there is nothing to preview.
-    </span>
-  </v-alert>
-
   <div class="playground">
     <aside v-if="!mobile" class="playground__nav">
       <ComponentNav :selected="entry.name" @select="select" />
@@ -180,8 +165,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
-import { version as libraryVersion } from '@qnx/vuetify/package.json'
-import { catalog, coverage, documentedButNotExported } from './catalog'
+import { catalog, coverage } from './catalog'
 import type { ConfigValue, Preset, PlaygroundConfig, PlaygroundEntry } from './types'
 import { installMockApi } from './utils/mockApi'
 import { printJson } from './utils/reflect'
