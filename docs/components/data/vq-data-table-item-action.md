@@ -35,6 +35,8 @@ The message and the reload need no listener; use the events for something of you
 4. On failure the error is shown through `VqMessageQueue`, and the dialog stays open.
 5. When the dialog closes, focus goes back to the button.
 
+Since 1.0.0-beta.2, a click on the button doesn't reach its row, so it doesn't fire the table's `@click:row` as well.
+
 Mount a `VqMessageQueue` somewhere in the app to see the messages.
 
 ## Example

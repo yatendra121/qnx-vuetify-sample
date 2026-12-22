@@ -30,7 +30,6 @@ The demo uses an in-browser mock API.
 | `loadMoreBtn` | `boolean` | `true` | Shows the built-in Load more button. It's left out with a `load-more` slot, with `infinite`, or while a `VqListLoadMoreBtn` is in the list. |
 | `infinite` | `boolean` | `false` | Loads the next page as the end of the list scrolls into view, with Vuetify's `VInfiniteScroll`. |
 | `infiniteProps` | `object` | `undefined` | Props for the `VInfiniteScroll`, such as `{ height: 400 }` or `{ mode: "manual" }`. |
-| `hideNoData` | `boolean` | `false` | Hides the "No data available" row shown when nothing loaded. |
 | `selected` | `unknown[]` | `undefined` | `VList`'s selected values, for `v-model:selected` with `selectable`. |
 | `keepSelection` | `boolean` | `false` | Keeps the selection when a filter, `search`, `params` or `action` changes. |
 
@@ -49,7 +48,7 @@ Any other attribute goes to [`VList`](https://vuetifyjs.com/api/v-list).
 |------|-------|-------------|
 | `default` | `VqListSlotProps` | The list's content. |
 | `load-more` | `VqListSlotProps` | Rendered below the list, in place of the built-in button. |
-| `no-data` | | Replaces the "No data available" row. |
+| `no-data` | | Replaces the "No data available" row. An empty one, `<template #no-data />`, hides it, in place of the `hideNoData` prop that 1.0.0-beta.2 removes. |
 | `error` | `VqLoadErrorSlotProps` | Replaces the message and Retry button shown when a page fails to load. Gets `{ error, retry, props }`. |
 | `loading`, `empty` | | With `infinite`, passed to `VInfiniteScroll`. |
 

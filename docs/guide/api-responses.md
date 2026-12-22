@@ -85,35 +85,6 @@ const onRejected = (response: ApiResponse) => {
 
 `getErrorCode()` returns an `ApiErrorCode`, so an editor suggests `validation_failed`, `bad_request`, `unauthenticated`, `forbidden`, `not_found`, `conflict`, `too_many_requests` and `server_error`. Your own codes, such as `"email_taken"`, work too.
 
-## Typed data in a response handler
-
-`success-response-handler` gets the raw body (an `ApiResponseValue`), not an `ApiResponse`. Wrap it in `ApiSuccessResponse` to have `getData()` typed, along with any extra fields:
-
-```vue
-<script setup lang="ts">
-import { ApiSuccessResponse, type ApiResponseValue } from "@qnx/client";
-import { VqForm, VqSubmitBtn, VqTextField } from "@qnx/vuetify";
-
-interface User {
-  id: number;
-  name: string;
-}
-
-const onSaved = (body: ApiResponseValue, { resetForm }: { resetForm: () => void }) => {
-  const user = new ApiSuccessResponse<User>(body as { data: User }).getData();
-  console.log("Created user", user.id);
-  resetForm();
-};
-</script>
-
-<template>
-  <VqForm action="users" :success-response-handler="onSaved">
-    <VqTextField name="name" label="Name" />
-    <VqSubmitBtn />
-  </VqForm>
-</template>
-```
-
 ## Failures without an error body
 
 `request-error` fires for a network error, a timeout, or a `5xx` page without an `errorCode`. It gets the `Error`, an `AxiosError` when the request was sent. `readErrorResponse` from `@qnx/composables` tells the two kinds apart: it returns `{ status, statusText, data }` for an error body, and throws anything else again.

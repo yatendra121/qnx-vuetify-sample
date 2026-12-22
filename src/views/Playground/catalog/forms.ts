@@ -30,7 +30,7 @@ const form: PlaygroundEntry = {
         initialValues: 'Starting values. New values reset the form; an equal object, such as an inline one on each render, keeps what the user typed.',
         valuesSchema: 'Maps nested paths of `initialValues` to flat field names, such as `{ city: "address.city" }`.',
         formData: 'Sends multipart/form-data instead of JSON.',
-        successResponseHandler: '`(response, actions)`. Replaces the `success` event.',
+        successResponseHandler: 'Removed in 1.0.0-beta.2. Use the `success` event.',
         errorResponseHandler: '`(error, actions)`. Replaces the default error handling and event.',
         validationSchema: 'Yup or other vee-validate schema. A schema first set after the form is created is ignored by vee-validate; change the form\'s `key` to recreate it.',
         validateOn: 'When fields validate: `submit` (default), `input` or `blur`. A field\'s own `validate-on` wins.',
@@ -44,7 +44,7 @@ const form: PlaygroundEntry = {
         { ...bool('formData', 'form-data'), scope: 'scenario' },
         scenario(bool('withInitial', 'Use initial-values')),
         scenario(bool('withSchema', 'Use validation-schema', true)),
-        scenario(bool('withHandlers', 'Use response handlers')),
+        scenario(bool('withErrorHandler', 'Use error-response-handler')),
         mockMode(MODES),
         mockLatency()
     ],
@@ -52,7 +52,7 @@ const form: PlaygroundEntry = {
         { label: 'Success' },
         { label: 'Client validation', config: { withSchema: true } },
         { label: 'Server validation', config: { mockMode: 'validation', withInitial: true } },
-        { label: 'Server failure', config: { mockMode: 'server', withInitial: true, withHandlers: true } },
+        { label: 'Server failure', config: { mockMode: 'server', withInitial: true, withErrorHandler: true } },
         { label: 'Slow request', config: { mockLatency: 3000, withInitial: true } },
         { label: 'Multipart', config: { formData: true, withInitial: true } }
     ],
@@ -68,9 +68,10 @@ const form: PlaygroundEntry = {
         const script = [
             schema ? `const validationSchema = object({\n    name: string().required(),\n    email: string().required().email()\n})` : '',
             config.withInitial ? `const initialValues = { name: 'Asha Rao', email: 'asha@example.com' }` : '',
-            config.withHandlers
-                ? `const onSuccess = (response, actions) => actions.resetForm()\nconst onError = (error, actions) => console.error(error)`
-                : `const onSaved = (response) => console.log(response.getMessage())\nconst onRejected = (response) => console.log(response.getErrors())`
+            `const onSaved = (response) => console.log(response.getMessage())`,
+            config.withErrorHandler
+                ? `const onError = (error, actions) => console.error(error)`
+                : `const onRejected = (response) => console.log(response.getErrors())`
         ]
         return {
             imports,
@@ -84,9 +85,10 @@ const form: PlaygroundEntry = {
                     ...(config.formData ? ['form-data'] : []),
                     ...(schema ? [':validation-schema="validationSchema"'] : []),
                     ...(config.withInitial ? [':initial-values="initialValues"'] : []),
-                    ...(config.withHandlers
-                        ? [':success-response-handler="onSuccess"', ':error-response-handler="onError"']
-                        : ['@success="onSaved"', '@error="onRejected"'])
+                    '@success="onSaved"',
+                    config.withErrorHandler
+                        ? ':error-response-handler="onError"'
+                        : '@error="onRejected"'
                 ],
                 ['<VqTextField name="name" label="Name" />', '<VqTextField name="email" label="Email" />', '<VqSubmitBtn text="Save" />']
             )

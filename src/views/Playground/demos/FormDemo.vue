@@ -6,8 +6,7 @@
     :form-data="!!config.formData"
     :initial-values="initialValues"
     :validation-schema="schema"
-    :success-response-handler="handlers.success"
-    :error-response-handler="handlers.error"
+    :error-response-handler="errorHandler"
     @success="log('success', describe($event))"
     @error="log('error', describe($event))"
     @invalid="log('invalid', { errors: $event.errors })"
@@ -60,13 +59,10 @@ const initialValues = computed(() =>
     : undefined
 )
 
-const handlers = computed(() =>
-  props.config.withHandlers
-    ? {
-        success: (response: unknown) => props.log('successResponseHandler', response),
-        error: (error: any) => props.log('errorResponseHandler', { status: error?.response?.status, message: error?.message })
-      }
-    : { success: undefined, error: undefined }
+const errorHandler = computed(() =>
+  props.config.withErrorHandler
+    ? (error: any) => props.log('errorResponseHandler', { status: error?.response?.status, message: error?.message })
+    : undefined
 )
 
 const buttonProps = computed(() =>

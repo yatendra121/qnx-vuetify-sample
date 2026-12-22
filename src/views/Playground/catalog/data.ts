@@ -247,14 +247,14 @@ const list: PlaygroundEntry = {
         loadMoreBtn: 'Shows a Load more button below the list. A VqListLoadMoreBtn placed in the list takes its place.',
         infinite: 'Loads pages as the end scrolls into view, with VInfiniteScroll, instead of the button.',
         infiniteProps: 'Props for that VInfiniteScroll, such as `{ height: 400 }`.',
-        hideNoData: 'Hides the "No data available" row.',
+        hideNoData: 'Removed in 1.0.0-beta.2. An empty `no-data` slot does the same.',
         keepSelection: 'Keeps `v-model:selected` when a filter, `search`, `params` or `action` changes the items.'
     },
     events: [{ name: 'error', type: 'unknown', description: 'A page failed to load.' }],
     slots: [
         { name: 'default', scope: '{ items, loadMore, finished, loading, error }', description: 'The list content. Without it, VList renders `items` itself.' },
         { name: 'load-more', scope: '{ items, loadMore, finished, loading, error }', description: 'Replaces the button below the list.' },
-        { name: 'no-data', description: 'Replaces the "No data available" row.' },
+        { name: 'no-data', description: 'Replaces the "No data available" row. An empty one hides it.' },
         { name: 'error', scope: '{ error, retry, props }', description: 'Replaces the error and Retry button shown when a page fails to load.' }
     ],
     controls: listControls(),

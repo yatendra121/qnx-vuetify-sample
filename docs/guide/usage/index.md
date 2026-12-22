@@ -146,27 +146,36 @@ const onFailed = (error) => console.error("Request failed", error);
 The events were `submited-success` and `submited-error`, and other failures fired nothing. They are now `success`, `error`, `invalid` and `request-error`.
 :::
 
-## Handling the response yourself
+## After a save
 
-`success-response-handler` replaces the `success` event, and `error-response-handler` replaces the built-in error handling, so with it you also take over setting field errors. Both receive vee-validate's submission actions, which include `resetForm` and `setErrors`.
+`success` gets the response. To clear the form too, call `reset()` on its template ref, which also has [`setErrors` and more](/components/form/vq-form#template-ref):
 
 ```vue
 <script setup>
+import { ref } from "vue";
 import { VqForm, VqTextField, VqSubmitBtn } from "@qnx/vuetify";
 
-const onSaved = (response, { resetForm }) => {
-  console.log(response.message);
-  resetForm();
+const form = ref();
+
+const onSaved = (response) => {
+  console.log(response.getMessage());
+  form.value.reset();
 };
 </script>
 
 <template>
-  <VqForm action="notes" :success-response-handler="onSaved">
+  <VqForm ref="form" action="notes" @success="onSaved">
     <VqTextField name="body" label="Note" />
     <VqSubmitBtn>Add</VqSubmitBtn>
   </VqForm>
 </template>
 ```
+
+`error-response-handler` replaces the built-in error handling, so with it you also take over setting field errors. It receives the axios error and vee-validate's submission actions, which include `setErrors`.
+
+::: info Removed in 1.0.0-beta.2
+`success-response-handler`, which got the response body in place of the `success` event.
+:::
 
 ## Tables, lists, and filters
 
