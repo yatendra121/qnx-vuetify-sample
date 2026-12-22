@@ -4,21 +4,27 @@ A TinyMCE rich text editor bound to the parent form by `name`. It's exported fro
 
 ## Setup
 
-TinyMCE isn't bundled. The component loads its script at runtime from `baseUrl` joined to `filesPath` with one slash, so a trailing slash on `baseUrl` is optional.
+TinyMCE isn't bundled. The component loads its script at runtime.
 
 ```bash
 pnpm add @tinymce/tinymce-vue
 ```
 
-By default the script loads from `/static/tinymce/tinymce.min.js` on your app's own origin, so self-hosting needs no setup. To load it from elsewhere, set the base URL once:
+By default the script loads from `/static/tinymce/tinymce.min.js` on your app's own origin, so self-hosting there needs no setup. To load it from elsewhere, set the script's URL on the editor, or once for every editor in Vuetify's defaults:
 
 ```typescript
-import { setConfig } from "@qnx/vuetify/integrations";
+import { createVuetify } from "vuetify";
 
-setConfig({ baseUrl: "/tinymce" });
+createVuetify({
+  defaults: {
+    VqTextEditor: { tinymceScriptSrc: "/tinymce/tinymce.min.js" },
+  },
+});
 ```
 
-A CDN lays the files out differently, so set `files-path` too, as in the example below.
+::: warning Changed in 1.0.0-beta.2
+`base-url` and `files-path` are one prop now, `tinymce-script-src`: `base-url="/tinymce" files-path="tinymce.min.js"` is `tinymce-script-src="/tinymce/tinymce.min.js"`. `setConfig({ baseUrl })` still works, but is deprecated.
+:::
 
 ## Props
 
@@ -27,13 +33,13 @@ A CDN lays the files out differently, so set `files-path` too, as in the example
 | `name` | `string` | required | The field's key in the form values. |
 | `label` | `string` | `""` | Label shown above the editor, as a Vuetify `VLabel`. |
 | `placeholder` | `string` | `""` | Shown while the editor is empty. |
-| `height` | `number` | `250` | Editor height in pixels. |
+| `height` | `number \| string` | `250` | Editor height in pixels. |
 | `isDark` | `boolean` | the Vuetify theme's | Uses TinyMCE's dark skin and content style. By default it follows the current Vuetify theme. |
-| `baseUrl` | `string` | the `setConfig` value | Where TinyMCE is hosted. |
-| `filesPath` | `string` | `"static/tinymce/tinymce.min.js"` | Path of the script, relative to `baseUrl`. |
+| `tinymceScriptSrc` | `string` | `"/static/tinymce/tinymce.min.js"` | URL of the TinyMCE script. |
 | `init` | `VqTextEditorInit` | `undefined` | Extra TinyMCE options, merged over the defaults, such as `{ menubar: false }`. |
 | `rules` | `VqFieldRule[]` | `undefined` | Vuetify-style rules. Ignored when the form has a `validation-schema`. |
 | `validateOn` | `VqValidateOn` | the form's | When this field validates. |
+| `hint`, `persistentHint`, `messages`, `errorMessages`, `maxErrors`, `hideDetails` | | | The message below the editor, as on Vuetify's inputs. |
 
 Other attributes go to the editor. It follows the form's `disabled` and `readonly`, and shows its validation error below.
 
@@ -86,8 +92,7 @@ const schema = object({
       label="Content"
       placeholder="Write your post"
       :height="400"
-      base-url="https://cdnjs.cloudflare.com/ajax/libs/tinymce/7.9.1"
-      files-path="tinymce.min.js"
+      tinymce-script-src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/7.9.1/tinymce.min.js"
       license-key="gpl"
     />
     <VqSubmitBtn>Publish</VqSubmitBtn>
@@ -97,6 +102,6 @@ const schema = object({
 
 ## License key
 
-A self-hosted or CDN copy of TinyMCE 7 without a license key shows an evaluation notice. Pass `license-key="gpl"` to accept its open-source licence, or your commercial key. For every editor, set it in Vuetify's defaults: `VqTextEditor: { licenseKey: "gpl" }`. `license_key` in `init`, which the notice suggests, has no effect: TinyMCE's Vue component replaces it with this prop.
+A self-hosted or CDN copy of TinyMCE 7 without a license key shows an evaluation notice. Pass `license-key="gpl"` to accept its open-source licence, or your commercial key. For every editor, set it in Vuetify's defaults: `VqTextEditor: { licenseKey: "gpl" }`. `license_key` in `init`, which the notice suggests, works too since 1.0.0-beta.2.
 
 The default plugin list has only free TinyMCE 7 plugins. Override it with `init.plugins`.

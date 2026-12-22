@@ -23,10 +23,10 @@ The demo uses an in-browser mock API.
 | `id` | `string` | generated | Needed only to link the list: a `VqTableFilter` with the same `id` filters it, and [`useVqListControls(id)`](/composables/use-vq-list-controls) reloads it or changes its items. |
 | `action` | `string` | required | URL to fetch from. See the [Server Contract](/guide/server-contract#vqlist). A change reloads from page 1. |
 | `method` | `HttpMethod` | `"GET"` | HTTP method. |
-| `pageSize` | `number` | `10` | Sent as `itemsPerPage` (`page_size` before 1.0.0-beta.2). A change reloads from page 1. |
+| `itemsPerPage` | `number \| string` | `10` | Items to load at a time, sent as `itemsPerPage`. A change reloads from page 1. Before 1.0.0-beta.2, it was `pageSize` and sent as `page_size`. |
 | `search` | `string` | `undefined` | Sent as `search`. A change refetches from page 1, after `filterDebounce`. |
 | `params` | `object` | `undefined` | Extra query values sent with every request. A change refetches from page 1. |
-| `filterDebounce` | `number` | `0` | Delay in ms before a filter or `search` change refetches. |
+| `filterDebounce` | `number \| string` | `0` | Delay in ms before a filter or `search` change refetches. |
 | `loadMoreBtn` | `boolean` | `true` | Shows the built-in Load more button. It's left out with a `load-more` slot, with `infinite`, or while a `VqListLoadMoreBtn` is in the list. |
 | `infinite` | `boolean` | `false` | Loads the next page as the end of the list scrolls into view, with Vuetify's `VInfiniteScroll`. |
 | `infiniteProps` | `object` | `undefined` | Props for the `VInfiniteScroll`, such as `{ height: 400 }` or `{ mode: "manual" }`. |
@@ -70,7 +70,7 @@ import { VqList } from "@qnx/vuetify";
 </script>
 
 <template>
-  <VqList action="posts" :page-size="15">
+  <VqList action="posts" :items-per-page="15">
     <template #default="{ items }">
       <v-list-item v-for="post in items" :key="post.id" :title="post.title" />
     </template>

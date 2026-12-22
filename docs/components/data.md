@@ -27,7 +27,7 @@ import { VqList, VqTableFilter, VqTextField } from "@qnx/vuetify";
     <VqTextField name="search" label="Search" />
   </VqTableFilter>
 
-  <VqList id="posts" action="posts" :page-size="15">
+  <VqList id="posts" action="posts" :items-per-page="15">
     <template #default="{ items }">
       <v-list-item v-for="post in items" :key="post.id" :title="post.title" />
     </template>

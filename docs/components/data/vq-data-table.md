@@ -21,12 +21,12 @@ The demo uses an in-browser mock API.
 | `id` | `string` | generated | Needed only to link the table: a `VqTableFilter` with the same `id` filters it, and [`useVqListControls(id)`](/composables/use-vq-list-controls) reloads it or changes its rows. |
 | `action` | `string` | required | URL to fetch from. See the [Server Contract](/guide/server-contract#vqdatatable). A change refetches from page 1. |
 | `method` | `HttpMethod` | `"GET"` | HTTP method. |
-| `page` | `number` | `1` | Page shown first. A later change moves the table to that page. |
-| `itemsPerPage` | `number` | `10` | Rows per page. |
+| `page` | `number \| string` | `1` | Page shown first. A later change moves the table to that page. |
+| `itemsPerPage` | `number \| string` | `10` | Rows per page. |
 | `sortBy` | `{ key, order }[]` | `[]` | Starting sort. The user can change it from the column headers. |
 | `search` | `string` | `undefined` | Sent as `search`. A change refetches from page 1, after `filterDebounce`. |
 | `params` | `object` | `undefined` | Extra query values sent with every request, such as `{ status: "active" }`. A change refetches from page 1. |
-| `filterDebounce` | `number` | `0` | Delay in ms before a filter or `search` change refetches. |
+| `filterDebounce` | `number \| string` | `0` | Delay in ms before a filter or `search` change refetches. |
 | `serialNo` | `boolean` | `false` | Adds a first `#` column numbering the rows across pages. Needs `headers`. |
 | `loadingColor` | `string` | `"primary"` | Colour of the progress bar while a page loads. |
 | `modelValue` | `unknown[]` | `undefined` | The selected rows' `item-value`s, for `v-model` with `show-select`. |
@@ -103,9 +103,9 @@ const headers = collectVqHeaders([
     :items-per-page="20"
     :sort-by="[{ key: 'status', order: 'desc' }]"
   >
-    <template #item="{ item, index }">
+    <template #item="{ item }">
       <tr>
-        <VqSerialNo :index="index + 1" />
+        <VqSerialNo />
         <td>{{ item.name }}</td>
         <td>
           <v-chip :color="item.status === 'active' ? 'success' : 'error'">{{ item.status }}</v-chip>

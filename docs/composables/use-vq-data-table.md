@@ -34,9 +34,9 @@ const headers = collectVqHeaders([
 
 <template>
   <UserTable action="users" :headers="headers">
-    <template #item="{ item, index }">
+    <template #item="{ item }">
       <tr>
-        <VqSerialNo :index="index + 1" />
+        <VqSerialNo />
         <td>{{ item.name }}</td>
         <td>{{ item.status }}</td>
       </tr>

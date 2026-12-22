@@ -37,10 +37,11 @@ import {
     VSlider,
     VSwitch,
     VTextField,
-    VTextarea
+    VTextarea,
+    VTimeInput
 } from 'vuetify/components'
 import type { Component } from 'vue'
-import type { CodeContext, ControlDef, Preset, PlaygroundConfig, PlaygroundEntry, SlotDoc, SlotExample } from '../types'
+import type { CodeContext, ControlDef, Preset, PlaygroundEntry, SlotDoc, SlotExample } from '../types'
 import { attrsFromConfig, slotTemplates, tag, yupSchema } from '../utils/codegen'
 import {
     COLORS,
@@ -655,47 +656,33 @@ const datePicker = define(VqDatePicker, 'VqDatePicker', 'VDateInput', VDateInput
     examples: [insideForm('VqDatePicker', 'name="joined_on" label="Joined on" min="2026-01-01"')]
 })
 
-// The clock's props go through `picker-props`; everything else reaches the text field.
-const timePickerProps = (config: PlaygroundConfig) => ({
-    ...(config.clockFormat ? { format: config.clockFormat } : {}),
-    ...(config.useSeconds ? { useSeconds: true } : {})
-})
-
-const timePicker = define(VqTimePicker, 'VqTimePicker', 'VTextField', VTextField, {
-    description: 'A read-only text field that opens a VTimePicker in a menu, and stores `HH:mm`. Space or ArrowDown opens it; Enter still submits the form.',
-    propDocs: {
-        ...PICKER_PROP_DOCS,
-        pickerProps: 'Props for the VTimePicker, such as `{ format: "24hr" }`.',
-        menuProps: 'Props for the VMenu.'
-    },
+const timePicker = define(VqTimePicker, 'VqTimePicker', 'VTimeInput', VTimeInput, {
+    description: 'Vuetify\'s VTimeInput bound to form state: a text field that takes a typed time or opens a time picker, and stores `HH:mm`.',
+    propDocs: PICKER_PROP_DOCS,
     controls: [
         ...pickerControls('opens_at', 'Opens at'),
-        scenario(select('clockFormat', 'picker-props: format', ['', 'ampm', '24hr']), false),
-        scenario(bool('useSeconds', 'picker-props: use-seconds'), false),
+        select('format', 'format', ['', 'ampm', '24hr']),
+        bool('useSeconds', 'use-seconds'),
+        text('min', 'min', '', 'For example 09:00'),
+        text('max', 'max'),
+        bool('hideActions', 'hide-actions'),
         ruleControl(['required'])
     ],
     presets: pickerPresets([
-        { label: '24-hour', config: { clockFormat: '24hr' } },
+        { label: '24-hour', config: { format: '24hr' } },
         { label: 'With seconds', config: { useSeconds: true } }
     ]),
     events: [
-        { name: 'update:modelValue', type: 'string | null', description: 'Cleared with the clear icon. A picked time updates the form directly.' },
+        { name: 'update:modelValue', type: 'string | null', description: 'Time picked, typed or cleared. The form stores it as `HH:mm`.' },
         { name: 'update:focused', type: 'boolean', description: 'Focus gained or lost.' },
-        clearEvent
+        { name: 'save', type: 'string', description: 'OK pressed in the picker.' },
+        { name: 'cancel', type: '', description: 'Cancel pressed in the picker.' }
     ],
     slots: [...INPUT_SLOTS, ...FIELD_SLOTS],
     slotExamples: [marker('prepend', 'Before'), marker('details', 'Custom details row')],
-    notes: ['Vuetify\'s clock defaults apply, so the format follows the locale. Pass `:picker-props="{ format: \'24hr\' }"` for a 24-hour clock.'],
+    notes: ['The field shows the time in the format of Vuetify\'s locale, whatever is stored. `format="24hr"` shows a 24-hour time. `:picker-props="{ variant: \'dial\' }"` shows the clock on desktop too.'],
     sample: () => '14:30',
-    extraProps: (config) => {
-        const pickerProps = timePickerProps(config)
-        return Object.keys(pickerProps).length ? { pickerProps } : {}
-    },
-    code: fieldCode('VqTimePicker', QNX, undefined, undefined, ({ config }) => {
-        const pickerProps = Object.entries(timePickerProps(config)).map(([key, value]) => `${key}: ${typeof value === 'string' ? `'${value}'` : value}`)
-        return pickerProps.length ? [`:picker-props="{ ${pickerProps.join(', ')} }"`] : []
-    }),
-    examples: [insideForm('VqTimePicker', 'name="opens_at" label="Opens at" :picker-props="{ format: \'24hr\' }"')]
+    examples: [insideForm('VqTimePicker', 'name="opens_at" label="Opens at" format="24hr"')]
 })
 
 const colorPicker = define(VqColorPicker, 'VqColorPicker', 'VColorInput', VColorInput, {
@@ -869,8 +856,7 @@ const textEditor: PlaygroundEntry = {
     component: VqTextEditor,
     propDocs: {
         ...NAME_DOC,
-        baseUrl: 'Prefix of the script URL. Defaults to the value given to `setConfig`.',
-        filesPath: 'Script path appended to `baseUrl`.',
+        tinymceScriptSrc: 'URL of the TinyMCE script. Set it for every editor in Vuetify\'s defaults: `VqTextEditor: { tinymceScriptSrc }`.',
         height: 'Editor height in pixels.',
         isDark: 'Uses the dark TinyMCE skin and content styles. Defaults to the current Vuetify theme, and the editor reloads when the theme changes.',
         label: 'Label above the editor, rendered with VLabel. Also names the editing area for screen readers.',
@@ -883,7 +869,6 @@ const textEditor: PlaygroundEntry = {
         { ...text('placeholder', 'placeholder', 'Write something…'), remount: true },
         { ...num('height', 'height', 250), remount: true },
         bool('isDark', 'is-dark', false, true),
-        { ...text('filesPath', 'files-path', 'tinymce.min.js'), remount: true },
         ruleControl(['required'])
     ],
     presets: [
@@ -896,7 +881,7 @@ const textEditor: PlaygroundEntry = {
     slots: [],
     notes: [
         'It declares no events and renders no slots. Read the content from form state, as the panel under the preview does. Its error shows in Vuetify\'s message row, and it follows `disabled` and `readonly` on the form.',
-        'TinyMCE is not bundled. The script loads from `baseUrl` + `filesPath`, and the editor stays blank if that URL fails. This sample loads it from the cdnjs CDN, so the preview needs network access.'
+        'TinyMCE is not bundled. The script loads from `tinymce-script-src`, and the editor stays blank if that URL fails. This sample loads it from the cdnjs CDN, set in `src/plugins/vuetify.ts`, so the preview needs network access.'
     ],
     sample: () => '<p>Welcome to the <strong>gym</strong>.</p>',
     code: fieldCode('VqTextEditor', QNX_INTEGRATIONS),

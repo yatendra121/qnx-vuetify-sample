@@ -28,7 +28,7 @@ The demo uses an in-browser mock API. Submit the name `taken` to see a server er
 | `disabled` | `boolean` | `false` | Disables every field and submit button, and blocks submitting. |
 | `readonly` | `boolean` | `false` | Makes every field read-only. |
 | `formData` | `boolean` | `false` | Submits as `multipart/form-data`. Required for files. |
-| `errorResponseHandler` | `(error, actions) => void` | `undefined` | Runs on any failure, **instead of** the built-in handling. Gets the axios error and submission actions. |
+| `errorResponseHandler` | `(error, actions) => void` | `undefined` | Deprecated: use the `error` and `request-error` events. Runs on any failure, **instead of** the built-in handling. Gets the axios error and submission actions. |
 
 The form renders Vuetify's `VForm`. Other attributes go to the `<form>` element.
 
@@ -37,7 +37,7 @@ The form renders Vuetify's `VForm`. Other attributes go to the `<form>` element.
 | Event | Payload | Fires when |
 |-------|---------|------------|
 | `success` | `ApiResponse` | The request succeeded. |
-| `error` | `ApiResponse` | The server returned `400` or `422`, or an error body with an `errorCode` at any status. Its field errors are already shown. Without a listener, a failure the fields don't fully show is logged to the console, since 1.0.0-beta.2. |
+| `error` | `ApiResponse`, `AxiosError` | The server returned `400` or `422`, or an error body with an `errorCode` at any status. Its field errors are already shown. Without a listener, a failure the fields don't fully show is logged to the console, since 1.0.0-beta.2. |
 | `invalid` | `InvalidSubmissionContext` | Client validation failed, so nothing was sent. Has the `values`, the `errors` by field and the `results`. |
 | `request-error` | `Error` | The request failed without a usable error body: a network error, or a `5xx` without an `errorCode`. |
 

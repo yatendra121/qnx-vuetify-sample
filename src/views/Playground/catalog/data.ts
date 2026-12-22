@@ -148,21 +148,20 @@ const useDataTable = table({
 const serialNo = table({
     name: 'VqSerialNo',
     kind: 'component',
-    description: 'A `<td>` with a row number. Use it inside the `item` slot of VqDataTable, paired with `collectVqHeaders`.',
+    description: 'A `<td>` with the row\'s number, counted across pages. Use it inside the `item` slot of VqDataTable, paired with `collectVqHeaders`.',
     component: VqSerialNo,
     wraps: undefined,
-    propDocs: { index: 'Number to display, as given.' },
     events: [],
     slots: [],
     slotExamples: [],
-    notes: ['It only prints `index`. Pass `(page - 1) * itemsPerPage + index + 1` to keep numbering across pages, as this demo does, or use `serial-no` on VqDataTable, which numbers across pages without an `item` slot.'],
+    notes: ['It works in the `item` slot only. Without that slot, `serial-no` on VqDataTable adds the same column.'],
     code: (context) => ({
         imports: { [QNX]: ['VqDataTable', 'VqSerialNo', 'collectVqHeaders'] },
         script: `${HEADERS_SCRIPT}\n\nconst columns = collectVqHeaders(headers)`,
         template: tag('VqDataTable', tableAttrs(context).map((attr) => attr.replace(':headers="headers"', ':headers="columns"')), [
-            `<template #item="{ item, index }">
+            `<template #item="{ item }">
   <tr>
-    <VqSerialNo :index="index + 1" />
+    <VqSerialNo />
     <td>{{ item.name }}</td>
     <td>{{ item.email }}</td>
     <td>{{ item.plan }}</td>
@@ -173,9 +172,14 @@ const serialNo = table({
     }),
     examples: [
         {
-            title: 'Numbering across pages',
-            description: 'Add the offset yourself.',
-            code: `<VqSerialNo :index="(page - 1) * itemsPerPage + index + 1" />`
+            title: 'A whole custom row',
+            description: 'It needs no props.',
+            code: `<template #item="{ item }">
+  <tr>
+    <VqSerialNo />
+    <td>{{ item.name }}</td>
+  </tr>
+</template>`
         }
     ]
 })
@@ -203,7 +207,7 @@ const headersEntry = table({
 
 const listControls = () => [
     text('id', 'id', 'member-list'),
-    num('pageSize', 'page-size', 5, true),
+    num('itemsPerPage', 'items-per-page', 5, true),
     select('density', 'density', DENSITIES),
     select('lines', 'lines', ['', 'one', 'two', 'three']),
     bool('nav', 'nav'),
@@ -226,7 +230,7 @@ const listPresets: Preset[] = [
     { label: 'Loading', config: { mockLatency: 4000 } },
     { label: 'Empty', config: { mockMode: 'empty' } },
     { label: 'Server error', config: { mockMode: 'server' } },
-    { label: 'Large pages', config: { pageSize: 15 } },
+    { label: 'Large pages', config: { itemsPerPage: 15 } },
     { label: 'Two lines', config: { lines: 'two', density: 'compact' } }
 ]
 
@@ -242,12 +246,11 @@ const list: PlaygroundEntry = {
     wraps: { name: 'VList', component: VList },
     propDocs: {
         id: 'Links the list to a VqTableFilter and `useVqListControls` with the same id. Generated when not set.',
-        action: 'Endpoint that returns `{ data: rows, total }` (or `{ data: { data: rows, total } }`). Receives `page` and `itemsPerPage` (`page_size` before 1.0.0-beta.2).',
-        pageSize: 'Rows per page.',
+        action: 'Endpoint that returns `{ data: rows, total }` (or `{ data: { data: rows, total } }`). Receives `page` and `itemsPerPage`.',
+        itemsPerPage: 'Rows per page.',
         loadMoreBtn: 'Shows a Load more button below the list. A VqListLoadMoreBtn placed in the list takes its place.',
         infinite: 'Loads pages as the end scrolls into view, with VInfiniteScroll, instead of the button.',
         infiniteProps: 'Props for that VInfiniteScroll, such as `{ height: 400 }`.',
-        hideNoData: 'Removed in 1.0.0-beta.2. An empty `no-data` slot does the same.',
         keepSelection: 'Keeps `v-model:selected` when a filter, `search`, `params` or `action` changes the items.'
     },
     events: [{ name: 'error', type: 'unknown', description: 'A page failed to load.' }],
@@ -317,7 +320,7 @@ const loadMore: PlaygroundEntry = {
         select('color', 'color', COLORS),
         select('size', 'size', ['', 'small', 'default', 'large']),
         bool('block', 'block'),
-        scenario(num('pageSize', 'List page-size', 5)),
+        scenario(num('itemsPerPage', 'List items-per-page', 5)),
         mockMode(['success', 'server']),
         mockLatency()
     ],
@@ -325,12 +328,12 @@ const loadMore: PlaygroundEntry = {
         { label: 'Default' },
         { label: 'Slow load', config: { mockLatency: 3000 } },
         { label: 'Tonal block', config: { variant: 'tonal', block: true } },
-        { label: 'Reaches the end', config: { pageSize: 20 } }
+        { label: 'Reaches the end', config: { itemsPerPage: 20 } }
     ],
     notes: ['It reads its state from VqList through inject, so it has to render inside one. VqList shows one below the list by default; place this one yourself to move or restyle it, and the list leaves its own out.'],
     code: ({ config, controls, slots }) => ({
         imports: { [QNX]: ['VqList', 'VqListLoadMoreBtn'] },
-        template: tag('VqList', ['id="member-list"', 'action="members"', `:page-size="${config.pageSize}"`], [
+        template: tag('VqList', ['id="member-list"', 'action="members"', `:items-per-page="${config.itemsPerPage}"`], [
             `<template #default="{ items }">
   <v-list-item v-for="item in items" :key="item.id" :title="item.name" />
 ${tag('VqListLoadMoreBtn', attrsFromConfig(config, controls), slotTemplates(slots)).replace(/^/gm, '  ')}
@@ -391,7 +394,7 @@ const itemAction = table({
         action: 'URL of the request; `/{itemId}` is appended. Required.',
         itemId: 'Id of the row, encoded as one path segment. Required.',
         method: 'HTTP method, `DELETE` by default. Set it, with `icon`, `tooltip` and `description`, for another action.',
-        id: 'Table or list to reload after the request. Defaults to the one the button is in.',
+        listId: 'Table or list to reload after the request. Defaults to the one the button is in.',
         title: 'Dialog title. Defaults to the `confirmTitle` locale string.',
         description: 'Dialog text. Defaults to `confirmDeleteDescription`.',
         icon: 'Icon of the button. Defaults to a delete icon drawn as SVG.',

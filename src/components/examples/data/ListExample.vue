@@ -47,7 +47,7 @@
       <v-card-text class="pa-0">
         <VqList
           :id="listId"
-          :page-size="10"
+          :items-per-page="10"
           action="users"
         >
           <template #default="{ items }">

@@ -27,7 +27,7 @@ const PostList = useVqList<Post>();
 </script>
 
 <template>
-  <PostList action="posts" :page-size="15" :load-more-btn="false">
+  <PostList action="posts" :items-per-page="15" :load-more-btn="false">
     <template #default="{ items, loadMore, finished }">
       <v-list-item v-for="post in items" :key="post.id" :title="post.title" />
       <v-btn v-if="!finished" @click="loadMore">More posts</v-btn>

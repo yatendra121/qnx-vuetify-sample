@@ -113,36 +113,33 @@ const onRequestError = (error: Error) => {
 </template>
 ```
 
-With `error-response-handler` you take over every failure, including showing field errors. `isApiErrorResponse` checks the body, and `ApiErrorResponse` reads it:
+## The HTTP status and your own error format
+
+`error` gets the axios error as its second argument, for what the `ApiResponse` doesn't have, such as the HTTP status:
 
 ```vue
 <script setup lang="ts">
 import type { AxiosError } from "axios";
-import { ApiErrorResponse, isApiErrorResponse } from "@qnx/client";
-import { VqForm, VqSubmitBtn, VqTextField } from "@qnx/vuetify";
+import type { ApiResponse } from "@qnx/composables";
+import { VqForm, VqSubmitBtn, VqTextField, useMessageInstance } from "@qnx/vuetify";
 
-const onFailed = (
-  error: AxiosError,
-  { setErrors }: { setErrors: (errors: Record<string, string>) => void },
-) => {
-  const body = error.response?.data;
-  if (!isApiErrorResponse(body)) {
-    console.error("Request failed", error);
-    return;
-  }
-  const response = new ApiErrorResponse(body);
-  // vee-validate shows one message per field.
-  setErrors(Object.fromEntries(Object.entries(response.getErrors()).map(([field, [first]]) => [field, first])));
+const message = useMessageInstance();
+
+const onError = (response: ApiResponse, error: AxiosError) => {
+  if (error.response?.status === 409) message.error("Someone else changed this user. Reload the page.");
+  else message.error(response.getMessage() ?? "Couldn't save.");
 };
 </script>
 
 <template>
-  <VqForm action="users" :error-response-handler="onFailed">
+  <VqForm action="users" @error="onError">
     <VqTextField name="email" label="Email" />
     <VqSubmitBtn />
   </VqForm>
 </template>
 ```
+
+The form has shown the field errors by then. For errors in a format of your own, read `error.response?.data` and call `setErrors()` on the form's template ref.
 
 ## Loading a record into an edit form
 

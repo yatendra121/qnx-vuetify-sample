@@ -6,7 +6,7 @@
     </p>
     <div class="d-flex flex-wrap ga-2">
       <v-btn color="primary" data-testid="apply-config" @click="applyConfig">setConfig({ baseUrl })</v-btn>
-      <v-btn variant="text" data-testid="restore-config" @click="restore">Restore app value</v-btn>
+      <v-btn variant="text" data-testid="restore-config" @click="restore">Restore default</v-btn>
     </div>
   </template>
 
@@ -30,7 +30,6 @@
 import { computed, getCurrentInstance, onBeforeUnmount, ref } from 'vue'
 import * as library from '@qnx/vuetify'
 import * as integrations from '@qnx/vuetify/integrations'
-import { TINYMCE_BASE_URL } from '@/plugins/tinymce'
 import { demoProps } from './demoProps'
 
 const props = defineProps(demoProps)
@@ -46,12 +45,9 @@ const registered = computed(() =>
 )
 
 const readUrl = () => {
-  const { baseUrl, filesPath } = integrations.VqTextEditor.props
+  const src: { default?: unknown } = integrations.VqTextEditor.props.tinymceScriptSrc
   // A prop default is a value or a factory, as Vue allows either.
-  const value = (prop: { default?: unknown }) =>
-    String(typeof prop.default === 'function' ? prop.default() : prop.default)
-  // Joined with one slash, as VqTextEditor joins them.
-  return `${value(baseUrl).replace(/\/+$/, '')}/${value(filesPath).replace(/^\/+/, '')}`
+  return String(typeof src.default === 'function' ? src.default() : src.default)
 }
 const scriptUrl = ref(readUrl())
 
@@ -61,7 +57,7 @@ const applyConfig = () => {
   props.log('setConfig', { baseUrl: props.config.baseUrl })
 }
 const restore = () => {
-  integrations.setConfig({ baseUrl: TINYMCE_BASE_URL })
+  integrations.setConfig({ baseUrl: '/' })
   scriptUrl.value = readUrl()
 }
 

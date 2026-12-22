@@ -8,13 +8,11 @@ A table cell that shows a row number. It renders a `<td>` for use in an `item` s
 
 ## Props
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `index` | `number` | required | The number to show, exactly as given. |
+None. It numbers the row across pages: with 10 rows per page, page 2 starts at 11.
 
 ## Example
 
-The slot's `index` starts at `0` and restarts on each page, so add `1` to start counting from one. Pair it with [`collectVqHeaders`](/composables/collect-vq-headers) for the `#` header.
+Pair it with [`collectVqHeaders`](/composables/collect-vq-headers) for the `#` header.
 
 ```vue
 <script setup>
@@ -25,9 +23,9 @@ const headers = collectVqHeaders([{ title: "Name", key: "name" }]);
 
 <template>
   <VqDataTable action="users" :headers="headers">
-    <template #item="{ item, index }">
+    <template #item="{ item }">
       <tr>
-        <VqSerialNo :index="index + 1" />
+        <VqSerialNo />
         <td>{{ item.name }}</td>
       </tr>
     </template>
@@ -35,31 +33,6 @@ const headers = collectVqHeaders([{ title: "Name", key: "name" }]);
 </template>
 ```
 
-## Numbering across pages
-
-To keep counting across pages, track the options the table reports:
-
-```vue
-<script setup>
-import { ref } from "vue";
-import { VqDataTable, VqSerialNo, collectVqHeaders } from "@qnx/vuetify";
-
-const headers = collectVqHeaders([{ title: "Name", key: "name" }]);
-const offset = ref(0);
-
-const onOptions = ({ page, itemsPerPage }) => {
-  offset.value = (page - 1) * itemsPerPage;
-};
-</script>
-
-<template>
-  <VqDataTable action="users" :headers="headers" @update:options="onOptions">
-    <template #item="{ item, index }">
-      <tr>
-        <VqSerialNo :index="offset + index + 1" />
-        <td>{{ item.name }}</td>
-      </tr>
-    </template>
-  </VqDataTable>
-</template>
-```
+::: warning Changed in 1.0.0-beta.2
+The `index` prop is gone: `<VqSerialNo :index="index + 1" />` is `<VqSerialNo />`. It works in the `item` slot of a table only. Anywhere else, write `<td>{{ index + 1 }}</td>`.
+:::

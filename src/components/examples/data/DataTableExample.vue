@@ -51,9 +51,9 @@
         :headers="headers"
         action="users"
       >
-        <template #item="{ item, index }">
+        <template #item="{ item }">
           <tr>
-            <VqSerialNo :index="index + 1" />
+            <VqSerialNo />
             <td>{{ item.name }}</td>
             <td>{{ item.email }}</td>
             <td>{{ item.createdAt }}</td>

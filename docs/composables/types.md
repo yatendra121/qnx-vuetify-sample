@@ -81,5 +81,5 @@ From `@qnx/vuetify/integrations`:
 
 | Type | Description |
 |------|-------------|
-| `VqIntegrationsOptions` | Options of `app.use(VqIntegrations, options)`: `{ baseUrl }`. |
+| `VqIntegrationsOptions` | Options of `app.use(VqIntegrations, options)`: `{ baseUrl }`, deprecated with it. |
 | `VqTextEditorInit` | TinyMCE options for `VqTextEditor`'s `init`. The common ones are typed; any other is accepted. |

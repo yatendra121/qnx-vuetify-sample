@@ -40,8 +40,8 @@ import { object, string } from 'yup'
 import { useVqForm, VqSubmitBtn } from '@qnx/vuetify'
 import type { ApiResponse } from '@qnx/composables'
 
-const { wrapper: ComposableForm, resetForm: composableResetForm } = useVqForm({
-  formId: 'composable-form',
+const { wrapper: ComposableForm, reset: composableResetForm } = useVqForm({
+  id: 'composable-form',
   validationSchema: object({
     composableName: string().required().min(2).label('Full Name'),
     composableEmail: string().email().required().label('Email'),

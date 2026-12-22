@@ -30,8 +30,7 @@ const form: PlaygroundEntry = {
         initialValues: 'Starting values. New values reset the form; an equal object, such as an inline one on each render, keeps what the user typed.',
         valuesSchema: 'Maps nested paths of `initialValues` to flat field names, such as `{ city: "address.city" }`.',
         formData: 'Sends multipart/form-data instead of JSON.',
-        successResponseHandler: 'Removed in 1.0.0-beta.2. Use the `success` event.',
-        errorResponseHandler: '`(error, actions)`. Replaces the default error handling and event.',
+        errorResponseHandler: 'Deprecated: use `@error`, whose second argument is the axios error, and `@request-error`. `(error, actions)`. Replaces the default error handling and event.',
         validationSchema: 'Yup or other vee-validate schema. A schema first set after the form is created is ignored by vee-validate; change the form\'s `key` to recreate it.',
         validateOn: 'When fields validate: `submit` (default), `input` or `blur`. A field\'s own `validate-on` wins.',
         disabled: 'Disables every field and the VqSubmitBtn, and blocks submitting.',
@@ -183,14 +182,14 @@ const useVqForm: PlaygroundEntry = {
     demo: 'useForm',
     signature: 'useVqForm<TValues>(options: VqFormOption<TValues>): UseVqFormReturn<TValues>',
     params: [
-        { name: 'formId', type: 'string', description: 'Form id, needed only for a VqSubmitBtn outside the form. Generated when not set.' },
+        { name: 'id', type: 'string', description: 'Form id, needed only for a VqSubmitBtn outside the form. Generated when not set.' },
         { name: 'validationSchema', type: 'object', description: 'Validation schema.' },
         { name: 'initialValues', type: 'object | Ref<object> | () => object', description: 'Starting values. A ref or getter also resets the form when its values change.' },
         { name: 'valuesSchema', type: 'Record<string, string>', description: 'Maps nested paths to flat field names.' }
     ],
     returns: [
         { name: 'wrapper', type: 'VqFormWrapper<TValues>', description: 'Form component. Takes VqForm\'s props except `id`, its events, and a typed default slot.' },
-        { name: 'resetForm', type: '(state?, opts?) => void', description: 'vee-validate reset for this form.' },
+        { name: 'reset', type: '(state?, opts?) => void', description: 'vee-validate reset for this form.' },
         { name: 'values, errors, meta', type: 'reactive', description: 'The form state.' },
         { name: 'setFieldValue, setValues, setErrors, validate', type: 'function', description: 'vee-validate\'s methods for this form.' }
     ],
@@ -202,7 +201,7 @@ const useVqForm: PlaygroundEntry = {
     ],
     slots: [{ name: 'default', scope: '{ values, errors, meta, loading }', description: 'Slot of `wrapper`: the fields and submit button. Typed by `TValues`.' }],
     controls: [
-        text('formId', 'formId', 'member-profile'),
+        text('id', 'id', 'member-profile'),
         { ...select('method', 'method', ['POST', 'PUT', 'PATCH'], 'POST'), scope: 'scenario' },
         mockMode(MODES),
         mockLatency()
@@ -217,8 +216,8 @@ const useVqForm: PlaygroundEntry = {
     ],
     code: ({ config }) => ({
         imports: { [QNX]: ['VqSubmitBtn', 'VqTextField', 'useVqForm'] },
-        script: `const { wrapper: MemberForm, resetForm } = useVqForm<{ name: string }>({
-    formId: '${config.formId}',
+        script: `const { wrapper: MemberForm, reset } = useVqForm<{ name: string }>({
+    id: '${config.id}',
     initialValues: { name: 'Asha Rao' }
 })`,
         template: tag('MemberForm', ['action="members"', ...(config.method !== 'POST' ? [`method="${config.method}"`] : [])], [
@@ -229,9 +228,9 @@ const useVqForm: PlaygroundEntry = {
     examples: [
         {
             title: 'Reset after saving',
-            description: 'The parent owns `resetForm`, so it can clear the form from the success event.',
-            code: `const { wrapper: MemberForm, resetForm } = useVqForm()
-const onSaved = () => resetForm()`
+            description: 'The parent owns `reset`, so it can clear the form from the success event.',
+            code: `const { wrapper: MemberForm, reset } = useVqForm()
+const onSaved = () => reset()`
         }
     ]
 }

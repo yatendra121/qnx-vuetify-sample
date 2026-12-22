@@ -9,7 +9,7 @@ A row button that asks for confirmation, sends a request for that row, shows the
 | `action` | `string` | required | URL of the request. `/{itemId}` is appended. |
 | `itemId` | `string \| number` | required | Id of the row, appended to `action` URL-encoded. |
 | `method` | `HttpMethod` | `"DELETE"` | HTTP method. Set it, with `icon` and `tooltip`, for an action other than delete. |
-| `id` | `string` | the enclosing table or list | `id` of the `VqDataTable` or `VqList` to reload once the request succeeds. |
+| `listId` | `string` | the enclosing table or list | `id` of the `VqDataTable` or `VqList` to reload once the request succeeds, for a button outside it. Before 1.0.0-beta.2, it was `id`. |
 | `title` | `string` | locale `confirmTitle` | Title of the confirmation dialog. |
 | `description` | `string` | locale `confirmDeleteDescription` | Text of the confirmation dialog. |
 | `icon` | `string`, or a component since 1.0.0-beta.2 | a delete icon | Icon of the button. |

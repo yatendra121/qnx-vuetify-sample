@@ -29,16 +29,16 @@
     :sort-by="[{ key: String(config.sortKey ?? 'name'), order: (config.sortOrder ?? 'asc') as 'asc' | 'desc' }]"
     :show-select="itemAction"
     v-bind="tableProps"
-    @update:options="onOptions"
+    @update:options="log('update:options', $event)"
     @update:page="log('update:page', $event)"
     @update:items-per-page="log('update:itemsPerPage', $event)"
     @update:sort-by="log('update:sortBy', $event)"
     @click:row="(event: unknown, row: any) => log('click:row', { item: row?.item })"
     @error="log('error', String($event))"
   >
-    <template v-if="withSerial" #item="{ item, index }">
+    <template v-if="withSerial" #item="{ item }">
       <tr>
-        <VqSerialNo :index="(options.page - 1) * options.itemsPerPage + index + 1" />
+        <VqSerialNo />
         <td>{{ (item as any).name }}</td>
         <td>{{ (item as any).email }}</td>
         <td>{{ (item as any).plan }}</td>
@@ -63,7 +63,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, ref } from 'vue'
 import {
   VqDataTable,
   VqDataTableItemAction,
@@ -104,10 +104,6 @@ const columns = computed(() => {
 const tableId = computed(() => String(props.config.id))
 const remount = ref(0)
 const selected = ref<string[]>([])
-const options = reactive({
-  page: Number(props.config.page ?? 1),
-  itemsPerPage: Number(props.config.itemsPerPage ?? 5)
-})
 
 // For the row action entries the controls are the action's props, and the table keeps
 // its defaults.
@@ -118,11 +114,6 @@ const configProps = computed(() => {
 const tableProps = computed(() => (itemAction.value ? { itemsPerPage: 5 } : configProps.value))
 const actionProps = computed(() => (itemAction.value ? configProps.value : {}))
 
-const onOptions = (value: any) => {
-  options.page = value.page
-  options.itemsPerPage = value.itemsPerPage
-  props.log('update:options', value)
-}
 
 interface HelperCall {
   label: string

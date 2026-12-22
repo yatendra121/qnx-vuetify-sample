@@ -56,7 +56,7 @@ const action = computed(() =>
 )
 
 const listProps = computed(() => {
-  if (isButtonDemo.value) return { pageSize: Number(props.config.pageSize) }
+  if (isButtonDemo.value) return { itemsPerPage: Number(props.config.itemsPerPage) }
   const { id: _id, ...rest } = propsFromConfig(props.config, props.entry.controls)
   return rest
 })

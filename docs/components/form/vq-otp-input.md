@@ -9,6 +9,7 @@ A one-time password input. Wraps Vuetify's `VOtpInput` and binds to the parent f
 | `name` | `string` | required | The field's key in the form values. |
 | `rules` | `VqFieldRule[]` | `undefined` | Vuetify-style rules, `(value) => true \| "message"`. Ignored when the form has a `validation-schema`. |
 | `validateOn` | `VqValidateOn` | the form's | When this field validates: `"input"`, `"blur"`, or `"submit"`. |
+| `hint`, `persistentHint`, `messages`, `errorMessages`, `maxErrors`, `hideDetails` | | | The message below the boxes, as on Vuetify's inputs. |
 | `modelValue` | | `undefined` | For `v-model`, which follows the form's value both ways. |
 
 Any other attribute goes to [`VOtpInput`](https://vuetifyjs.com/api/v-otp-input), including `length` and `base-color`.

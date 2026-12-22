@@ -1,6 +1,6 @@
 # useVqForm
 
-Creates a form in script and returns its component, with its values and helpers such as `resetForm` and `setFieldValue`. Use it when script needs the form's state; otherwise [`VqForm`](/components/form/vq-form) is simpler.
+Creates a form in script and returns its component, with its values and helpers such as `reset` and `setFieldValue`. Use it when script needs the form's state; otherwise [`VqForm`](/components/form/vq-form) is simpler.
 
 ## Live demo
 
@@ -20,7 +20,7 @@ The demo uses an in-browser mock API.
 
 | Option | Type | Description |
 |--------|------|-------------|
-| `formId` | `string` | Id of the form, needed only for a `VqSubmitBtn` outside it. Generated when not set. |
+| `id` | `string` | Id of the form, needed only for a `VqSubmitBtn` outside it. Generated when not set. |
 | `validationSchema` | `object` | Schema for vee-validate, such as a Yup object. |
 | `initialValues` | `object`, `Ref` or getter | Applied when the form is created. A ref or getter also resets the form when it changes. |
 | `valuesSchema` | `object` | Maps nested values, as on [`VqForm`](/components/form/vq-form#mapping-nested-values). |
@@ -37,7 +37,7 @@ A `UseVqFormReturn`:
 | `values` | `object` | The current values, reactive. |
 | `errors` | `Ref<object>` | The first error of each invalid field. |
 | `meta` | `Ref<object>` | vee-validate's form state: `valid`, `dirty`, `touched`... |
-| `resetForm` | `(state?) => void` | Restores the initial values, or sets the given ones, and clears the errors. |
+| `reset` | `(state?) => void` | Restores the initial values, or sets the given ones, and clears the errors. |
 | `setFieldValue`, `setValues`, `setErrors`, `validate` | | vee-validate's form helpers. |
 
 ## The wrapper component
@@ -51,7 +51,7 @@ A `UseVqFormReturn`:
 import { useVqForm, VqTextField, VqSubmitBtn } from "@qnx/vuetify";
 import { object, string } from "yup";
 
-const { wrapper: UserForm, resetForm } = useVqForm({
+const { wrapper: UserForm, reset } = useVqForm({
   validationSchema: object({
     name: string().required("Name is required"),
   }),
@@ -60,10 +60,10 @@ const { wrapper: UserForm, resetForm } = useVqForm({
 </script>
 
 <template>
-  <UserForm action="users" @success="resetForm()">
+  <UserForm action="users" @success="reset()">
     <VqTextField name="name" label="Name" />
     <VqSubmitBtn>Create</VqSubmitBtn>
-    <v-btn variant="text" @click="resetForm()">Clear</v-btn>
+    <v-btn variant="text" @click="reset()">Clear</v-btn>
   </UserForm>
 </template>
 ```
@@ -96,7 +96,11 @@ onMounted(async () => {
 ```
 
 ::: info Changed in 1.0
-`formId` was required, and `initialValues` had to be a ref and was applied only when it changed. Both restrictions are gone.
+`initialValues` had to be a ref and was applied only when it changed. It can be a plain object now.
+:::
+
+::: warning Renamed in 1.0.0-beta.2
+The option `formId` is `id`, and `resetForm()` is `reset()`, as on `VqForm`. To keep the old name in your code: `const { reset: resetForm } = useVqForm()`.
 :::
 
 <script setup>

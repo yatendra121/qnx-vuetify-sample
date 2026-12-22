@@ -171,7 +171,9 @@ const onSaved = (response) => {
 </template>
 ```
 
-`error-response-handler` replaces the built-in error handling, so with it you also take over setting field errors. It receives the axios error and vee-validate's submission actions, which include `setErrors`.
+::: info Deprecated in 1.0.0-beta.2
+`error-response-handler`. `error` now gets the axios error as its second argument, so `error.response?.status` is there too, and the form keeps showing the field errors itself.
+:::
 
 ::: info Removed in 1.0.0-beta.2
 `success-response-handler`, which got the response body in place of the `success` event.

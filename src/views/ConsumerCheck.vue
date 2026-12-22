@@ -41,7 +41,7 @@
 
     <section>
       <h2 class="text-title-large mb-2">Infinite list</h2>
-      <VqList ref="list" :action="members" :page-size="10" infinite :infinite-props="{ height: 240 }">
+      <VqList ref="list" :action="members" :items-per-page="10" infinite :infinite-props="{ height: 240 }">
         <template #default="{ items }">
           <v-list-item v-for="item in items" :key="item.id" :title="item.name" />
         </template>

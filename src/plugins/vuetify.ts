@@ -11,6 +11,9 @@ import 'vuetify/styles'
 // Composables
 import { createVuetify } from 'vuetify'
 
+// TinyMCE isn't bundled: VqTextEditor loads its script from this URL at runtime.
+export const TINYMCE_SCRIPT_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/tinymce/7.9.1/tinymce.min.js'
+
 // https://vuetifyjs.com/en/introduction/why-vuetify/#feature-guides
 export default createVuetify({
   display: { mobileBreakpoint: 'md' },
@@ -25,12 +28,13 @@ export default createVuetify({
     VCombobox: { density: 'comfortable' },
     VNumberInput: { density: 'comfortable' },
     VDateInput: { density: 'comfortable' },
+    VTimeInput: { density: 'comfortable' },
     VColorInput: { density: 'comfortable' },
     VOtpInput: { variant: 'filled' },
     VCard: { flat: true, border: true, rounded: 'lg' },
     VDialog: { maxWidth: 480 },
     // This app uses TinyMCE under its GPL licence. Your own app needs its own choice.
-    VqTextEditor: { licenseKey: 'gpl' },
+    VqTextEditor: { tinymceScriptSrc: TINYMCE_SCRIPT_SRC, licenseKey: 'gpl' },
   },
   theme: {
     themes: {

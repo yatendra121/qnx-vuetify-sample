@@ -87,7 +87,7 @@ const plugin = (name: string, importPath: PlaygroundEntry['importPath'], local: 
         { name: 'app', type: 'App', description: 'The Vue app, passed by `app.use`.' },
         importPath === QNX
             ? { name: 'options', type: 'VqPluginOptions', description: '`{ locale }`: strings to override, as `setVqLocale` takes them.' }
-            : { name: 'options', type: 'VqIntegrationsOptions', description: '`{ baseUrl }`: where TinyMCE is loaded from, as `setConfig` takes it.' }
+            : { name: 'options', type: 'VqIntegrationsOptions', description: '`{ baseUrl }`, deprecated: set `tinymceScriptSrc` in Vuetify\'s defaults.' }
     ],
     events: [],
     slots: [],
@@ -102,11 +102,11 @@ const plugin = (name: string, importPath: PlaygroundEntry['importPath'], local: 
 })
 
 const setConfig: PlaygroundEntry = {
-    ...plugin('setConfig', QNX_INTEGRATIONS, 'unused', 'Sets the default `baseUrl` that VqTextEditor uses to load the TinyMCE script.'),
+    ...plugin('setConfig', QNX_INTEGRATIONS, 'unused', 'Deprecated: set `VqTextEditor: { tinymceScriptSrc }` in Vuetify\'s defaults, which wins over it. Sets the origin or folder that has `static/tinymce/tinymce.min.js`.'),
     exportName: 'setConfig',
     kind: 'utility',
     signature: 'setConfig({ baseUrl: string }): void',
-    params: [{ name: 'baseUrl', type: 'string', description: 'URL that `filesPath` is resolved against, with or without a trailing `/`. Defaults to `/`, the app\'s own origin. An empty string is ignored.' }],
+    params: [{ name: 'baseUrl', type: 'string', description: 'Origin or folder, with or without a trailing `/`. Defaults to `/`, the app\'s own origin. An empty string is ignored.' }],
     returns: [{ name: 'void', description: 'Changes the default for editors mounted afterwards.' }],
     controls: [{ ...text('baseUrl', 'baseUrl', 'https://cdn.example.com/'), scope: 'scenario' }],
     notes: ['This page puts the app\'s own value back when you leave.'],
@@ -115,12 +115,14 @@ const setConfig: PlaygroundEntry = {
         script: `setConfig({ baseUrl: '${config.baseUrl}' })`,
         template: '<VqTextEditor name="description" />'
     }),
-    examples: [{ title: 'Registered by this app', description: 'See `src/plugins/tinymce.ts`.', code: `setConfig({ baseUrl: TINYMCE_BASE_URL })` }]
+    examples: [{ title: 'In place of it', description: 'As in `src/plugins/vuetify.ts`.', code: `createVuetify({
+  defaults: { VqTextEditor: { tinymceScriptSrc: TINYMCE_SCRIPT_SRC } }
+})` }]
 }
 
 export const utilityEntries = [
     plugin('vqVuetify (default)', QNX, 'vqVuetify', 'Vue plugin that registers the components of the main entry globally, and installs Pinia when the app has none. Takes `{ locale }`. Composables and helpers still need an import.'),
-    plugin('VqVuetifyIntegrations (default)', QNX_INTEGRATIONS, 'VqVuetifyIntegrations', 'Vue plugin that registers VqTextEditor globally. Takes `{ baseUrl }` for TinyMCE.'),
+    plugin('VqVuetifyIntegrations (default)', QNX_INTEGRATIONS, 'VqVuetifyIntegrations', 'Vue plugin that registers VqTextEditor globally.'),
     setConfig,
     setLocale,
     resetLocale

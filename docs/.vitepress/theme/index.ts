@@ -25,6 +25,7 @@ const vuetify = createVuetify({
     VCombobox: { variant: 'outlined' },
     VNumberInput: { variant: 'outlined' },
     VDateInput: { variant: 'outlined' },
+    VTimeInput: { variant: 'outlined' },
     VColorInput: { variant: 'outlined' },
   },
   theme: {
