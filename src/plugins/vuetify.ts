@@ -21,6 +21,11 @@ export default createVuetify({
     VAutocomplete: { variant: 'filled', density: 'comfortable', clearable: true },
     VFileInput: { variant: 'filled', density: 'comfortable' },
     VSelect: { variant: 'filled', density: 'comfortable' },
+    // These set the density of the VTextField in them, so its defaults don't reach them.
+    VCombobox: { density: 'comfortable' },
+    VNumberInput: { density: 'comfortable' },
+    VDateInput: { density: 'comfortable' },
+    VColorInput: { density: 'comfortable' },
     VOtpInput: { variant: 'filled' },
     VCard: { flat: true, border: true, rounded: 'lg' },
     VDialog: { maxWidth: 480 },

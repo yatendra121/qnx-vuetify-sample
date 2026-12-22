@@ -22,6 +22,10 @@ const vuetify = createVuetify({
     VAutocomplete: { variant: 'outlined' },
     VSelect: { variant: 'outlined' },
     VFileInput: { variant: 'outlined' },
+    VCombobox: { variant: 'outlined' },
+    VNumberInput: { variant: 'outlined' },
+    VDateInput: { variant: 'outlined' },
+    VColorInput: { variant: 'outlined' },
   },
   theme: {
     themes: {
