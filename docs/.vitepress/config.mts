@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { defineConfig } from "vitepress";
+import { defineConfig, postcssIsolateStyles } from "vitepress";
 
 // The docs describe the installed build, so the nav shows exactly that version.
 const { version } = JSON.parse(
@@ -13,6 +13,18 @@ const vuetifyApi = (text: string, slug: string) => ({
 
 export default defineConfig({
   vite: {
+    css: {
+      postcss: {
+        plugins: [
+          // VitePress's styles are not in a cascade layer, so they win over Vuetify's. Keep them
+          // out of the live demos (.vp-raw), and out of the menus and dialogs those open.
+          postcssIsolateStyles({
+            includeFiles: [/base\.css/, /vp-doc\.css/],
+            prefix: ":not(:where(.vp-raw, .vp-raw *, .v-overlay-container *))",
+          }),
+        ],
+      },
+    },
     ssr: {
       noExternal: ["vuetify", "@qnx/vuetify"],
     },
