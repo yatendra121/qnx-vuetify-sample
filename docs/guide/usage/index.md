@@ -94,6 +94,19 @@ const form = ref();
 </template>
 ```
 
+## Cleared fields
+
+Clearing a field, such as a text field or select with `clearable`, stores `null`, so the server gets the cleared value. A yup schema rejects `null` in an optional field with "cannot be null", unless the field is `.nullable()`:
+
+```ts
+import { object, string } from "yup";
+
+const schema = object({
+  name: string().required("Name is required"), // covers null too
+  nickname: string().nullable(), // optional, and can be cleared
+});
+```
+
 ## After submitting
 
 `VqForm` fires one event for each outcome:
