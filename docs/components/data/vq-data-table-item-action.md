@@ -80,6 +80,6 @@ defineProps({ member: { type: Object, required: true } });
 </template>
 ```
 
-::: info Deprecated name
-`VqDatatableItemAction`, with a lower-case `t`, is still exported as an alias of `VqDataTableItemAction` but isn't registered by the plugin. Import `VqDataTableItemAction` instead.
+::: info Renamed
+`VqDatatableItemAction`, with a lower-case `t`, is the 0.9 name. 1.0.0-beta.2 removes it.
 :::

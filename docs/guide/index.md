@@ -55,7 +55,6 @@ The form's `id` is optional: give one only when something else, such as a [`VqSu
 | Data | [`VqDataTable`](/components/data/vq-data-table), [`VqDataTableItemAction`](/components/data/vq-data-table-item-action), [`VqSerialNo`](/components/data/vq-serial-no), [`VqList`](/components/data/vq-list), [`VqListLoadMoreBtn`](/components/data/vq-list-load-more-btn), [`VqTableFilter`](/components/data/vq-table-filter) |
 | Feedback | [`VqMessageQueue`, `useMessageInstance`](/components/feedback/vq-message-queue) |
 | Helpers | [`useVqDataTable`](/composables/use-vq-data-table), [`useVqList`](/composables/use-vq-list), [`useVqListControls`](/composables/use-vq-list-controls), [`collectVqHeaders`](/composables/collect-vq-headers) |
-| Deprecated | [`useFormFilterRepository`](/composables/use-form-filter-repository), [`updateItemKeyValue`, `updateItemValue`, `deleteItemValue`](/composables/list-item-helpers), `VqDatatableItemAction` |
 | Types | [Exported TypeScript types](/composables/types) |
 | Locale | [`setVqLocale`, `resetVqLocale`](/composables/set-vq-locale) |
 | `@qnx/vuetify/integrations` | [`VqTextEditor`, `setConfig`](/components/integration/vq-text-editor) |

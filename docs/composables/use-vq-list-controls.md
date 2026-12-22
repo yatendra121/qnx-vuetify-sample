@@ -59,5 +59,5 @@ const deactivate = async (user) => {
 To delete a row with a confirmation dialog, use [`VqDataTableItemAction`](/components/data/vq-data-table-item-action), which reloads the table for you.
 
 ::: info Replaces
-`useFormFilterRepository` and the [list item helpers](/composables/list-item-helpers) do the same, and are deprecated.
+`useFormFilterRepository`, `updateItemKeyValue`, `updateItemValue` and `deleteItemValue`, which 1.0.0-beta.2 removes. See [what to write instead](/composables/#removed-in-1-0-0-beta-2).
 :::

@@ -20,7 +20,7 @@ Inputs that bind to a form by `name`, plus the form and its submit button.
 | [`VqSlider`](/components/form/vq-slider) | `VSlider` | `number`, `min` until moved |
 | [`VqRangeSlider`](/components/form/vq-range-slider) | `VRangeSlider` | `[start, end]`, `[min, max]` until moved |
 | [`VqDatePicker`](/components/form/vq-date-picker) | `VDateInput` | `string`, such as `2026-12-07` |
-| [`VqTimePicker`](/components/form/vq-time-picker) | `VTextField` with a `VTimePicker` in a menu | `string`, such as `14:30` |
+| [`VqTimePicker`](/components/form/vq-time-picker) | `VTimeInput` | `string`, such as `14:30` |
 | [`VqColorPicker`](/components/form/vq-color-picker) | `VColorInput` | `string`, such as `#FF0000` |
 | [`VqOtpInput`](/components/form/vq-otp-input) | `VOtpInput` | `string` |
 | [`VqFileInput`](/components/form/vq-file-input) | `VFileInput` | `File`, or `File[]` with `multiple` |

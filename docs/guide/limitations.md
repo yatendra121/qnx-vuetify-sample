@@ -10,7 +10,7 @@ Most of the limitations earlier versions listed here are fixed: validation now f
 
 | Limitation | Workaround |
 |------------|------------|
-| `VqDataTable` sends `page` and `itemsPerPage`, while `VqList` sends `page` and `page_size`. | Accept both names on the server, as in the [server contract](/guide/server-contract#pagination-and-sorting). |
+| Before 1.0.0-beta.2, `VqList` sends its page size as `page_size`, not as `itemsPerPage` like `VqDataTable`. | Accept both names on the server, as in the [server contract](/guide/server-contract#pagination-and-sorting). |
 | `reset()` from [`useVqListControls`](/composables/use-vq-list-controls) goes back to the first page, but doesn't clear the fields of a `VqTableFilter`. | Call the filter's own [`reset()`](/components/data/vq-table-filter#clearing-the-filter), or put a `type="reset"` button in it. |
 | With `show-select`, two checkboxes clicked in the same tick can keep only the second selection. This is Vuetify's `VDataTableServer` behaviour. | None needed for real clicks. |
 

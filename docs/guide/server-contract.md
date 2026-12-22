@@ -18,14 +18,14 @@ The brackets are percent-encoded on the wire. The order is: the [`VqTableFilter`
 
 ### VqList
 
-**Request:** the `method` prop (default `GET`), with the filter values, `params` and `search`, then `page` and `page_size`:
+**Request:** the `method` prop (default `GET`), with the filter values, `params` and `search`, then `page` and `itemsPerPage`:
 
 ```
-posts?search=abc&page=1&page_size=10
+posts?search=abc&page=1&itemsPerPage=10
 ```
 
-::: tip Different names
-`VqDataTable` sends `itemsPerPage`, and `VqList` sends `page_size`. If one endpoint serves both, accept both names.
+::: warning Changed in 1.0.0-beta.2
+Before, `VqList` sent the page size as `page_size`. An endpoint that reads only that name falls back to its own page size, and the list may end too early. Read `itemsPerPage` there, or have the list send both: `:params="{ page_size: 10 }"`.
 :::
 
 ### The page response

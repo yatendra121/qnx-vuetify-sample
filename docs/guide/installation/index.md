@@ -6,7 +6,7 @@
 |-------------|---------|
 | Node.js | `^20.19` or `>=22.12` |
 | Vue | `^3.5.2` |
-| Vuetify | `^4.3` |
+| Vuetify | `^4.4`, or `^4.3` before 1.0.0-beta.2 |
 | vee-validate | `^4.13` |
 
 The app must already have Vuetify set up. See the [Vuetify installation guide](https://vuetifyjs.com/en/getting-started/installation/).

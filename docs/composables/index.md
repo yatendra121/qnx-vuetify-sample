@@ -13,11 +13,14 @@
 
 All of these are imported from `@qnx/vuetify`.
 
-## Deprecated
+## Removed in 1.0.0-beta.2
 
-These still work in 1.0, and will be removed in a later major version.
+The old names on the left are gone. The ones on the right work in the earlier 1.0 betas too, so you can switch before you update.
 
-| Export | Use instead |
-|--------|-------------|
-| [`useFormFilterRepository`](/composables/use-form-filter-repository) | [`useVqListControls`](/composables/use-vq-list-controls) |
-| [`updateItemKeyValue`, `updateItemValue`, `deleteItemValue`](/composables/list-item-helpers) | `updateItem` and `removeItem` of [`useVqListControls`](/composables/use-vq-list-controls) |
+| Before | Now |
+|--------|-----|
+| `useFormFilterRepository("users_filter")` | [`useVqListControls("users")`](/composables/use-vq-list-controls) |
+| `updateItemKeyValue("users", id, key, value)` | `useVqListControls("users").updateItem(id, key, value)` |
+| `updateItemValue("users", id, row)` | `useVqListControls("users").updateItem(id, row)` |
+| `deleteItemValue("users", id)` | `useVqListControls("users").removeItem(id)` |
+| `VqDatatableItemAction` | [`VqDataTableItemAction`](/components/data/vq-data-table-item-action) |

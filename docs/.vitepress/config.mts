@@ -117,8 +117,6 @@ export default defineConfig({
           { text: "collectVqHeaders", link: "/composables/collect-vq-headers" },
           { text: "setVqLocale", link: "/composables/set-vq-locale" },
           { text: "Types", link: "/composables/types" },
-          { text: "useFormFilterRepository (deprecated)", link: "/composables/use-form-filter-repository" },
-          { text: "List item helpers (deprecated)", link: "/composables/list-item-helpers" },
         ],
       },
       {
@@ -132,7 +130,7 @@ export default defineConfig({
           vuetifyApi("VFileInput", "v-file-input"),
           vuetifyApi("VFileUpload", "v-file-upload"),
           vuetifyApi("VDateInput", "v-date-input"),
-          vuetifyApi("VTimePicker", "v-time-picker"),
+          vuetifyApi("VTimeInput", "v-time-input"),
           vuetifyApi("VColorInput", "v-color-input"),
           vuetifyApi("VOtpInput", "v-otp-input"),
           vuetifyApi("VBtn", "v-btn"),

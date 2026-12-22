@@ -23,7 +23,7 @@ The demo uses an in-browser mock API.
 | `id` | `string` | generated | Needed only to link the list: a `VqTableFilter` with the same `id` filters it, and [`useVqListControls(id)`](/composables/use-vq-list-controls) reloads it or changes its items. |
 | `action` | `string` | required | URL to fetch from. See the [Server Contract](/guide/server-contract#vqlist). A change reloads from page 1. |
 | `method` | `HttpMethod` | `"GET"` | HTTP method. |
-| `pageSize` | `number` | `10` | Sent as `page_size`. A change reloads from page 1. |
+| `pageSize` | `number` | `10` | Sent as `itemsPerPage` (`page_size` before 1.0.0-beta.2). A change reloads from page 1. |
 | `search` | `string` | `undefined` | Sent as `search`. A change refetches from page 1, after `filterDebounce`. |
 | `params` | `object` | `undefined` | Extra query values sent with every request. A change refetches from page 1. |
 | `filterDebounce` | `number` | `0` | Delay in ms before a filter or `search` change refetches. |
