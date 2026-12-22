@@ -21,6 +21,7 @@ pnpm install
 | `pnpm dev` | Runs the Playground at http://localhost:3000 |
 | `pnpm build` | Type-checks and builds the Playground |
 | `pnpm preview` | Serves the built Playground |
+| `pnpm lint` | Lints the code, and fixes what it can |
 | `pnpm docs:dev` | Runs the docs site |
 | `pnpm docs:build` | Builds the docs site |
 | `pnpm docs:serve` | Serves the built docs site |
