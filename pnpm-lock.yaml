@@ -12,11 +12,11 @@ importers:
         specifier: 7.4.47
         version: 7.4.47
       '@qnx/composables':
-        specifier: 1.0.0-beta.2
-        version: 1.0.0-beta.2(axios@1.22.0(debug@4.4.3))(vue@3.5.47(typescript@6.0.2))
+        specifier: 1.0.0-beta.4
+        version: 1.0.0-beta.4(axios@1.22.0(debug@4.4.3))(vue@3.5.47(typescript@6.0.2))
       '@qnx/vuetify':
         specifier: 1.0.0-beta.1
-        version: 1.0.0-beta.1(@qnx/composables@1.0.0-beta.2(axios@1.22.0(debug@4.4.3))(vue@3.5.47(typescript@6.0.2)))(@tinymce/tinymce-vue@6.3.0(vue@3.5.47(typescript@6.0.2)))(axios@1.22.0(debug@4.4.3))(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.2)(vue@3.5.47(typescript@6.0.2)))(vee-validate@4.15.1(vue@3.5.47(typescript@6.0.2)))(vue@3.5.47(typescript@6.0.2))(vuetify@4.3.6)
+        version: 1.0.0-beta.1(@qnx/composables@1.0.0-beta.4(axios@1.22.0(debug@4.4.3))(vue@3.5.47(typescript@6.0.2)))(@tinymce/tinymce-vue@6.3.0(vue@3.5.47(typescript@6.0.2)))(axios@1.22.0(debug@4.4.3))(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.2)(vue@3.5.47(typescript@6.0.2)))(vee-validate@4.15.1(vue@3.5.47(typescript@6.0.2)))(vue@3.5.47(typescript@6.0.2))(vuetify@4.3.6)
       '@tinymce/tinymce-vue':
         specifier: 6.3.0
         version: 6.3.0(vue@3.5.47(typescript@6.0.2))
@@ -52,8 +52,8 @@ importers:
         specifier: ^10.0.0
         version: 10.0.0(@typescript-eslint/typescript-estree@8.72.1(typescript@6.0.2))(@typescript-eslint/utils@8.72.1(eslint@10.14.0(jiti@2.6.1))(typescript@6.0.2))(@vue/compiler-sfc@3.5.47)(eslint@10.14.0(jiti@2.6.1))(typescript@6.0.2)
       '@qnx/client':
-        specifier: 1.0.0-beta.2
-        version: 1.0.0-beta.2
+        specifier: 1.0.0-beta.6
+        version: 1.0.0-beta.6
       '@types/node':
         specifier: ^26.6.6
         version: 26.6.6
@@ -801,14 +801,14 @@ packages:
     resolution: {integrity: sha512-QNqXyfVS2wm9hweSYD2O7F0G06uurj9kZ96TRQE5Y9hU7+tgdZwIkbAKc5Ocy1HxEY2kuDQa6cQ1WRs/O5LFKA==}
     engines: {node: ^12.20.0 || ^14.18.0 || >=16.0.0}
 
-  '@qnx/client@1.0.0-beta.2':
-    resolution: {integrity: sha512-N6rPOaV193JNKcctUhrwAAfV+6MgCO1RSo3ZK9slbWADQ1XzhwNK3jpSMRd5parSHhR5JQ1NoAdUV5GMtijfwg==}
+  '@qnx/client@1.0.0-beta.6':
+    resolution: {integrity: sha512-N7X2yfPVE7Zhqm+rly1sj10VrhemKvLRm5kThiyMnvG08vGbDaFGc9YXHAl95nJ5ECA5oAvh4AJGUAFpzm5lOQ==}
 
-  '@qnx/composables@1.0.0-beta.2':
-    resolution: {integrity: sha512-tBtb21fOLDuF4MDMpCfhThKm9O15QjuGMH2ObU/vcXx1yNNceNLuHST9oC4v9LnDFgioSy/gzrnSJTTg9HKkWw==}
+  '@qnx/composables@1.0.0-beta.4':
+    resolution: {integrity: sha512-s3FvTrsqWI8dBwJSHJy1lcqZmZKqBHerpNmSeCntqaSglbGUb4xn9PODP9RXMhjnQLemIxr24m70HjOhXw4dig==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
-      axios: ^1.2.3
+      axios: ^1.2.4
       vue: ^3.3.0
 
   '@qnx/vuetify@1.0.0-beta.1':
@@ -4069,17 +4069,17 @@ snapshots:
 
   '@pkgr/core@0.2.9': {}
 
-  '@qnx/client@1.0.0-beta.2': {}
+  '@qnx/client@1.0.0-beta.6': {}
 
-  '@qnx/composables@1.0.0-beta.2(axios@1.22.0(debug@4.4.3))(vue@3.5.47(typescript@6.0.2))':
+  '@qnx/composables@1.0.0-beta.4(axios@1.22.0(debug@4.4.3))(vue@3.5.47(typescript@6.0.2))':
     dependencies:
-      '@qnx/client': 1.0.0-beta.2
+      '@qnx/client': 1.0.0-beta.6
       axios: 1.22.0(debug@4.4.3)
       vue: 3.5.47(typescript@6.0.2)
 
-  '@qnx/vuetify@1.0.0-beta.1(@qnx/composables@1.0.0-beta.2(axios@1.22.0(debug@4.4.3))(vue@3.5.47(typescript@6.0.2)))(@tinymce/tinymce-vue@6.3.0(vue@3.5.47(typescript@6.0.2)))(axios@1.22.0(debug@4.4.3))(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.2)(vue@3.5.47(typescript@6.0.2)))(vee-validate@4.15.1(vue@3.5.47(typescript@6.0.2)))(vue@3.5.47(typescript@6.0.2))(vuetify@4.3.6)':
+  '@qnx/vuetify@1.0.0-beta.1(@qnx/composables@1.0.0-beta.4(axios@1.22.0(debug@4.4.3))(vue@3.5.47(typescript@6.0.2)))(@tinymce/tinymce-vue@6.3.0(vue@3.5.47(typescript@6.0.2)))(axios@1.22.0(debug@4.4.3))(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.2)(vue@3.5.47(typescript@6.0.2)))(vee-validate@4.15.1(vue@3.5.47(typescript@6.0.2)))(vue@3.5.47(typescript@6.0.2))(vuetify@4.3.6)':
     dependencies:
-      '@qnx/composables': 1.0.0-beta.2(axios@1.22.0(debug@4.4.3))(vue@3.5.47(typescript@6.0.2))
+      '@qnx/composables': 1.0.0-beta.4(axios@1.22.0(debug@4.4.3))(vue@3.5.47(typescript@6.0.2))
       axios: 1.22.0(debug@4.4.3)
       pinia: 4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.2)(vue@3.5.47(typescript@6.0.2))
       vee-validate: 4.15.1(vue@3.5.47(typescript@6.0.2))

@@ -93,7 +93,11 @@ Any other failure, such as a network error or a `5xx` without an `errorCode`, fi
 
 ### multipart/form-data values
 
-With `form-data`, nested values use bracket keys such as `address[city]` and `tags[0]`. `0` and `false` are sent, so an unchecked [`VqCheckbox`](/components/form/vq-checkbox) reaches the server as `false`. `""`, `NaN`, `null` and `undefined` are left out. A `Date` is sent as an ISO string, and a `File` as a file part.
+With `form-data`, nested values use bracket keys such as `address[city]` and `tags[0]`. `0` and `false` are sent, so an unchecked [`VqCheckbox`](/components/form/vq-checkbox) reaches the server as `false`. A cleared field (`null` or `""`) is sent as an empty string, so the server has to accept `price=` for an optional number. `undefined`, `NaN` and an empty array are left out. A `Date` is sent as an ISO string, and a `File` as a file part.
+
+::: info Changed in `@qnx/composables` 1.0.0-beta.4
+Before, a cleared field was left out, so an update kept its old value on the server. The components send what the installed version of `@qnx/composables` builds.
+:::
 
 ## VqDataTableItemAction
 

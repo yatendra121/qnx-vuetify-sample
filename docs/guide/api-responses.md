@@ -177,7 +177,7 @@ const { data, isLoading, error } = useAxios<ApiSuccessResponseValue<User>>(() =>
 </template>
 ```
 
-`execute()` never rejects: a `400`/`422`/`errorCode` body lands in `errorData`, any other failure in `error`.
+`execute()` never rejects: every failure lands in `error`. When the server sent an error body, that is in `errorData` too.
 
 ## Your own request next to a list
 
@@ -238,4 +238,7 @@ objectToQueryString({ search: "jo", filter: { status: 0 } });
 
 objectToFormData({ name: "Ann", tags: ["a", "b"] });
 // name=Ann, tags[0]=a, tags[1]=b
+
+objectToFormData({ name: "Ann", nickname: null });
+// name=Ann, nickname=
 ```

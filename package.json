@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@mdi/font": "7.4.47",
-    "@qnx/composables": "1.0.0-beta.2",
+    "@qnx/composables": "1.0.0-beta.4",
     "@qnx/vuetify": "1.0.0-beta.1",
     "@tinymce/tinymce-vue": "6.3.0",
     "axios": "^1.22.0",
@@ -28,7 +28,7 @@
   },
   "devDependencies": {
     "@antfu/eslint-config": "^10.0.0",
-    "@qnx/client": "1.0.0-beta.2",
+    "@qnx/client": "1.0.0-beta.6",
     "@types/node": "^26.6.6",
     "@types/webfontloader": "^1.6.38",
     "@unocss/preset-icons": "^66.12.0",
