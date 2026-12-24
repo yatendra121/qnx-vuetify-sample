@@ -55,7 +55,16 @@
         <VqCheckbox name="active" label="Active" />
         <VqDatePicker name="joinedOn" label="Joined on" />
         <VqTimePicker name="startsAt" label="Starts at" />
-        <VqAutocomplete name="plan" label="Plan" :items="['Basic', 'Standard', 'Premium']" />
+        <VqAutocomplete name="plan" label="Plan" :items="['Basic', 'Standard', 'Premium']" clearable />
+        <VqAutocomplete
+          name="referrerId"
+          label="Referred by"
+          :action="members"
+          :params="{ plan: values.plan }"
+          server-search
+          item-title="name"
+          item-value="id"
+        />
         <VqSubmitBtn />
         <p data-testid="form-state">{{ values.name }} | {{ errors.name ?? '' }} | {{ loading }}</p>
       </MemberForm>
@@ -112,6 +121,7 @@ interface MemberValues {
   joinedOn: string
   startsAt: string
   plan: string
+  referrerId: string
 }
 const { wrapper: MemberForm } = useVqForm<MemberValues>({
   validationSchema: object({ name: string().required() })
