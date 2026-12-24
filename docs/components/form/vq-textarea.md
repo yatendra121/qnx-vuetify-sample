@@ -1,6 +1,6 @@
 # VqTextarea
 
-A multi-line text input for a form. Wraps Vuetify's [`VTextarea`](https://vuetifyjs.com/en/api/v-textarea/).
+A multi-line text input for a form. Wraps Vuetify's [`VTextarea`](https://vuetifyjs.com/en/api/v-textarea/). Outside a form, use `VTextarea` itself.
 
 ## Props
 

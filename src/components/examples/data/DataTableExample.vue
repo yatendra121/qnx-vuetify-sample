@@ -50,39 +50,20 @@
         :id="tableId"
         :headers="headers"
         action="users"
-      >
-        <template #item="{ item }">
-          <tr>
-            <VqSerialNo />
-            <td>{{ item.name }}</td>
-            <td>{{ item.email }}</td>
-            <td>{{ item.createdAt }}</td>
-          </tr>
-        </template>
-      </VqDataTable>
+        serial-no
+      />
     </v-card>
   </v-container>
 </template>
 
 <script setup lang="ts">
-import {
-  VqSerialNo,
-  collectVqHeaders,
-  useVqDataTable,
-} from "@qnx/vuetify";
+import { VqDataTable } from "@qnx/vuetify";
 
 const tableId = "user_data_table";
 
-const VqDataTable = useVqDataTable<{
-  id: string;
-  name: string;
-  email: string;
-  createdAt: string;
-}>();
-
-const headers = collectVqHeaders([
+const headers = [
   { title: "Name", key: "name" },
   { title: "Email", key: "email" },
   { title: "Created At", key: "createdAt" },
-]);
+];
 </script>

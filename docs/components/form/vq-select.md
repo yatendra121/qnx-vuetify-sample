@@ -1,6 +1,6 @@
 # VqSelect
 
-A select for a form. Wraps Vuetify's [`VSelect`](https://vuetifyjs.com/en/api/v-select/).
+A select for a form. Wraps Vuetify's [`VSelect`](https://vuetifyjs.com/en/api/v-select/). Outside a form, use `VSelect` itself.
 
 Its options come from `items`. To load them from your API, use [`VqAutocomplete`](/components/form/vq-autocomplete).
 

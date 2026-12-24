@@ -2,6 +2,8 @@
 
 A form that validates its fields, sends their values to your API, and shows the server's errors on the fields. Wraps Vuetify's [`VForm`](https://vuetifyjs.com/en/api/v-form/).
 
+Use it for values that go to your API in one request. To do something else with them, use the same fields in [a form of your own](/components/form#a-form-of-your-own).
+
 ## Live demo
 
 <VDemo>

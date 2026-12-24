@@ -2,6 +2,8 @@
 
 A button for one row that asks for confirmation, sends a request, and reloads the table or list it is in. By default it deletes the row. Wraps Vuetify's [`VBtn`](https://vuetifyjs.com/en/api/v-btn/).
 
+Use it for an action that needs only a yes. For one with a form, such as an edit, open a dialog of your own, and reload the table with [`useVqListControls`](/composables/use-vq-list-controls).
+
 ## Props
 
 | Prop | Type | Default | Description |
@@ -31,6 +33,8 @@ You don't need them for the message or the reload:
 - On failure, the error is shown, and the dialog stays open.
 
 The messages show in a [`VqMessageQueue`](/components/feedback/vq-message-queue), which you mount once in your app.
+
+The request has no body. When your API needs one, [send your own request](/guide/api-responses#sending-your-own-request).
 
 ## Example
 

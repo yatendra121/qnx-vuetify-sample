@@ -2,7 +2,7 @@
 
 The Load more button of a [`VqList`](/components/data/vq-list), to place or restyle yourself. Wraps Vuetify's [`VBtn`](https://vuetifyjs.com/en/api/v-btn/).
 
-A `VqList` shows one below its items. When you put one in the list, the list leaves out its own. The button shows a spinner while a page loads, and disappears once every item is loaded.
+A `VqList` shows one below its items. When you put one in the list, the list leaves out its own. The button shows a spinner while a page loads, and disappears once every item is loaded. Outside a `VqList` it does nothing.
 
 ## Props
 

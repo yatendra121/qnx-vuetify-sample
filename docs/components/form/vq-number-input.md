@@ -1,6 +1,6 @@
 # VqNumberInput
 
-A number input with + and − buttons for a form. Wraps Vuetify's [`VNumberInput`](https://vuetifyjs.com/en/api/v-number-input/).
+A number input with + and − buttons for a form. Wraps Vuetify's [`VNumberInput`](https://vuetifyjs.com/en/api/v-number-input/). Outside a form, use `VNumberInput` itself.
 
 ## Props
 

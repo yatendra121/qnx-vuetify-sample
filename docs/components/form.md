@@ -4,6 +4,8 @@
 
 ## Fields
 
+A field is the Vuetify input it wraps, with its value and its error taken from the form. Outside a form, use the Vuetify input itself.
+
 | Component | Wraps | Value |
 |-----------|-------|-------|
 | [`VqTextField`](/components/form/vq-text-field) | `VTextField` | `string` |
@@ -99,3 +101,33 @@ const checkEmail = async () => {
 ```
 
 [`VqTextEditor`](/components/integration/vq-text-editor) has none of these, since it isn't a Vuetify input.
+
+## A form of your own
+
+`VqForm` sends the values to your API. To do something else with them, such as pass them to the parent, use the same fields with vee-validate's [`useForm`](https://vee-validate.logaretm.com/v4/api/use-form/):
+
+```vue
+<script setup>
+import { useForm } from "vee-validate";
+import { VqTextField } from "@qnx/vuetify";
+
+const emit = defineEmits(["search"]);
+
+const { handleSubmit } = useForm();
+const onSubmit = handleSubmit((values) => emit("search", values));
+
+const required = (value) => !!value || "Enter a city";
+</script>
+
+<template>
+  <v-form @submit="onSubmit">
+    <VqTextField name="city" label="City" :rules="[required]" />
+    <v-btn type="submit">Search</v-btn>
+  </v-form>
+</template>
+```
+
+## Limitations
+
+- A `v-form` alone doesn't validate `Vq*` fields: its `validate()` doesn't know their `rules`. They need a `VqForm`, a [`useVqForm`](/composables/use-vq-form) form, or vee-validate's `useForm`, as above.
+- The `name` isn't on the HTML `<input>`. For autofill and password managers, set `autocomplete`, such as `autocomplete="email"`. In a test, find a field by its label.

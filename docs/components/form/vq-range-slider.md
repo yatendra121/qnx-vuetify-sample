@@ -1,6 +1,6 @@
 # VqRangeSlider
 
-A slider with two ends for a form. Wraps Vuetify's [`VRangeSlider`](https://vuetifyjs.com/en/api/v-range-slider/).
+A slider with two ends for a form. Wraps Vuetify's [`VRangeSlider`](https://vuetifyjs.com/en/api/v-range-slider/). Outside a form, use `VRangeSlider` itself.
 
 ## Props
 

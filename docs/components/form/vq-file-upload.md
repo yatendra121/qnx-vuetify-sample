@@ -1,6 +1,6 @@
 # VqFileUpload
 
-A drag-and-drop file upload for a form. Wraps Vuetify's [`VFileUpload`](https://vuetifyjs.com/en/api/v-file-upload/).
+A drag-and-drop file upload for a form. Wraps Vuetify's [`VFileUpload`](https://vuetifyjs.com/en/api/v-file-upload/). Outside a form, use `VFileUpload` itself.
 
 ## Props
 
@@ -8,7 +8,7 @@ None of its own. It takes [`name`, `rules`, `validateOn`, and `modelValue`](/com
 
 ## Example
 
-The form stores a `File`, or a `File[]` with `multiple`. Set `form-data` on the form, because JSON can't carry a file.
+The form stores a `File`, or a `File[]` with `multiple`. Set `form-data` on the form, because JSON can't carry a file. The upload has no progress bar: the form only shows that it is sending.
 
 ```vue
 <script setup>

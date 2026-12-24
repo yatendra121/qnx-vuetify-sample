@@ -1,6 +1,6 @@
 # VqTimePicker
 
-A time input for a form: the user types a time, or picks one in a menu. Wraps Vuetify's [`VTimeInput`](https://vuetifyjs.com/en/api/v-time-input/).
+A time input for a form: the user types a time, or picks one in a menu. Wraps Vuetify's [`VTimeInput`](https://vuetifyjs.com/en/api/v-time-input/). Outside a form, use `VTimeInput` itself.
 
 ## Props
 

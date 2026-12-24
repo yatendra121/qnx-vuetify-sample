@@ -1,6 +1,6 @@
 # VqDatePicker
 
-A date input for a form: the user types a date, or picks one in a menu. Wraps Vuetify's [`VDateInput`](https://vuetifyjs.com/en/api/v-date-input/).
+A date input for a form: the user types a date, or picks one in a menu. Wraps Vuetify's [`VDateInput`](https://vuetifyjs.com/en/api/v-date-input/). Outside a form, use `VDateInput` itself. Its value is a `Date`, not a string.
 
 ## Props
 

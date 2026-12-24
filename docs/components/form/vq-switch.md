@@ -1,6 +1,6 @@
 # VqSwitch
 
-A switch for a form. Wraps Vuetify's [`VSwitch`](https://vuetifyjs.com/en/api/v-switch/).
+A switch for a form. Wraps Vuetify's [`VSwitch`](https://vuetifyjs.com/en/api/v-switch/). Outside a form, such as for a setting that is saved at once, use `VSwitch` itself.
 
 ## Props
 

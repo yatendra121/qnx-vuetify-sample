@@ -28,6 +28,7 @@
     :headers="columns"
     :sort-by="[{ key: String(config.sortKey ?? 'name'), order: (config.sortOrder ?? 'asc') as 'asc' | 'desc' }]"
     :show-select="itemAction"
+    :serial-no="entry.name === 'VqSerialNo'"
     v-bind="tableProps"
     @update:options="log('update:options', $event)"
     @update:page="log('update:page', $event)"
@@ -98,7 +99,7 @@ const withSerial = computed(() =>
 )
 const itemAction = computed(() => props.entry.name === 'VqDataTableItemAction')
 const columns = computed(() => {
-  if (withSerial.value) return collectVqHeaders(HEADERS)
+  if (props.entry.name === 'collectVqHeaders') return collectVqHeaders(HEADERS)
   if (itemAction.value) return [...HEADERS, { title: '', key: 'actions', sortable: false }]
   return HEADERS
 })

@@ -1,6 +1,6 @@
 # VqTextEditor
 
-A TinyMCE rich text editor for a form. It comes from `@qnx/vuetify/integrations`.
+A TinyMCE rich text editor for a form. It comes from `@qnx/vuetify/integrations`. For text without formatting, use [`VqTextarea`](/components/form/vq-textarea).
 
 ## Setup
 
@@ -44,7 +44,7 @@ TinyMCE's skins style the whole page, so don't show a light and a dark editor at
 
 ## Example
 
-The form stores the editor's HTML as a `string`.
+The form stores the editor's HTML as a `string`. Sanitize it on your server before you show it with `v-html`: a user can send any HTML.
 
 ```vue
 <script setup>

@@ -1,6 +1,6 @@
 # collectVqHeaders
 
-Adds a `#` column to the start of a table's headers. [`serial-no`](/components/data/vq-serial-no#example) on `VqDataTable` does the same without it.
+Adds a `#` column to the start of a table's headers. Use [`serial-no`](/components/data/vq-serial-no#example) on `VqDataTable` instead, which adds the same column.
 
 ## Signature
 

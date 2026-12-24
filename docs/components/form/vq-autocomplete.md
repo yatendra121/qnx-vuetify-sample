@@ -1,6 +1,6 @@
 # VqAutocomplete
 
-A searchable select for a form, which can load its options from your API. Wraps Vuetify's [`VAutocomplete`](https://vuetifyjs.com/en/api/v-autocomplete/).
+A searchable select for a form, which can load its options from your API. Wraps Vuetify's [`VAutocomplete`](https://vuetifyjs.com/en/api/v-autocomplete/). Outside a form, use `VAutocomplete` itself.
 
 ## Props
 
@@ -50,7 +50,7 @@ The options load once, and typing searches among them.
 
 ## Searching on the server
 
-When the endpoint returns only some of the options, such as one page, set `server-search`. The typed text is sent as `search`, and the menu shows what the server answers.
+When the endpoint returns only some of the options, such as one page, set `server-search`. The typed text is sent as `search`, and the menu shows what the server answers. Scrolling the menu doesn't load more.
 
 ```vue
 <script setup>

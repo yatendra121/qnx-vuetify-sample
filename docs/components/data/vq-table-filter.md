@@ -2,6 +2,8 @@
 
 A filter form for the `VqDataTable` or `VqList` with the same `id`. Changing a field fetches the first page again, with the form's values in the query.
 
+For a single search field, the table's or list's own `search` prop is simpler.
+
 ## Props
 
 | Prop | Type | Default | Description |
@@ -48,6 +50,8 @@ const headers = [
   <VqDataTable id="users" action="users" :headers="headers" :filter-debounce="300" />
 </template>
 ```
+
+Put all the fields in one filter: a table or list takes the values of only one. They are gone once the filter leaves the page, so to keep them, save them yourself and pass them as `initial-values`.
 
 ## Only valid values
 

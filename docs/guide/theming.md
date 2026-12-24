@@ -44,7 +44,7 @@ The library sets a few looks of its own. Each gives way to your defaults:
 |-----------|--------------------|
 | `VqSubmitBtn`, `VqListLoadMoreBtn` | `color="primary"` |
 | `VqDataTableItemAction` | `color="primary"`, `variant="text"`, `density="comfortable"`, and a 400px wide dialog |
-| `VqMessageQueue` | `location="top center"` |
+| `VqMessageQueue` | `location="top center"`, `transition="scale-transition"`, and `closable` |
 | Retry button of `VqDataTable`, `VqList`, and `VqAutocomplete` | Small and outlined. Change it with `VBtn` inside the component's defaults: `VqDataTable: { VBtn: { variant: "tonal" } }`. |
 
 ## Colours and dark mode

@@ -1,6 +1,6 @@
 # VqCombobox
 
-A combobox for a form: the user picks an option, or types a value of their own. Wraps Vuetify's [`VCombobox`](https://vuetifyjs.com/en/api/v-combobox/).
+A combobox for a form: the user picks an option, or types a value of their own. Wraps Vuetify's [`VCombobox`](https://vuetifyjs.com/en/api/v-combobox/). Outside a form, use `VCombobox` itself.
 
 ## Props
 

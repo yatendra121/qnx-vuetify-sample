@@ -1,6 +1,6 @@
 # VqCheckbox
 
-A checkbox for a form. Wraps Vuetify's [`VCheckbox`](https://vuetifyjs.com/en/api/v-checkbox/).
+A checkbox for a form. Wraps Vuetify's [`VCheckbox`](https://vuetifyjs.com/en/api/v-checkbox/). Outside a form, use `VCheckbox` itself.
 
 ## Props
 

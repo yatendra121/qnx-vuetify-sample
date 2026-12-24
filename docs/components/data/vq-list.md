@@ -2,7 +2,7 @@
 
 A list that fetches its items from your API, and adds each new page to the items it has. Wraps Vuetify's [`VList`](https://vuetifyjs.com/en/api/v-list/).
 
-A Load more button below the list fetches the next page. With `infinite`, scrolling to the end does.
+A Load more button below the list fetches the next page. With `infinite`, scrolling to the end does. For items that your app already has, use `VList` itself.
 
 ## Live demo
 
@@ -128,6 +128,10 @@ import { VqList } from "@qnx/vuetify";
 ```
 
 To restyle or move the button only, use [`VqListLoadMoreBtn`](/components/data/vq-list-load-more-btn).
+
+## Limitations
+
+Every item it loads stays on the page. For thousands of them, use a [`VqDataTable`](/components/data/vq-data-table), which shows one page at a time.
 
 <script setup>
 import ListExample from '../../../src/components/examples/data/ListExample.vue'

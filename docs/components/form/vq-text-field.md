@@ -1,6 +1,6 @@
 # VqTextField
 
-A single-line text input for a form. Wraps Vuetify's [`VTextField`](https://vuetifyjs.com/en/api/v-text-field/).
+A single-line text input for a form. Wraps Vuetify's [`VTextField`](https://vuetifyjs.com/en/api/v-text-field/). Outside a form, use `VTextField` itself.
 
 ## Props
 

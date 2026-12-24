@@ -145,21 +145,7 @@ const useDataTable = table({
     ]
 })
 
-const serialNo = table({
-    name: 'VqSerialNo',
-    kind: 'component',
-    description: 'A `<td>` with the row\'s number, counted across pages. Use it inside the `item` slot of VqDataTable, paired with `collectVqHeaders`.',
-    component: VqSerialNo,
-    wraps: undefined,
-    events: [],
-    slots: [],
-    slotExamples: [],
-    notes: ['It works in the `item` slot only. Without that slot, `serial-no` on VqDataTable adds the same column.'],
-    code: (context) => ({
-        imports: { [QNX]: ['VqDataTable', 'VqSerialNo', 'collectVqHeaders'] },
-        script: `${HEADERS_SCRIPT}\n\nconst columns = collectVqHeaders(headers)`,
-        template: tag('VqDataTable', tableAttrs(context).map((attr) => attr.replace(':headers="headers"', ':headers="columns"')), [
-            `<template #item="{ item }">
+const SERIAL_ROW = `<template #item="{ item }">
   <tr>
     <VqSerialNo />
     <td>{{ item.name }}</td>
@@ -168,7 +154,21 @@ const serialNo = table({
     <td>{{ item.status }}</td>
   </tr>
 </template>`
-        ])
+
+const serialNo = table({
+    name: 'VqSerialNo',
+    kind: 'component',
+    description: 'A `<td>` with the row\'s number, counted across pages. Use it inside the `item` slot of a VqDataTable with `serial-no`, which adds the `#` column.',
+    component: VqSerialNo,
+    wraps: undefined,
+    events: [],
+    slots: [],
+    slotExamples: [],
+    notes: ['It works in the `item` slot only. Without that slot, `serial-no` numbers the rows by itself.'],
+    code: (context) => ({
+        imports: { [QNX]: ['VqDataTable', 'VqSerialNo'] },
+        script: HEADERS_SCRIPT,
+        template: tag('VqDataTable', [...tableAttrs(context), 'serial-no'], [SERIAL_ROW])
     }),
     examples: [
         {
@@ -187,14 +187,18 @@ const serialNo = table({
 const headersEntry = table({
     name: 'collectVqHeaders',
     kind: 'utility',
-    description: 'Prepends a `#` column to a headers array, for tables that render VqSerialNo.',
+    description: 'Prepends a `#` column to a headers array, for tables that render VqSerialNo. Use `serial-no` on VqDataTable instead, which adds the same column.',
     signature: 'collectVqHeaders(headers: DataTableHeader[]): DataTableHeader[]',
     params: [{ name: 'headers', type: 'DataTableHeader[]', description: 'Table headers.' }],
     returns: [{ name: '(array)', type: 'array', description: 'A new array that starts with `{ title: "#", sortable: false }`.' }],
     events: [],
     slots: [],
     slotExamples: [],
-    code: serialNo.code,
+    code: (context) => ({
+        imports: { [QNX]: ['VqDataTable', 'VqSerialNo', 'collectVqHeaders'] },
+        script: `${HEADERS_SCRIPT}\n\nconst columns = collectVqHeaders(headers)`,
+        template: tag('VqDataTable', tableAttrs(context).map((attr) => attr.replace(':headers="headers"', ':headers="columns"')), [SERIAL_ROW])
+    }),
     examples: [
         {
             title: 'Input and output',

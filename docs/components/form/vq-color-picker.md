@@ -1,6 +1,6 @@
 # VqColorPicker
 
-A color input for a form: a text field with a color picker in a menu. Wraps Vuetify's [`VColorInput`](https://vuetifyjs.com/en/api/v-color-input/).
+A color input for a form: a text field with a color picker in a menu. Wraps Vuetify's [`VColorInput`](https://vuetifyjs.com/en/api/v-color-input/). Outside a form, use `VColorInput` itself.
 
 ## Props
 

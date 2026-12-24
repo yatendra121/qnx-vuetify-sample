@@ -1,6 +1,6 @@
 # VqRadioGroup
 
-A group of radio buttons for a form. Wraps Vuetify's [`VRadioGroup`](https://vuetifyjs.com/en/api/v-radio-group/).
+A group of radio buttons for a form. Wraps Vuetify's [`VRadioGroup`](https://vuetifyjs.com/en/api/v-radio-group/). Outside a form, use `VRadioGroup` itself.
 
 ## Props
 

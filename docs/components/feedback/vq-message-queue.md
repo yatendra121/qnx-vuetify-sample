@@ -1,6 +1,6 @@
 # VqMessageQueue
 
-Shows short messages in a snackbar, one at a time. Wraps Vuetify's [`VSnackbarQueue`](https://vuetifyjs.com/en/api/v-snackbar-queue/).
+Shows short messages in a snackbar, one at a time. Wraps Vuetify's [`VSnackbarQueue`](https://vuetifyjs.com/en/api/v-snackbar-queue/). For a message that belongs to one page, use Vuetify's `VAlert` or `VSnackbar`.
 
 Mount it once, near the root of your app:
 
@@ -21,7 +21,7 @@ import { VqMessageQueue } from "@qnx/vuetify";
 
 ## Props
 
-None of its own. It takes any `VSnackbarQueue` prop, such as `location` (`"top center"` by default), `timeout`, `variant`, and `closable`.
+None of its own. It takes any `VSnackbarQueue` prop, such as `location` (`"top center"` by default), `timeout`, `variant`, and `closable` (`true` by default). They apply to every message.
 
 ## Slots
 
@@ -33,7 +33,7 @@ Every other slot is `VSnackbarQueue`'s own. The button reads Close, or Next (2) 
 
 ## useMessageInstance
 
-Returns `success`, `info`, `warning`, and `error`. Each takes the text of a message, and shows it in that colour.
+Returns `success`, `info`, `warning`, and `error`. Each takes a message as plain text, and shows it in that colour.
 
 ```vue
 <script setup>

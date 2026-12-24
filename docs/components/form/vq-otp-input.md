@@ -1,6 +1,6 @@
 # VqOtpInput
 
-An input for a one-time code. Wraps Vuetify's [`VOtpInput`](https://vuetifyjs.com/en/api/v-otp-input/), and adds a message below the boxes for the validation error.
+An input for a one-time code. Wraps Vuetify's [`VOtpInput`](https://vuetifyjs.com/en/api/v-otp-input/), and adds a message below the boxes for the validation error. Outside a form, use `VOtpInput` itself.
 
 ## Props
 

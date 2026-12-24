@@ -2,6 +2,8 @@
 
 A table that fetches its rows from your API, one page at a time, with server-side sorting. Wraps Vuetify's [`VDataTableServer`](https://vuetifyjs.com/en/api/v-data-table-server/).
 
+For rows that your app already has, use Vuetify's [`VDataTable`](https://vuetifyjs.com/en/api/v-data-table/). It pages, sorts, and searches them in the browser.
+
 ## Live demo
 
 <VDemo>
@@ -138,6 +140,11 @@ const headers = [{ title: "Name", key: "name" }];
   </VqDataTable>
 </template>
 ```
+
+## Limitations
+
+- `search` is sent to your API. It doesn't filter the rows on the page, as `VDataTable`'s does.
+- The page and the sorting aren't kept in the URL. To keep them, bind `v-model:page`, `v-model:items-per-page`, and `v-model:sort-by` to the route's query.
 
 <script setup>
 import DataTableExample from '../../../src/components/examples/data/DataTableExample.vue'

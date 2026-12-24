@@ -1,6 +1,6 @@
 # VqSubmitBtn
 
-A submit button that shows a spinner while its form's request runs. Wraps Vuetify's [`VBtn`](https://vuetifyjs.com/en/api/v-btn/).
+A submit button that shows a spinner while its form's request runs. Wraps Vuetify's [`VBtn`](https://vuetifyjs.com/en/api/v-btn/). For the form's other buttons, such as Cancel, use `VBtn` itself.
 
 ## Props
 
@@ -9,7 +9,7 @@ A submit button that shows a spinner while its form's request runs. Wraps Vuetif
 | `text` | `string` | `"Submit"` | The label, when there is no default slot. The default comes from the [locale](/composables/set-vq-locale). |
 | `form` | `string` | the form around it | `id` of the form to submit, for a button outside it. |
 
-It also takes any `VBtn` prop, event, and slot. `color` is `primary` by default.
+It also takes any `VBtn` prop, event, and slot. `color` is `primary` by default. Every submit button of a form shows the spinner, not only the one clicked.
 
 ## Example
 
