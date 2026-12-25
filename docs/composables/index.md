@@ -1,13 +1,12 @@
 # Composables & Utilities
 
+All of these are exported from `@qnx/vuetify`.
+
 | Export | Description |
 |--------|-------------|
-| [`useVqForm`](/composables/use-vq-form) | Creates a form component, and gives you `resetForm` |
-| [`useVqDataTable`](/composables/use-vq-data-table) | `VqDataTable` with a typed `item` slot prop |
-| [`useVqList`](/composables/use-vq-list) | `VqList` with a typed `items` slot prop |
-| [`useFormFilterRepository`](/composables/use-form-filter-repository) | Asks a list to refetch from outside it |
-| [`collectVqHeaders`](/composables/collect-vq-headers) | Adds a `#` column to table headers |
-| [`updateItemKeyValue`, `updateItemValue`, `deleteItemValue`](/composables/list-item-helpers) | Changes loaded rows without refetching |
-| [`setVqLocale`, `resetVqLocale`](/composables/set-vq-locale) | Overrides the library's built-in text |
-
-All of these are imported from `@qnx/vuetify`.
+| [`useVqForm`](/composables/use-vq-form) | Creates a form in script, with its values and methods |
+| [`useVqDataTable`](/composables/use-vq-data-table) | `VqDataTable`, typed for your rows |
+| [`useVqList`](/composables/use-vq-list) | `VqList`, typed for your items |
+| [`useVqListControls`](/composables/use-vq-list-controls) | Reloads a table or list, or changes its rows, from anywhere |
+| [`useMessageInstance`](/components/feedback/vq-message-queue#usemessageinstance) | Shows a message in a snackbar |
+| [`setVqLocale`, `resetVqLocale`](/composables/set-vq-locale) | Change the built-in texts |

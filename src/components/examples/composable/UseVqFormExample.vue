@@ -1,7 +1,7 @@
 <template>
   <v-card variant="outlined" rounded="lg" border>
     <v-card-text class="pa-6">
-      <ComposableForm action="users" @submited-success="onSuccess" @submited-error="onError">
+      <ComposableForm action="users" @success="onSuccess" @error="onError">
         <v-row>
           <v-col cols="12" md="6">
             <vq-text-field
@@ -40,14 +40,13 @@ import { object, string } from 'yup'
 import { useVqForm, VqSubmitBtn } from '@qnx/vuetify'
 import type { ApiResponse } from '@qnx/composables'
 
-const { wrapper: ComposableForm, resetForm: composableResetForm } = useVqForm({
-  formId: 'composable-form',
+const { wrapper: ComposableForm, reset: composableResetForm } = useVqForm({
+  id: 'composable-form',
   validationSchema: object({
     composableName: string().required().min(2).label('Full Name'),
     composableEmail: string().email().required().label('Email'),
   }),
-  // Must be a ref in 0.8.5: a plain object or no value logs a Vue warning.
-  initialValues: ref({ composableName: '', composableEmail: '' }),
+  initialValues: { composableName: '', composableEmail: '' },
 })
 
 const message = ref<string>()

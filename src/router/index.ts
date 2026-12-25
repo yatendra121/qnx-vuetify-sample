@@ -8,6 +8,11 @@ const routes = [
     component: () => import('@/views/Playground/index.vue'),
   },
   {
+    path: '/consumer-check',
+    name: 'consumer-check',
+    component: () => import('@/views/ConsumerCheck.vue'),
+  },
+  {
     path: '/:catchAll(.*)',
     redirect: '/',
   },

@@ -1,16 +1,16 @@
 <template>
   <v-card variant="outlined" rounded="lg" border class="mb-4">
-    <v-card-title class="d-flex align-center gap-2 pa-4 pb-3">
+    <v-card-title class="d-flex align-center ga-2 pa-4 pb-3">
       <v-avatar size="32" color="indigo" variant="tonal" rounded="md">
         <v-icon icon="mdi-form-select" size="18" />
       </v-avatar>
-      <span class="text-subtitle-1 font-weight-semibold">Autocomplete</span>
+      <span class="text-title-medium font-weight-semibold">Autocomplete</span>
     </v-card-title>
     <v-divider />
     <v-card-text class="pt-4">
       <v-row>
         <v-col cols="12" md="4">
-          <div class="text-caption text-medium-emphasis mb-1">
+          <div class="text-body-small text-medium-emphasis mb-1">
             vq-autocomplete (local items)
           </div>
           <vq-autocomplete
@@ -22,7 +22,7 @@
           />
         </v-col>
         <v-col cols="12" md="4">
-          <div class="text-caption text-medium-emphasis mb-1">
+          <div class="text-body-small text-medium-emphasis mb-1">
             vq-autocomplete (multiple + chips)
           </div>
           <vq-autocomplete
@@ -38,7 +38,7 @@
           />
         </v-col>
         <v-col cols="12" md="4">
-          <div class="text-caption text-medium-emphasis mb-1">
+          <div class="text-body-small text-medium-emphasis mb-1">
             vq-autocomplete (remote action)
           </div>
           <vq-autocomplete

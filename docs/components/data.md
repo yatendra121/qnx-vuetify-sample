@@ -1,38 +1,33 @@
 # Data Components
 
-Components that fetch from your API. See the [Server Contract](/guide/server-contract) for the response shape they need.
+Tables and lists that fetch their pages from your API. See the [Server Contract](/guide/server-contract) for the requests and responses.
 
 | Component | Description |
 |-----------|-------------|
-| [`VqDataTable`](/components/data/vq-data-table) | Server-side paginated table |
-| [`VqSerialNo`](/components/data/vq-serial-no) | Row number cell |
-| [`VqList`](/components/data/vq-list) | List that appends each page it fetches |
-| [`VqListLoadMoreBtn`](/components/data/vq-list-load-more-btn) | "Load More" button for `VqList` |
-| [`VqTableFilter`](/components/data/vq-table-filter) | Filter form paired to a table or list by `id` |
+| [`VqDataTable`](/components/data/vq-data-table) | A table with server-side pages and sorting |
+| [`VqDataTableItemAction`](/components/data/vq-data-table-item-action) | A row button with a confirmation dialog, such as delete |
+| [`VqSerialNo`](/components/data/vq-serial-no) | A row number cell, for rows you render yourself |
+| [`VqList`](/components/data/vq-list) | A list that adds each page to the ones it has |
+| [`VqListLoadMoreBtn`](/components/data/vq-list-load-more-btn) | A Load more button you place yourself |
+| [`VqTableFilter`](/components/data/vq-table-filter) | A filter form for a table or list |
 
-Related helpers: [`useVqDataTable`](/composables/use-vq-data-table), [`useVqList`](/composables/use-vq-list), [`collectVqHeaders`](/composables/collect-vq-headers), [`useFormFilterRepository`](/composables/use-form-filter-repository), and the [list item helpers](/composables/list-item-helpers).
+## The id
 
-## How the id works
+A table or list needs an `id` only when something else has to find it:
 
-A table or list keeps its rows under its `id`. `VqTableFilter` stores its values under the same `id`, so the two find each other wherever they are on the page.
+- a [`VqTableFilter`](/components/data/vq-table-filter) with the same `id` filters it
+- [`useVqListControls(id)`](/composables/use-vq-list-controls) reloads it, or changes its rows, from anywhere in the app
 
 ```vue
 <script setup>
-import { VqList, VqListLoadMoreBtn, VqTableFilter, VqTextField } from "@qnx/vuetify";
-
-const ignoreSubmit = () => {};
+import { VqList, VqTableFilter, VqTextField } from "@qnx/vuetify";
 </script>
 
 <template>
-  <VqTableFilter id="posts" @submit="ignoreSubmit">
+  <VqTableFilter id="posts">
     <VqTextField name="search" label="Search" />
   </VqTableFilter>
 
-  <VqList id="posts" action="posts" :page-size="15">
-    <template #default="{ items }">
-      <v-list-item v-for="post in items" :key="post.id" :title="post.title" />
-      <VqListLoadMoreBtn />
-    </template>
-  </VqList>
+  <VqList id="posts" action="posts" item-title="title" item-value="id" />
 </template>
 ```

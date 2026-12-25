@@ -2,8 +2,8 @@
   <v-container max-width="1000" class="py-6">
     <!-- Header -->
     <div class="mb-6">
-      <div class="text-h6 font-weight-bold">Datatable</div>
-      <div class="text-body-2 text-medium-emphasis mt-1">
+      <div class="text-title-large font-weight-bold">Datatable</div>
+      <div class="text-body-medium text-medium-emphasis mt-1">
         Server-side paginated table with filter support using
         <code class="text-primary">VqDataTable</code> +
         <code class="text-primary">VqTableFilter</code>.
@@ -12,11 +12,11 @@
 
     <!-- Filter bar -->
     <v-card variant="outlined" rounded="lg" class="mb-4" border>
-      <v-card-title class="d-flex align-center gap-2 pa-4">
+      <v-card-title class="d-flex align-center ga-2 pa-4">
         <v-avatar size="32" color="orange" variant="tonal" rounded="md">
           <v-icon icon="mdi-filter-outline" size="18" />
         </v-avatar>
-        <span class="text-subtitle-1 font-weight-semibold">VqTableFilter</span>
+        <span class="text-title-medium font-weight-semibold">VqTableFilter</span>
         <v-spacer />
         <vq-table-filter :id="tableId">
           <vq-text-field
@@ -34,11 +34,11 @@
 
     <!-- Table -->
     <v-card variant="outlined" rounded="lg" border>
-      <v-card-title class="d-flex align-center gap-2 pa-4 pb-3">
+      <v-card-title class="d-flex align-center ga-2 pa-4 pb-3">
         <v-avatar size="32" color="primary" variant="tonal" rounded="md">
           <v-icon icon="mdi-table" size="18" />
         </v-avatar>
-        <span class="text-subtitle-1 font-weight-semibold">VqDataTable</span>
+        <span class="text-title-medium font-weight-semibold">VqDataTable</span>
         <v-spacer />
         <v-chip size="x-small" color="success" variant="tonal"
           >GET users</v-chip
@@ -50,39 +50,20 @@
         :id="tableId"
         :headers="headers"
         action="users"
-      >
-        <template #item="{ item, index }">
-          <tr>
-            <VqSerialNo :index="index + 1" />
-            <td>{{ item.name }}</td>
-            <td>{{ item.email }}</td>
-            <td>{{ item.createdAt }}</td>
-          </tr>
-        </template>
-      </VqDataTable>
+        serial-no
+      />
     </v-card>
   </v-container>
 </template>
 
 <script setup lang="ts">
-import {
-  VqSerialNo,
-  collectVqHeaders,
-  useVqDataTable,
-} from "@qnx/vuetify";
+import { VqDataTable } from "@qnx/vuetify";
 
 const tableId = "user_data_table";
 
-const VqDataTable = useVqDataTable<{
-  id: string;
-  name: string;
-  email: string;
-  createdAt: string;
-}>();
-
-const headers = collectVqHeaders([
+const headers = [
   { title: "Name", key: "name" },
   { title: "Email", key: "email" },
   { title: "Created At", key: "createdAt" },
-]);
+];
 </script>

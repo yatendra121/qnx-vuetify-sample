@@ -1,31 +1,30 @@
 <template>
   <v-card variant="outlined" rounded="lg" border class="mb-4">
-    <v-card-title class="d-flex align-center gap-2 pa-4 pb-3">
+    <v-card-title class="d-flex align-center ga-2 pa-4 pb-3">
       <v-avatar size="32" color="teal" variant="tonal" rounded="md">
         <v-icon icon="mdi-calendar-clock" size="18" />
       </v-avatar>
-      <span class="text-subtitle-1 font-weight-semibold">Date / Time / Color</span>
+      <span class="text-title-medium font-weight-semibold">Date / Time / Color</span>
     </v-card-title>
     <v-divider />
     <v-card-text class="pt-4">
       <v-row>
         <v-col cols="12" md="4">
-          <div class="text-caption text-medium-emphasis mb-1">vq-date-picker</div>
-          <!-- Other attrs reach the picker, not the text field that opens it. -->
+          <div class="text-body-small text-medium-emphasis mb-1">vq-date-picker</div>
           <vq-date-picker
             label="Date"
             name="date"
           />
         </v-col>
         <v-col cols="12" md="4">
-          <div class="text-caption text-medium-emphasis mb-1">vq-time-picker</div>
+          <div class="text-body-small text-medium-emphasis mb-1">vq-time-picker</div>
           <vq-time-picker
             label="Time"
             name="time"
           />
         </v-col>
         <v-col cols="12" md="4">
-          <div class="text-caption text-medium-emphasis mb-1">vq-color-picker</div>
+          <div class="text-body-small text-medium-emphasis mb-1">vq-color-picker</div>
           <vq-color-picker
             label="Color"
             name="color"

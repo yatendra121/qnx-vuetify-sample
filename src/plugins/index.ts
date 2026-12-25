@@ -12,7 +12,6 @@ import router from "../router";
 import vqVuetify from "@qnx/vuetify";
 import vqVuetifyIntegrations from "@qnx/vuetify/integrations";
 import "./axios";
-import "./tinymce";
 
 // Types
 import type { App } from "vue";

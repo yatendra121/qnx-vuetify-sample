@@ -1,47 +1,50 @@
 # VqTextEditor
 
-A TinyMCE rich text editor bound to the parent form by `name`. It's exported from `@qnx/vuetify/integrations`.
+A TinyMCE rich text editor for a form. It comes from `@qnx/vuetify/integrations`. For text without formatting, use [`VqTextarea`](/components/form/vq-textarea).
 
 ## Setup
 
-TinyMCE isn't bundled. The component loads its script at runtime from `baseUrl` + `filesPath`.
+Install the Vue wrapper of TinyMCE:
 
 ```bash
 pnpm add @tinymce/tinymce-vue
 ```
 
-```typescript
-import { setConfig } from "@qnx/vuetify/integrations";
+TinyMCE itself isn't bundled. The editor loads its script from `/static/tinymce/tinymce.min.js` in your app. To load it from elsewhere, set its URL in Vuetify's defaults:
 
-// The trailing slash is required: the two parts are joined as they are.
-setConfig({ baseUrl: "https://cdnjs.cloudflare.com/ajax/libs/tinymce/7.9.1/" });
+```typescript
+import { createVuetify } from "vuetify";
+
+export default createVuetify({
+  defaults: {
+    VqTextEditor: {
+      tinymceScriptSrc: "/tinymce/tinymce.min.js",
+      licenseKey: "gpl",
+    },
+  },
+});
 ```
 
-Without this, `baseUrl` is `http://localhost:3000/`, which only works in local development if you serve TinyMCE yourself. To self-host, serve it from `<baseUrl>static/tinymce/tinymce.min.js`, the default `filesPath`.
+TinyMCE 7 shows a notice until it has a license key. `"gpl"` accepts its open-source license. With a commercial license, use your own key.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `name` | `string` | required | The field's key in the form values. |
-| `height` | `number` | `250` | Editor height in pixels. |
-| `isDark` | `boolean` | `false` | Uses the dark skin and content style. |
-| `baseUrl` | `string` | The `setConfig` value | Where TinyMCE is hosted, with a trailing slash. |
-| `filesPath` | `string` | `"static/tinymce/tinymce.min.js"` | Path of the script, relative to `baseUrl`. |
-| `label` | `string` | `""` | Has no effect in this version. |
-| `placeholder` | `string` | `""` | Has no effect in this version. |
+| `label` | `string` | `""` | Label above the editor. |
+| `placeholder` | `string` | `""` | Shown while the editor is empty. |
+| `height` | `number \| string` | `250` | Height in pixels, or a CSS length such as `"50vh"`. |
+| `isDark` | `boolean` | the Vuetify theme's | Uses TinyMCE's dark skin. |
+| `tinymceScriptSrc` | `string` | `"/static/tinymce/tinymce.min.js"` | URL of the TinyMCE script. |
+| `init` | `VqTextEditorInit` | `undefined` | TinyMCE options, merged over the defaults. |
 
-Other attributes aren't passed to the editor.
+It also takes [`name`, `rules`, `validateOn`, and `modelValue`](/components/form#field-props) like every field, `disabled`, `readonly`, and the message props of Vuetify's inputs, such as `hint` and `hide-details`. Any other attribute goes to the TinyMCE component, such as `license-key`.
 
-## Events and slots
-
-None. Don't use `v-model`: see [Values and v-model](/guide/usage/#values-and-v-model).
-
-## Value
-
-The editor's HTML as a string.
+TinyMCE's skins style the whole page, so don't show a light and a dark editor at the same time.
 
 ## Example
+
+The form stores the editor's HTML as a `string`. Sanitize it on your server before you show it with `v-html`: a user can send any HTML.
 
 ```vue
 <script setup>
@@ -55,19 +58,15 @@ const schema = object({
 </script>
 
 <template>
-  <VqForm id="post" action="posts" :validation-schema="schema">
-    <p class="text-subtitle-2 mb-2">Content</p>
+  <VqForm action="posts" :validation-schema="schema">
     <VqTextEditor
       name="content"
+      label="Content"
+      placeholder="Write your post"
       :height="400"
-      base-url="https://cdnjs.cloudflare.com/ajax/libs/tinymce/7.9.1/"
-      files-path="tinymce.min.js"
+      :init="{ menubar: false, toolbar: 'undo redo | bold italic | bullist numlist | link' }"
     />
     <VqSubmitBtn>Publish</VqSubmitBtn>
   </VqForm>
 </template>
 ```
-
-## Limitations
-
-The built-in plugin list includes `template`, which TinyMCE 7 removed. With TinyMCE 7, the browser logs a failed request for that plugin, but the editor still works.

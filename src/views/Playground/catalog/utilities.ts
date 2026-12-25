@@ -10,8 +10,12 @@ const localeControls = [
     text('confirmDeleteDescription', 'confirmDeleteDescription'),
     text('confirm', 'confirm'),
     text('cancel', 'cancel'),
-    text('changeStatusTooltip', 'changeStatusTooltip'),
-    text('submitErrorMessage', 'submitErrorMessage')
+    text('deleteTooltip', 'deleteTooltip'),
+    text('submitErrorMessage', 'submitErrorMessage'),
+    text('requestErrorMessage', 'requestErrorMessage'),
+    text('retry', 'retry'),
+    text('close', 'close'),
+    text('next', 'next')
 ].map((control) => ({ ...control, scope: 'scenario' as const }))
 
 const localeLines = (config: Record<string, unknown>) =>
@@ -43,7 +47,7 @@ const setLocale: PlaygroundEntry = {
     ],
     notes: [
         LOCALE_NOTE,
-        'Keys such as `confirmTitle` describe `VqDatatableItemAction`, which the installed version does not export, so nothing visible uses them here.'
+        'Keys such as `confirmTitle` and `deleteTooltip` are read by `VqDataTableItemAction`, shown on the /consumer-check page.'
     ],
     code: ({ config }) => ({
         imports: { [QNX]: ['setVqLocale'] },
@@ -79,7 +83,12 @@ const plugin = (name: string, importPath: PlaygroundEntry['importPath'], local: 
     demo: 'plugin',
     signature: `app.use(${local})`,
     returns: [{ name: 'void', description: 'Registers each `Vq*` component globally.' }],
-    params: [{ name: 'app', type: 'App', description: 'The Vue app, passed by `app.use`.' }],
+    params: [
+        { name: 'app', type: 'App', description: 'The Vue app, passed by `app.use`.' },
+        ...(importPath === QNX
+            ? [{ name: 'options', type: 'VqPluginOptions', description: '`{ locale }`: strings to override, as `setVqLocale` takes them.' }]
+            : [])
+    ],
     events: [],
     slots: [],
     controls: [],
@@ -92,27 +101,9 @@ const plugin = (name: string, importPath: PlaygroundEntry['importPath'], local: 
     examples: [{ title: 'Registered by this app', description: 'See `src/plugins/index.ts`.', code: `app.use(${local})` }]
 })
 
-const setConfig: PlaygroundEntry = {
-    ...plugin('setConfig', QNX_INTEGRATIONS, 'unused', 'Sets the default `baseUrl` that VqTextEditor uses to load the TinyMCE script.'),
-    exportName: 'setConfig',
-    kind: 'utility',
-    signature: 'setConfig({ baseUrl: string }): void',
-    params: [{ name: 'baseUrl', type: 'string', description: 'URL prefix ending in `/`. An empty string is ignored.' }],
-    returns: [{ name: 'void', description: 'Changes the default for editors mounted afterwards.' }],
-    controls: [{ ...text('baseUrl', 'baseUrl', 'https://cdn.example.com/'), scope: 'scenario' }],
-    notes: ['This page puts the app\'s own value back when you leave.'],
-    code: ({ config }) => ({
-        imports: { [QNX_INTEGRATIONS]: ['setConfig'] },
-        script: `setConfig({ baseUrl: '${config.baseUrl}' })`,
-        template: '<VqTextEditor name="description" />'
-    }),
-    examples: [{ title: 'Registered by this app', description: 'See `src/plugins/tinymce.ts`.', code: `setConfig({ baseUrl: TINYMCE_BASE_URL })` }]
-}
-
 export const utilityEntries = [
-    plugin('vqVuetify (default)', QNX, 'vqVuetify', 'Vue plugin that registers the components of the main entry globally. Composables and helpers still need an import.'),
+    plugin('vqVuetify (default)', QNX, 'vqVuetify', 'Vue plugin that registers the components of the main entry globally, and installs Pinia when the app has none. Takes `{ locale }`. Composables and helpers still need an import.'),
     plugin('VqVuetifyIntegrations (default)', QNX_INTEGRATIONS, 'VqVuetifyIntegrations', 'Vue plugin that registers VqTextEditor globally.'),
-    setConfig,
     setLocale,
     resetLocale
 ]

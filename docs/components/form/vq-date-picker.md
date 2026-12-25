@@ -1,59 +1,42 @@
 # VqDatePicker
 
-A validated date input: a read-only text field that opens Vuetify's `VDatePicker` in a menu or dialog.
+A date input for a form: the user types a date, or picks one in a menu. Wraps Vuetify's [`VDateInput`](https://vuetifyjs.com/en/api/v-date-input/). Outside a form, use `VDateInput` itself. Its value is a `Date`, not a string.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `name` | `string` | required | The field's key in the form values. |
-| `label` | `string` | `""` | Label of the text field. |
-| `type` | `boolean` | `false` | `false` opens a menu, `true` opens a dialog. Read once. |
-| `multiple` | `boolean` | `false` | Has no effect in this version. |
+| `multiple` | `boolean \| "range" \| number` | `false` | Picks several dates (`true`), a range (`"range"`), or up to that many dates (a number). The value is then an array. |
+| `dateOnly` | `boolean` | `true` | Stores `YYYY-MM-DD` strings. `false` stores `Date` objects. |
 
-Any other attribute goes to [`VDatePicker`](https://vuetifyjs.com/api/v-date-picker), **not** the text field. For example `min`, `max`, and `color` work, but `variant` and `prepend-inner-icon` don't.
-
-## Events and slots
-
-There are no events of its own. Listeners and slots go to `VDatePicker`. Don't use `v-model`: see [Values and v-model](/guide/usage/#values-and-v-model).
+It also takes [`name`, `rules`, `validateOn`, and `modelValue`](/components/form#field-props) like every field, and any `VDateInput` prop, such as `label`, `min`, `max`, `allowed-dates`, `display-format`, and `hide-actions`.
 
 ## Value
 
-- A picked date is stored as a `Date` at local midnight, and shown as `YYYY-MM-DD`.
-- `initial-values` can be a `Date` or a string.
-- The menu stays open after picking. Click outside to close it.
+A `YYYY-MM-DD` string, whatever format the field shows. It is the same day in every time zone. `initial-values` can be such a string, a `Date`, or a timestamp at midnight UTC, such as `2026-01-15T00:00:00Z`.
 
-::: warning Time zones
-- A date-only string such as `2024-03-05` is read as UTC, so it shows as `2024-03-04` west of Greenwich.
-- A `Date` goes into a JSON body as UTC, so a date picked in India, for example, reaches the server as the previous day.
+::: warning
+With `:date-only="false"`, the value is a `Date` at local midnight. JSON converts it to UTC, so east of Greenwich your server receives the previous day.
 :::
 
 ## Example
 
-Use Yup's `date()`, since the value is a `Date`.
-
 ```vue
 <script setup>
 import { VqForm, VqDatePicker, VqSubmitBtn } from "@qnx/vuetify";
-import { date, object } from "yup";
+import { array, object, string } from "yup";
 
 const schema = object({
-  birthDate: date().required("Date of birth is required"),
+  birthday: string().nullable(),
+  stay: array().required("Choose your dates"),
 });
 </script>
 
 <template>
-  <VqForm id="profile" action="profile" :validation-schema="schema">
-    <VqDatePicker name="birthDate" label="Date of birth" />
-    <VqSubmitBtn>Save</VqSubmitBtn>
+  <VqForm action="bookings" :validation-schema="schema">
+    <VqDatePicker name="birthday" label="Birthday" clearable />
+    <VqDatePicker name="stay" label="Stay" multiple="range" min="2026-01-01" />
+    <VqSubmitBtn>Book</VqSubmitBtn>
   </VqForm>
-</template>
-```
-
-## Dialog with a limit
-
-```vue
-<template>
-  <VqDatePicker name="eventDate" label="Event date" type min="2026-01-01" />
 </template>
 ```

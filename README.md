@@ -21,6 +21,7 @@ pnpm install
 | `pnpm dev` | Runs the Playground at http://localhost:3000 |
 | `pnpm build` | Type-checks and builds the Playground |
 | `pnpm preview` | Serves the built Playground |
+| `pnpm lint` | Lints the code, and fixes what it can |
 | `pnpm docs:dev` | Runs the docs site |
 | `pnpm docs:build` | Builds the docs site |
 | `pnpm docs:serve` | Serves the built docs site |
@@ -40,7 +41,7 @@ pnpm install
 
 ## Library version
 
-The docs describe the installed `@qnx/vuetify` version. When you upgrade it, re-check [Limitations](docs/guide/limitations.md), since fixes will make some entries out of date.
+The docs describe the installed `@qnx/vuetify` version. When you upgrade it, check them against its [changelog](https://github.com/yatendra121/vq-vuetify/blob/main/CHANGELOG.md).
 
 ## Contributing
 

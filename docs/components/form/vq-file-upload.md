@@ -1,51 +1,29 @@
 # VqFileUpload
 
-A drag-and-drop file upload. Wraps Vuetify's `VFileUpload` and binds to the parent form by `name`.
+A drag-and-drop file upload for a form. Wraps Vuetify's [`VFileUpload`](https://vuetifyjs.com/en/api/v-file-upload/). Outside a form, use `VFileUpload` itself.
 
 ## Props
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `name` | `string` | required | The field's key in the form values. |
-
-Any other attribute goes to [`VFileUpload`](https://vuetifyjs.com/api/v-file-upload), including `multiple` and `accept`.
-
-`VFileUpload` is a regular Vuetify component from version 4.1, so no Labs import is needed.
-
-## Events and slots
-
-There are no events of its own. Listeners and slots go to `VFileUpload`. Don't use `v-model`: see [Values and v-model](/guide/usage/#values-and-v-model).
-
-## Value
-
-A `File`, or a `File[]` with `multiple`. Unlike `VqFileInput`, it's stored under `name` itself.
+None of its own. It takes [`name`, `rules`, `validateOn`, and `modelValue`](/components/form#field-props) like every field, and any `VFileUpload` prop or `<input>` attribute, such as `title`, `multiple`, and `accept`.
 
 ## Example
 
-Set `form-data` on the form, because a JSON body can't carry a file.
+The form stores a `File`, or a `File[]` with `multiple`. Set `form-data` on the form, because JSON can't carry a file. The upload has no progress bar: the form only shows that it is sending.
 
 ```vue
 <script setup>
 import { VqForm, VqFileUpload, VqSubmitBtn } from "@qnx/vuetify";
-import { mixed, object } from "yup";
+import { array, object } from "yup";
 
 const schema = object({
-  file: mixed().required("Please select a file"),
+  documents: array().required("Add a document").min(1, "Add a document"),
 });
 </script>
 
 <template>
-  <VqForm id="upload" action="files" form-data :validation-schema="schema">
-    <VqFileUpload name="file" />
+  <VqForm action="documents" form-data :validation-schema="schema">
+    <VqFileUpload name="documents" multiple accept="application/pdf" />
     <VqSubmitBtn>Upload</VqSubmitBtn>
   </VqForm>
-</template>
-```
-
-## Multiple files
-
-```vue
-<template>
-  <VqFileUpload name="attachments" multiple accept="application/pdf" />
 </template>
 ```

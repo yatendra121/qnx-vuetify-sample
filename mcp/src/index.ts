@@ -65,7 +65,7 @@ server.registerTool('get_composable_list', {
 server.registerTool('get_composable_docs', {
   description: 'Full documentation for a @qnx/vuetify composable',
   inputSchema: {
-    name: z.string().describe('Composable name, e.g. useVqForm, useVqDataTable, collectVqHeaders')
+    name: z.string().describe('Composable name, e.g. useVqForm, useVqDataTable, setVqLocale')
   }
 }, async ({ name }) => {
   const key = name.trim().toLowerCase()

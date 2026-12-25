@@ -18,7 +18,7 @@
     :items-per-page="5"
     @update:options="log('update:options', $event)"
   />
-  <VqList v-else :id="targetId" :action="action" :page-size="5">
+  <VqList v-else :id="targetId" :action="action" :items-per-page="5">
     <template #default="{ items, loading }">
       <EmptyState v-if="!items.length && !loading" title="No members" description="Nothing matches these filters." />
       <v-list-item v-for="item in items as any[]" :key="item.id" :title="item.name" :subtitle="item.plan" />

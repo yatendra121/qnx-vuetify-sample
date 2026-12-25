@@ -1,27 +1,17 @@
 # VqSubmitBtn
 
-A submit button that shows a spinner while its form's request runs. Wraps Vuetify's `VBtn`.
+A submit button that shows a spinner while its form's request runs. Wraps Vuetify's [`VBtn`](https://vuetifyjs.com/en/api/v-btn/). For the form's other buttons, such as Cancel, use `VBtn` itself.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `text` | `string` | `undefined` | Button text, when there's no default slot. Falls back to the [locale](/composables/set-vq-locale) `submit` text. |
-| `form` | `string` | `undefined` | The `id` of the form to submit, for a button placed outside it. |
+| `text` | `string` | `"Submit"` | The label, when there is no default slot. The default comes from the [locale](/composables/set-vq-locale). |
+| `form` | `string` | the form around it | `id` of the form to submit, for a button outside it. |
 
-Any other attribute goes to [`VBtn`](https://vuetifyjs.com/api/v-btn), including `block`, `size`, and `variant`. `color` defaults to `primary`.
+It also takes any `VBtn` prop, event, and slot. `color` is `primary` by default. Every submit button of a form shows the spinner, not only the one clicked.
 
-## Events and slots
-
-There are no events of its own. Listeners go to `VBtn`.
-
-| Slot | Description |
-|------|-------------|
-| `default` | Button content. Replaces `text`. |
-
-`VBtn` ignores clicks while its spinner shows, but pressing Enter in a field can still submit the form again.
-
-## Inside a form
+## Example
 
 ```vue
 <script setup>
@@ -29,16 +19,16 @@ import { VqForm, VqTextField, VqSubmitBtn } from "@qnx/vuetify";
 </script>
 
 <template>
-  <VqForm id="create-user" action="users">
+  <VqForm action="users">
     <VqTextField name="name" label="Name" />
-    <VqSubmitBtn text="Create user" />
+    <VqSubmitBtn text="Create user" prepend-icon="mdi-check" block />
   </VqForm>
 </template>
 ```
 
 ## Outside a form
 
-The `form` prop connects the button to the form, but it doesn't show the spinner in this version.
+Give the form an `id`, and pass it to the button as `form`. This is useful for the buttons of a dialog:
 
 ```vue
 <script setup>
@@ -46,18 +36,15 @@ import { VqForm, VqTextField, VqSubmitBtn } from "@qnx/vuetify";
 </script>
 
 <template>
-  <VqForm id="my-form" action="users">
-    <VqTextField name="name" label="Name" />
-  </VqForm>
-
-  <VqSubmitBtn form="my-form">Submit</VqSubmitBtn>
-</template>
-```
-
-## With VBtn props
-
-```vue
-<template>
-  <VqSubmitBtn block color="success" size="large" prepend-icon="mdi-check">Save</VqSubmitBtn>
+  <v-card title="New user">
+    <v-card-text>
+      <VqForm id="new-user" action="users">
+        <VqTextField name="name" label="Name" />
+      </VqForm>
+    </v-card-text>
+    <v-card-actions>
+      <VqSubmitBtn form="new-user" text="Create" />
+    </v-card-actions>
+  </v-card>
 </template>
 ```

@@ -1,42 +1,24 @@
 # VqAutocomplete
 
-A validated autocomplete with static options, or options loaded from your API. Wraps Vuetify's `VAutocomplete`.
+A searchable select for a form, which can load its options from your API. Wraps Vuetify's [`VAutocomplete`](https://vuetifyjs.com/en/api/v-autocomplete/). Outside a form, use `VAutocomplete` itself.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `name` | `string` | required | The field's key in the form values. |
-| `items` | `array` | `[]` | Static options. Read once when the component is created. |
-| `action` | `string` | `undefined` | URL to load options from, once when the component is created. See the [response shape](/guide/server-contract#vqautocomplete). |
+| `items` | `array` | `[]` | The options, when there is no `action`. |
+| `action` | `string` | `undefined` | URL to load the options from. A change loads them again. See the [response](/guide/server-contract#vqautocomplete). |
+| `params` | `object` | `undefined` | Extra query values for `action`, such as `{ active: 1 }`. A change loads the options again. |
+| `serverSearch` | `boolean` | `false` | Sends the typed text to `action`. See [Searching on the server](#searching-on-the-server). |
+| `filterDebounce` | `number \| string` | `300` | Delay in ms before the typed text is sent. |
 
-Any other attribute goes to [`VAutocomplete`](https://vuetifyjs.com/api/v-autocomplete), including `item-title`, `item-value`, `multiple`, and `chips`.
+It also takes [`name`, `rules`, `validateOn`, and `modelValue`](/components/form#field-props) like every field, and any `VAutocomplete` prop, such as `label`, `item-title`, `item-value`, `multiple`, and `chips`.
 
-## Events and slots
+## Events
 
-There are no events of its own. Listeners and slots go to `VAutocomplete`. Don't use `v-model`: see [Values and v-model](/guide/usage/#values-and-v-model).
-
-A failed `action` request logs to the console and leaves the options empty.
-
-## Static options
-
-```vue
-<script setup>
-import { VqForm, VqAutocomplete, VqSubmitBtn } from "@qnx/vuetify";
-import { object, string } from "yup";
-
-const schema = object({
-  role: string().required("Please select a role"),
-});
-</script>
-
-<template>
-  <VqForm id="assign-role" action="users/role" method="PUT" :validation-schema="schema">
-    <VqAutocomplete name="role" label="Role" :items="['Admin', 'Editor', 'Viewer']" />
-    <VqSubmitBtn>Assign</VqSubmitBtn>
-  </VqForm>
-</template>
-```
+| Event | Payload | Fires when |
+|-------|---------|------------|
+| `error` | `unknown` | Loading the options failed. The menu then shows a message and a Retry button. |
 
 ## Options from your API
 
@@ -46,53 +28,78 @@ import { VqForm, VqAutocomplete, VqSubmitBtn } from "@qnx/vuetify";
 import { number, object } from "yup";
 
 const schema = object({
-  country_id: number().required("Please select a country"),
+  countryId: number().required("Select a country"),
 });
 </script>
 
 <template>
-  <VqForm id="address" action="address" :validation-schema="schema">
+  <VqForm action="address" :validation-schema="schema">
     <VqAutocomplete
-      name="country_id"
+      name="countryId"
       label="Country"
       action="countries"
       item-title="name"
       item-value="id"
     />
-    <VqSubmitBtn>Save</VqSubmitBtn>
+    <VqSubmitBtn />
   </VqForm>
 </template>
 ```
 
-## Multiple selection
+The options load once, and typing searches among them.
 
-```vue
-<template>
-  <VqAutocomplete
-    name="tags"
-    label="Tags"
-    :items="['Vue', 'Vuetify', 'TypeScript']"
-    multiple
-    chips
-    closable-chips
-  />
-</template>
-```
+## Searching on the server
 
-## Options that change
-
-`items` and `action` are only read once. To load different options, for example cities for a selected country, give the component a new `key`:
+When the endpoint returns only some of the options, such as one page, set `server-search`. The typed text is sent as `search`, and the menu shows what the server answers. Scrolling the menu doesn't load more.
 
 ```vue
 <script setup>
-import { computed, ref } from "vue";
-import { VqAutocomplete } from "@qnx/vuetify";
+import { VqForm, VqAutocomplete, VqSubmitBtn } from "@qnx/vuetify";
 
-const countryId = ref(1);
-const citiesUrl = computed(() => `countries/${countryId.value}/cities`);
+const project = { id: 3, ownerId: 7, owner: { id: 7, name: "Asha" } };
 </script>
 
 <template>
-  <VqAutocomplete :key="citiesUrl" name="city_id" label="City" :action="citiesUrl" />
+  <VqForm :action="`projects/${project.id}`" method="PUT" :initial-values="{ ownerId: project.ownerId }">
+    <VqAutocomplete
+      name="ownerId"
+      label="Owner"
+      action="users"
+      server-search
+      :items="[project.owner]"
+      item-title="name"
+      item-value="id"
+    />
+    <VqSubmitBtn />
+  </VqForm>
+</template>
+```
+
+Pass the option of a saved value in `items`, as here. Otherwise the field shows the bare value when the server's answer doesn't include it.
+
+## Options that depend on another field
+
+```vue
+<script setup>
+import { VqForm, VqAutocomplete, VqSelect } from "@qnx/vuetify";
+
+const countries = [
+  { title: "India", value: "in" },
+  { title: "Spain", value: "es" },
+];
+</script>
+
+<template>
+  <VqForm v-slot="{ values }" action="address" :initial-values="{ country: 'in' }">
+    <VqSelect name="country" label="Country" :items="countries" />
+    <VqAutocomplete
+      name="cityId"
+      label="City"
+      action="cities"
+      :params="{ country: values.country }"
+      item-title="name"
+      item-value="id"
+    />
+  </VqForm>
 </template>
 ```

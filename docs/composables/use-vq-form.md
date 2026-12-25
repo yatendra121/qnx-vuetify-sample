@@ -1,6 +1,6 @@
 # useVqForm
 
-Creates a form and returns its component along with `resetForm`, for when you need to reset the form from script.
+Creates a form in script, and returns its component with its values and methods. Use it when script needs the form's values. Otherwise [`VqForm`](/components/form/vq-form) is simpler.
 
 ## Live demo
 
@@ -8,7 +8,7 @@ Creates a form and returns its component along with `resetForm`, for when you ne
   <UseVqFormExample />
 </VDemo>
 
-The demo uses an in-browser mock API.
+The demo uses a mock API.
 
 ::: details View source code
 <<< ../../src/components/examples/composable/UseVqFormExample.vue
@@ -16,84 +16,74 @@ The demo uses an in-browser mock API.
 
 ## Parameters
 
+`useVqForm(options?)` takes the options of vee-validate's [`useForm`](https://vee-validate.logaretm.com/v4/api/use-form/), and `id` and `valuesSchema`:
+
 | Option | Type | Description |
 |--------|------|-------------|
-| `formId` | `string` | Required. Identifies the form for `VqSubmitBtn`. |
-| `validationSchema` | `object` | Schema for vee-validate, such as a Yup object. |
-| `initialValues` | `Ref<object>` | **Must be a ref.** Applied when the ref changes, not on creation. See [Pre-filling values](#pre-filling-values). |
-| `valuesSchema` | `object` | Maps nested values, as on [`VqForm`](/components/form/vq-form#mapping-nested-values). |
+| `validationSchema` | `object` | A schema for vee-validate, such as a yup object. |
+| `initialValues` | an object, a ref, or a getter | Starting values. The form resets when a ref or getter changes. |
+| `valuesSchema` | `object` | [Maps nested values](/components/form/vq-form#mapping-nested-values) to field names. |
+| `id` | `string` | Needed only for a [`VqSubmitBtn` outside the form](/components/form/vq-submit-btn#outside-a-form). |
 
 ## Returns
 
-| Key | Type | Description |
-|-----|------|-------------|
-| `wrapper` | `Component` | The form. Rename it when destructuring and use it in your template. |
-| `resetForm` | `(state?) => void` | vee-validate's [`resetForm`](https://vee-validate.logaretm.com/v4/api/use-form/#composable-returns). Restores the last applied values, or empty fields if none were applied. |
+| Key | Description |
+|-----|-------------|
+| `wrapper` | The form component. Give it a name when you destructure it. |
+| `values` | The current values, reactive. |
+| `errors`, `meta` | Refs to the errors by field, and to vee-validate's form state (`valid`, `dirty`, `touched`). |
+| `reset(state?)` | Puts the starting values back, or sets new ones: `reset({ values })`. Clears the errors. |
+| `setFieldValue`, `setValues`, `setErrors`, `validate` | vee-validate's methods for this form. |
 
-## The wrapper component
+The `wrapper` takes the [props](/components/form/vq-form#props) of `VqForm`, except the four options above, and has its events and slot.
 
-`wrapper` takes the same `action`, `method`, `formData`, `successResponseHandler`, and `errorResponseHandler` props as `VqForm`, and fires the same [events](/components/form/vq-form#events).
-
-It has no `id` prop, and doesn't set an `id` on the `<form>`, so a `VqSubmitBtn` must be inside it.
-
-## Resetting after success
+## Example
 
 ```vue
 <script setup>
-import { ref } from "vue";
-import { useVqForm, VqTextField, VqSubmitBtn } from "@qnx/vuetify";
-import { object, string } from "yup";
+import { computed } from "vue";
+import { useVqForm, VqNumberInput, VqSubmitBtn } from "@qnx/vuetify";
+import { number, object } from "yup";
 
-const { wrapper: UserForm, resetForm } = useVqForm({
-  formId: "create-user",
+const { wrapper: OrderForm, values, reset } = useVqForm({
   validationSchema: object({
-    name: string().required("Name is required"),
+    quantity: number().required("Enter a quantity").min(1, "Order at least one"),
   }),
-  initialValues: ref({ name: "" }),
+  initialValues: { quantity: 1 },
 });
+
+const total = computed(() => (values.quantity ?? 0) * 25);
 </script>
 
 <template>
-  <UserForm action="users" @submited-success="resetForm()">
+  <OrderForm action="orders" @success="reset()">
+    <VqNumberInput name="quantity" label="Quantity" :min="1" />
+    <p>Total: €{{ total }}</p>
+    <VqSubmitBtn>Order</VqSubmitBtn>
+  </OrderForm>
+</template>
+```
+
+## Values that load later
+
+Pass a ref or a getter as `initialValues`, and the form fills in when the values arrive:
+
+```vue
+<script setup>
+import { useAxios } from "@qnx/composables";
+import { useVqForm, VqTextField, VqSubmitBtn } from "@qnx/vuetify";
+
+const { data } = useAxios("users/7");
+const { wrapper: UserForm } = useVqForm({ initialValues: () => data.value?.data });
+</script>
+
+<template>
+  <UserForm action="users/7" method="PUT">
     <VqTextField name="name" label="Name" />
-    <VqSubmitBtn>Create</VqSubmitBtn>
-    <v-btn variant="text" @click="resetForm()">Clear</v-btn>
+    <VqSubmitBtn>Save</VqSubmitBtn>
   </UserForm>
 </template>
 ```
-
-## Pre-filling values
-
-Since `initialValues` is only applied when the ref changes, set the ref after mounting. This also suits values you load from an API.
-
-```vue
-<script setup>
-import { onMounted, ref } from "vue";
-import { useVqForm, VqTextField, VqSubmitBtn } from "@qnx/vuetify";
-
-const user = ref({});
-
-const { wrapper: EditForm } = useVqForm({
-  formId: "edit-user",
-  initialValues: user,
-});
-
-onMounted(() => {
-  user.value = { name: "Asha" };
-});
-</script>
-
-<template>
-  <EditForm action="users/7" method="PUT">
-    <VqTextField name="name" label="Name" />
-    <VqSubmitBtn>Save</VqSubmitBtn>
-  </EditForm>
-</template>
-```
-
-::: warning Always pass a ref
-A plain object isn't applied at all, and it logs `Invalid watch source`, as does leaving out `initialValues`.
-:::
 
 <script setup>
 import UseVqFormExample from '../../src/components/examples/composable/UseVqFormExample.vue'

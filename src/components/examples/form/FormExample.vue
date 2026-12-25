@@ -2,8 +2,8 @@
   <v-container max-width="1000" class="py-6">
     <!-- Header -->
     <div class="mb-6">
-      <div class="text-h6 font-weight-bold">Form Components</div>
-      <div class="text-body-2 text-medium-emphasis mt-1">
+      <div class="text-title-large font-weight-bold">Form Components</div>
+      <div class="text-body-medium text-medium-emphasis mt-1">
         All <code class="text-primary">@qnx/vuetify</code> input components with
         vee-validate + yup schema validation.
       </div>
@@ -14,8 +14,8 @@
       id="showcase-form"
       action="users"
       :validation-schema="userSchema"
-      @submited-success="onSuccess"
-      @submited-error="onError"
+      @success="onSuccess"
+      @error="onError"
     >
       <TextInputsCard />
       <AutocompleteCard />
@@ -71,8 +71,8 @@ const userSchema = object({
   time:  string().label('Time'),
   color: string().label('Color'),
 
-  // File: VqFileInput stores its value under `name[file]`
-  'file[file]': mixed().label('Attachment'),
+  // File: VqFileInput stores its value at `name`, like every field
+  file: mixed().label('Attachment'),
 
   // Toggles
   isAdmin: boolean().label('Is Admin'),

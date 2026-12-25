@@ -1,19 +1,12 @@
 # VqListLoadMoreBtn
 
-A "Load More" button for `VqList`. It must be inside a `VqList`, which it finds by injection.
+The Load more button of a [`VqList`](/components/data/vq-list), to place or restyle yourself. Wraps Vuetify's [`VBtn`](https://vuetifyjs.com/en/api/v-btn/).
+
+A `VqList` shows one below its items. When you put one in the list, the list leaves out its own. The button shows a spinner while a page loads, and disappears once every item is loaded. Outside a `VqList` it does nothing.
 
 ## Props
 
-None. Any attribute goes to [`VBtn`](https://vuetifyjs.com/api/v-btn). `color` defaults to `primary`.
-
-## Events and slots
-
-There are no events of its own. Slots go to `VBtn`, so its `prepend` and `append` slots work, and the `default` slot replaces the label. Otherwise the label comes from the [locale](/composables/set-vq-locale) `loadMore` text.
-
-## Behaviour
-
-- It shows a spinner and is disabled during a request.
-- It disappears once every item has loaded.
+None of its own. It takes any `VBtn` prop, event, and slot. `color` is `primary` by default, and the label comes from the [locale](/composables/set-vq-locale).
 
 ## Example
 
@@ -23,10 +16,10 @@ import { VqList, VqListLoadMoreBtn } from "@qnx/vuetify";
 </script>
 
 <template>
-  <VqList id="posts" action="posts">
+  <VqList action="posts">
     <template #default="{ items }">
       <v-list-item v-for="post in items" :key="post.id" :title="post.title" />
-      <VqListLoadMoreBtn block variant="tonal" />
+      <VqListLoadMoreBtn block variant="tonal">More posts</VqListLoadMoreBtn>
     </template>
   </VqList>
 </template>

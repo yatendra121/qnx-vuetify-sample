@@ -1,26 +1,20 @@
 # VqTimePicker
 
-A validated time input: a read-only text field that opens Vuetify's `VTimePicker` in a menu or dialog.
+A time input for a form: the user types a time, or picks one in a menu. Wraps Vuetify's [`VTimeInput`](https://vuetifyjs.com/en/api/v-time-input/). Outside a form, use `VTimeInput` itself.
 
 ## Props
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `name` | `string` | required | The field's key in the form values. |
-| `label` | `string` | `""` | Label of the text field. |
-| `type` | `boolean` | `false` | `false` opens a menu, `true` opens a dialog. Read once. |
+None of its own. It takes [`name`, `rules`, `validateOn`, and `modelValue`](/components/form#field-props) like every field, and any `VTimeInput` prop, such as `label`, `format`, `min`, `max`, `use-seconds`, and `picker-props`.
 
-Any other attribute goes to [`VTimePicker`](https://vuetifyjs.com/api/v-time-picker), **not** the text field. The picker defaults to `format="24hr"` and `title="Select Time"`, and you can override both.
-
-## Events and slots
-
-There are no events of its own. Listeners and slots go to `VTimePicker`. Don't use `v-model`: see [Values and v-model](/guide/usage/#values-and-v-model).
+Set `min`, `max`, and the `allowed-*` props on the field. In `picker-props` they limit only the menu, not a typed time.
 
 ## Value
 
-The string `VTimePicker` emits, such as `14:30`.
+An `HH:mm` string such as `14:30`, or `HH:mm:ss` with `use-seconds`, whatever format the field shows. A time outside `min` and `max` becomes the nearest limit when the user leaves the field.
 
 ## Example
+
+The field shows the time in the format of Vuetify's locale. `format="24hr"` shows a 24-hour time, and `variant: "dial"` shows a clock face in the menu.
 
 ```vue
 <script setup>
@@ -28,22 +22,15 @@ import { VqForm, VqTimePicker, VqSubmitBtn } from "@qnx/vuetify";
 import { object, string } from "yup";
 
 const schema = object({
-  meetingTime: string().required("Meeting time is required"),
+  startsAt: string().required("Choose a time"),
 });
 </script>
 
 <template>
-  <VqForm id="schedule" action="meetings" :validation-schema="schema">
-    <VqTimePicker name="meetingTime" label="Meeting time" />
+  <VqForm action="meetings" :validation-schema="schema">
+    <VqTimePicker name="startsAt" label="Starts at" min="09:00" max="18:00" />
+    <VqTimePicker name="reminder" label="Reminder" format="24hr" :picker-props="{ variant: 'dial' }" />
     <VqSubmitBtn>Schedule</VqSubmitBtn>
   </VqForm>
-</template>
-```
-
-## Dialog with a 12-hour clock
-
-```vue
-<template>
-  <VqTimePicker name="alarm" label="Alarm" type format="ampm" />
 </template>
 ```

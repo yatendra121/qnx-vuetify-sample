@@ -1,18 +1,10 @@
 # VqTextarea
 
-A validated multi-line text input. Wraps Vuetify's `VTextarea` and binds to the parent form by `name`.
+A multi-line text input for a form. Wraps Vuetify's [`VTextarea`](https://vuetifyjs.com/en/api/v-textarea/). Outside a form, use `VTextarea` itself.
 
 ## Props
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `name` | `string` | required | The field's key in the form values. |
-
-Any other attribute goes to [`VTextarea`](https://vuetifyjs.com/api/v-textarea), including `rows`, `auto-grow`, and `counter`.
-
-## Events and slots
-
-There are no events of its own. Listeners and slots go to `VTextarea`. Don't use `v-model`: see [Values and v-model](/guide/usage/#values-and-v-model).
+None of its own. It takes [`name`, `rules`, `validateOn`, and `modelValue`](/components/form#field-props) like every field, and any `VTextarea` prop, such as `label`, `rows`, `auto-grow`, and `counter`.
 
 ## Example
 
@@ -22,22 +14,14 @@ import { VqForm, VqTextarea, VqSubmitBtn } from "@qnx/vuetify";
 import { object, string } from "yup";
 
 const schema = object({
-  message: string().required("Message is required").min(10, "Min 10 characters"),
+  message: string().required("Message is required").max(500, "Use at most 500 characters"),
 });
 </script>
 
 <template>
-  <VqForm id="contact" action="contact" :validation-schema="schema">
-    <VqTextarea name="message" label="Message" :rows="4" counter />
+  <VqForm action="contact" :validation-schema="schema">
+    <VqTextarea name="message" label="Message" :rows="3" auto-grow counter="500" />
     <VqSubmitBtn>Send</VqSubmitBtn>
   </VqForm>
-</template>
-```
-
-## Auto-grow
-
-```vue
-<template>
-  <VqTextarea name="notes" label="Notes" auto-grow :rows="2" :max-rows="10" />
 </template>
 ```

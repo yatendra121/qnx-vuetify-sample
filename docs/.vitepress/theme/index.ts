@@ -5,7 +5,7 @@ import * as components from 'vuetify/components'
 import * as directives from 'vuetify/directives'
 import { createPinia } from 'pinia'
 import vqVuetify from '@qnx/vuetify'
-import { AxiosPlugin } from '@qnx/composables/axios'
+import { setAxiosInstance } from '@qnx/composables'
 import axios from 'axios'
 import VDemo from './VDemo.vue'
 import { mockAdapter } from './mockApi'
@@ -22,6 +22,11 @@ const vuetify = createVuetify({
     VAutocomplete: { variant: 'outlined' },
     VSelect: { variant: 'outlined' },
     VFileInput: { variant: 'outlined' },
+    VCombobox: { variant: 'outlined' },
+    VNumberInput: { variant: 'outlined' },
+    VDateInput: { variant: 'outlined' },
+    VTimeInput: { variant: 'outlined' },
+    VColorInput: { variant: 'outlined' },
   },
   theme: {
     themes: {
@@ -38,7 +43,7 @@ const vuetify = createVuetify({
 const pinia = createPinia()
 
 // Live demos talk to an in-browser mock, never a real API.
-AxiosPlugin.setInstance(axios.create({ adapter: mockAdapter }))
+setAxiosInstance(axios.create({ adapter: mockAdapter }))
 
 export default {
   extends: DefaultTheme,

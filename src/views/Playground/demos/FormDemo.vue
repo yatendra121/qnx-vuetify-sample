@@ -6,11 +6,10 @@
     :form-data="!!config.formData"
     :initial-values="initialValues"
     :validation-schema="schema"
-    :success-response-handler="handlers.success"
-    :error-response-handler="handlers.error"
-    @submited-success="log('submitedSuccess', describe($event))"
-    @submited-error="log('submitedError', describe($event))"
-    @submited-client-error="log('submitedClientError')"
+    @success="log('success', describe($event))"
+    @error="log('error', describe($event))"
+    @invalid="log('invalid', { errors: $event.errors })"
+    @request-error="log('requestError', { message: $event.message })"
   >
     <FormBridge v-slot="{ form }">
       <VqTextField name="name" label="Name" />
@@ -57,15 +56,6 @@ const initialValues = computed(() =>
   props.config.withInitial || isButtonDemo.value
     ? { name: 'Asha Rao', email: 'asha@example.com' }
     : undefined
-)
-
-const handlers = computed(() =>
-  props.config.withHandlers
-    ? {
-        success: (response: unknown) => props.log('successResponseHandler', response),
-        error: (error: any) => props.log('errorResponseHandler', { status: error?.response?.status, message: error?.message })
-      }
-    : { success: undefined, error: undefined }
 )
 
 const buttonProps = computed(() =>

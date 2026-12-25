@@ -2,6 +2,7 @@ import * as library from '@qnx/vuetify'
 import * as integrations from '@qnx/vuetify/integrations'
 import type { PlaygroundEntry } from '../types'
 import { dataEntries } from './data'
+import { feedbackEntries } from './feedback'
 import { fieldEntries } from './fields'
 import { formEntries } from './forms'
 import { utilityEntries } from './utilities'
@@ -11,6 +12,7 @@ export const catalog: PlaygroundEntry[] = [
     ...fieldEntries.filter((entry) => entry.category !== 'Integrations'),
     ...formEntries,
     ...dataEntries,
+    ...feedbackEntries,
     ...fieldEntries.filter((entry) => entry.category === 'Integrations'),
     ...utilityEntries
 ]
@@ -20,6 +22,7 @@ export const categoryOrder = [
     'Forms',
     'Data tables',
     'Lists & filters',
+    'Feedback',
     'Integrations',
     'Setup & localization'
 ]
@@ -41,8 +44,3 @@ export const coverage = () => {
         stale: [...covered].filter((key) => !publicExports.includes(key))
     }
 }
-
-// In the library README, but not exported by the installed version.
-export const documentedButNotExported = ['VqDatatableItemAction'].filter(
-    (name) => !(name in library)
-)
