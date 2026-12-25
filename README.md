@@ -41,7 +41,7 @@ pnpm install
 
 ## Library version
 
-The docs describe the installed `@qnx/vuetify` version. When you upgrade it, check them against its [changelog](https://github.com/yatendra121/vq-vuetify/blob/main/CHANGELOG.md).
+The docs describe the installed `@qnx/vuetify` version. When you upgrade it, check them against its [changelog](https://github.com/yatendra121/vq-vuetify/blob/next/CHANGELOG.md).
 
 ## Contributing
 

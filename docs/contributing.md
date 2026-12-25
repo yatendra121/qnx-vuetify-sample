@@ -22,7 +22,7 @@ pnpm docs:build
 
 - Document what the installed library does, not what its source or changelog says it will do.
 - Describe what every field shares once, in [Form Components](/components/form#field-props). A field's page has only what is different.
-- Leave what changed between versions to the library's [changelog](https://github.com/yatendra121/vq-vuetify/blob/main/CHANGELOG.md).
+- Leave what changed between versions to the library's [changelog](https://github.com/yatendra121/vq-vuetify/blob/next/CHANGELOG.md).
 
 ## License
 

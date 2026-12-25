@@ -48,7 +48,10 @@ export default defineConfig({
         text: `v${version}`,
         items: [
           { text: "Library repository", link: "https://github.com/yatendra121/vq-vuetify" },
-          { text: "Changelog", link: "https://github.com/yatendra121/vq-vuetify/blob/main/CHANGELOG.md" },
+          {
+            text: "Changelog",
+            link: `https://github.com/yatendra121/vq-vuetify/blob/v${version}/CHANGELOG.md`,
+          },
           { text: "Vuetify 4", link: "https://vuetifyjs.com" },
         ],
       },

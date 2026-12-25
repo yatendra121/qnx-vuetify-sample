@@ -44,4 +44,4 @@ This sends `POST users` with `{ name, email }` once both fields are valid.
 3. Check the [responses your API must return](/guide/server-contract).
 4. Browse the [components](/components/), or try them in the [Playground](https://qnx-vuetify-sample.vercel.app/).
 
-These docs describe the version shown in the top navigation. The [changelog](https://github.com/yatendra121/vq-vuetify/blob/main/CHANGELOG.md) lists what changed between versions, and how to update your code.
+These docs describe the version shown in the top navigation. The [changelog](https://github.com/yatendra121/vq-vuetify/blob/next/CHANGELOG.md) lists what changed between versions, and how to update your code.

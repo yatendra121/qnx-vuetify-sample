@@ -9,7 +9,9 @@ A date input for a form: the user types a date, or picks one in a menu. Wraps Vu
 | `multiple` | `boolean \| "range" \| number` | `false` | Picks several dates (`true`), a range (`"range"`), or up to that many dates (a number). The value is then an array. |
 | `dateOnly` | `boolean` | `true` | Stores `YYYY-MM-DD` strings. `false` stores `Date` objects. |
 
-It also takes [`name`, `rules`, `validateOn`, and `modelValue`](/components/form#field-props) like every field, and any `VDateInput` prop, such as `label`, `min`, `max`, `allowed-dates`, `display-format`, and `hide-actions`.
+It also takes [`name`, `rules`, `validateOn`, and `modelValue`](/components/form#field-props) like every field, and any `VDateInput` prop, such as `label`, `min`, `max`, `allowed-dates`, and `display-format`.
+
+The value changes as the user picks. With `:hide-actions="false"`, the menu has OK and Cancel buttons.
 
 ## Value
 
