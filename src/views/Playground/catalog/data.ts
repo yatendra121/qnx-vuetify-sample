@@ -184,31 +184,6 @@ const serialNo = table({
     ]
 })
 
-const headersEntry = table({
-    name: 'collectVqHeaders',
-    kind: 'utility',
-    description: 'Prepends a `#` column to a headers array, for tables that render VqSerialNo. Use `serial-no` on VqDataTable instead, which adds the same column.',
-    signature: 'collectVqHeaders(headers: DataTableHeader[]): DataTableHeader[]',
-    params: [{ name: 'headers', type: 'DataTableHeader[]', description: 'Table headers.' }],
-    returns: [{ name: '(array)', type: 'array', description: 'A new array that starts with `{ title: "#", sortable: false }`.' }],
-    events: [],
-    slots: [],
-    slotExamples: [],
-    code: (context) => ({
-        imports: { [QNX]: ['VqDataTable', 'VqSerialNo', 'collectVqHeaders'] },
-        script: `${HEADERS_SCRIPT}\n\nconst columns = collectVqHeaders(headers)`,
-        template: tag('VqDataTable', tableAttrs(context).map((attr) => attr.replace(':headers="headers"', ':headers="columns"')), [SERIAL_ROW])
-    }),
-    examples: [
-        {
-            title: 'Input and output',
-            description: 'The added column has no `key`.',
-            code: `collectVqHeaders([{ title: 'Name', key: 'name' }])
-// [{ title: '#', sortable: false }, { title: 'Name', key: 'name' }]`
-        }
-    ]
-})
-
 const listControls = () => [
     text('id', 'id', 'member-list'),
     num('itemsPerPage', 'items-per-page', 5, true),
@@ -493,4 +468,4 @@ const listControlsEntry = table({
     ]
 })
 
-export const dataEntries = [dataTable, useDataTable, serialNo, headersEntry, itemAction, listControlsEntry, list, useList, loadMore, filter]
+export const dataEntries = [dataTable, useDataTable, serialNo, itemAction, listControlsEntry, list, useList, loadMore, filter]

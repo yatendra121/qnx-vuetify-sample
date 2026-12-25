@@ -12,7 +12,7 @@ const SUBMIT_EVENTS = [
     { name: 'invalid', type: 'InvalidSubmissionContext', description: 'Client-side validation failed, so nothing was sent.' },
     { name: 'requestError', type: 'Error', description: 'The request failed without a usable error body, such as a network error or a 5xx without an `errorCode`. Listen with `@request-error`.' }
 ]
-const BUSY_NOTE = 'A failure without an error body, such as a 500 or a network error, emits `request-error` with the error. `errorResponseHandler` replaces the default handling of every failure.'
+const BUSY_NOTE = 'A failure without an error body, such as a 500 or a network error, emits `request-error` with the error.'
 
 const form: PlaygroundEntry = {
     name: 'VqForm',
@@ -30,7 +30,6 @@ const form: PlaygroundEntry = {
         initialValues: 'Starting values. New values reset the form; an equal object, such as an inline one on each render, keeps what the user typed.',
         valuesSchema: 'Maps nested paths of `initialValues` to flat field names, such as `{ city: "address.city" }`.',
         formData: 'Sends multipart/form-data instead of JSON.',
-        errorResponseHandler: 'Deprecated: use `@error`, whose second argument is the axios error, and `@request-error`. `(error, actions)`. Replaces the default error handling and event.',
         validationSchema: 'Yup or other vee-validate schema. A schema first set after the form is created is ignored by vee-validate; change the form\'s `key` to recreate it.',
         validateOn: 'When fields validate: `submit` (default), `input` or `blur`. A field\'s own `validate-on` wins.',
         disabled: 'Disables every field and the VqSubmitBtn, and blocks submitting.',
@@ -43,7 +42,6 @@ const form: PlaygroundEntry = {
         { ...bool('formData', 'form-data'), scope: 'scenario' },
         scenario(bool('withInitial', 'Use initial-values')),
         scenario(bool('withSchema', 'Use validation-schema', true)),
-        scenario(bool('withErrorHandler', 'Use error-response-handler')),
         mockMode(MODES),
         mockLatency()
     ],
@@ -51,7 +49,7 @@ const form: PlaygroundEntry = {
         { label: 'Success' },
         { label: 'Client validation', config: { withSchema: true } },
         { label: 'Server validation', config: { mockMode: 'validation', withInitial: true } },
-        { label: 'Server failure', config: { mockMode: 'server', withInitial: true, withErrorHandler: true } },
+        { label: 'Server failure', config: { mockMode: 'server', withInitial: true } },
         { label: 'Slow request', config: { mockLatency: 3000, withInitial: true } },
         { label: 'Multipart', config: { formData: true, withInitial: true } }
     ],
@@ -62,14 +60,15 @@ const form: PlaygroundEntry = {
     notes: [BUSY_NOTE, 'It renders Vuetify\'s VForm. A template ref has `submit()`, `validate()`, `reset()`, `resetValidation()`, `setValues`, `setFieldValue`, `setErrors`, `values`, `errors`, `meta` and `loading` (typed as `VqFormExposed`).'],
     code: ({ config }) => {
         const schema = config.withSchema
+        const fails = config.mockMode === 'server'
         const imports: Record<string, string[]> = { [QNX]: ['VqForm', 'VqSubmitBtn', 'VqTextField'] }
         if (schema) imports.yup = ['object', 'string']
         const script = [
             schema ? `const validationSchema = object({\n    name: string().required(),\n    email: string().required().email()\n})` : '',
             config.withInitial ? `const initialValues = { name: 'Asha Rao', email: 'asha@example.com' }` : '',
             `const onSaved = (response) => console.log(response.getMessage())`,
-            config.withErrorHandler
-                ? `const onError = (error, actions) => console.error(error)`
+            fails
+                ? `const onFailed = (error) => console.error(error.message)`
                 : `const onRejected = (response) => console.log(response.getErrors())`
         ]
         return {
@@ -85,9 +84,7 @@ const form: PlaygroundEntry = {
                     ...(schema ? [':validation-schema="validationSchema"'] : []),
                     ...(config.withInitial ? [':initial-values="initialValues"'] : []),
                     '@success="onSaved"',
-                    config.withErrorHandler
-                        ? ':error-response-handler="onError"'
-                        : '@error="onRejected"'
+                    fails ? '@request-error="onFailed"' : '@error="onRejected"'
                 ],
                 ['<VqTextField name="name" label="Name" />', '<VqTextField name="email" label="Email" />', '<VqSubmitBtn text="Save" />']
             )

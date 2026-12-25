@@ -30,7 +30,6 @@ The demo uses a mock API. Submit the name `taken` to see a server error on its f
 | `readonly` | `boolean` | `false` | Makes every field read-only. |
 | `valuesSchema` | `object` | `undefined` | [Maps nested values](#mapping-nested-values) to field names. |
 | `id` | `string` | generated | Needed only for a [`VqSubmitBtn` outside the form](/components/form/vq-submit-btn#outside-a-form). |
-| `errorResponseHandler` | `(error, actions) => void` | `undefined` | Deprecated. Replaces the handling of failed requests, and the `error` and `request-error` events. Listen to those instead. |
 
 If the schema isn't known when the form is created, change the form's `key` once it is. vee-validate ignores a first schema that is set later.
 

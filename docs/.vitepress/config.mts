@@ -127,7 +127,6 @@ export default defineConfig({
           { text: "useVqDataTable", link: "/composables/use-vq-data-table" },
           { text: "useVqList", link: "/composables/use-vq-list" },
           { text: "useVqListControls", link: "/composables/use-vq-list-controls" },
-          { text: "collectVqHeaders", link: "/composables/collect-vq-headers" },
           { text: "setVqLocale", link: "/composables/set-vq-locale" },
         ],
       },

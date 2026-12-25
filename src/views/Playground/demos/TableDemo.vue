@@ -14,8 +14,6 @@
     <v-btn variant="text" size="small" data-testid="refetch" @click="remount++">Remount table</v-btn>
   </div>
 
-  <ValuePanel v-if="entry.name === 'collectVqHeaders'" class="mb-3" title="collectVqHeaders(headers)" :value="columns" />
-
   <!-- Row actions report through the message queue. -->
   <VqMessageQueue v-if="itemAction" />
 
@@ -28,7 +26,7 @@
     :headers="columns"
     :sort-by="[{ key: String(config.sortKey ?? 'name'), order: (config.sortOrder ?? 'asc') as 'asc' | 'desc' }]"
     :show-select="itemAction"
-    :serial-no="entry.name === 'VqSerialNo'"
+    :serial-no="withSerial"
     v-bind="tableProps"
     @update:options="log('update:options', $event)"
     @update:page="log('update:page', $event)"
@@ -72,14 +70,12 @@ import {
   VqDataTableItemAction,
   VqMessageQueue,
   VqSerialNo,
-  collectVqHeaders,
   useVqDataTable,
   useVqListControls
 } from '@qnx/vuetify'
 import { demoProps } from './demoProps'
 import { propsFromConfig } from '../utils/codegen'
 import { mockAction } from '../utils/mockApi'
-import ValuePanel from './ValuePanel.vue'
 
 const props = defineProps(demoProps)
 
@@ -94,15 +90,11 @@ const typedTable = useVqDataTable<Record<string, string>>()
 const tableComponent = computed(() =>
   props.entry.name === 'useVqDataTable' ? typedTable : VqDataTable
 )
-const withSerial = computed(() =>
-  ['VqSerialNo', 'collectVqHeaders'].includes(props.entry.name)
-)
+const withSerial = computed(() => props.entry.name === 'VqSerialNo')
 const itemAction = computed(() => props.entry.name === 'VqDataTableItemAction')
-const columns = computed(() => {
-  if (props.entry.name === 'collectVqHeaders') return collectVqHeaders(HEADERS)
-  if (itemAction.value) return [...HEADERS, { title: '', key: 'actions', sortable: false }]
-  return HEADERS
-})
+const columns = computed(() =>
+  itemAction.value ? [...HEADERS, { title: '', key: 'actions', sortable: false }] : HEADERS
+)
 
 const tableId = computed(() => String(props.config.id))
 const remount = ref(0)

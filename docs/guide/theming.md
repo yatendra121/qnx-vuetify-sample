@@ -44,8 +44,28 @@ The library sets a few looks of its own. Each gives way to your defaults:
 |-----------|--------------------|
 | `VqSubmitBtn`, `VqListLoadMoreBtn` | `color="primary"` |
 | `VqDataTableItemAction` | `color="primary"`, `variant="text"`, `density="comfortable"`, and a 400px wide dialog |
-| `VqMessageQueue` | `location="top center"`, `transition="scale-transition"`, and `closable` |
-| Retry button of `VqDataTable`, `VqList`, and `VqAutocomplete` | Small and outlined. Change it with `VBtn` inside the component's defaults: `VqDataTable: { VBtn: { variant: "tonal" } }`. |
+| `VqMessageQueue` | `location="top center"` and `closable` |
+
+When a request fails, `VqDataTable`, `VqList`, and `VqAutocomplete` show Vuetify's `VEmptyState`, with the message in the theme's `error` colour and a Retry button. Style it in their defaults:
+
+```typescript
+import { createVuetify } from "vuetify";
+
+export default createVuetify({
+  defaults: {
+    VqDataTable: {
+      VEmptyState: {
+        icon: "mdi-cloud-off-outline",
+        VBtn: { variant: "outlined" }, // the Retry button
+      },
+    },
+    VqAutocomplete: {
+      // It is in the menu, so set it inside VMenu.
+      VMenu: { VEmptyState: { VBtn: { variant: "outlined" } } },
+    },
+  },
+});
+```
 
 ## Colours and dark mode
 

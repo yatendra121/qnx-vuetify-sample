@@ -115,6 +115,5 @@ From `@qnx/vuetify/integrations`:
 | Type | Description |
 |------|-------------|
 | `VqTextEditorInit` | TinyMCE options for [`VqTextEditor`'s `init`](/components/integration/vq-text-editor#props). The common ones are typed; any other is accepted. |
-| `VqIntegrationsOptions` | The integrations plugin's options, `{ baseUrl }`, which is deprecated |
 
 Each component's name is a type too, of its instance: `ref<VqTextField>()`.

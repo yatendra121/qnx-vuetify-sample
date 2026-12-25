@@ -6,7 +6,6 @@
     :form-data="!!config.formData"
     :initial-values="initialValues"
     :validation-schema="schema"
-    :error-response-handler="errorHandler"
     @success="log('success', describe($event))"
     @error="log('error', describe($event))"
     @invalid="log('invalid', { errors: $event.errors })"
@@ -56,12 +55,6 @@ const schema = computed(() =>
 const initialValues = computed(() =>
   props.config.withInitial || isButtonDemo.value
     ? { name: 'Asha Rao', email: 'asha@example.com' }
-    : undefined
-)
-
-const errorHandler = computed(() =>
-  props.config.withErrorHandler
-    ? (error: any) => props.log('errorResponseHandler', { status: error?.response?.status, message: error?.message })
     : undefined
 )
 
