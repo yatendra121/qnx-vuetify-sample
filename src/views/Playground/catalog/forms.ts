@@ -8,7 +8,7 @@ const CATEGORY = 'Forms'
 const MODES = ['success', 'validation', 'server']
 const SUBMIT_EVENTS = [
     { name: 'success', type: 'ApiResponse', description: 'The server accepted the form. Listen with `@success`.' },
-    { name: 'error', type: 'ApiResponse', description: 'The server answered with an error body: a 400 or 422, or one with an `errorCode` at any status. Field errors are shown first.' },
+    { name: 'error', type: 'ApiResponse, AxiosError', description: 'The server answered with an error body: a 400 or 422, or one with an `errorCode` at any status. Field errors are shown first. The second argument has the status: `error.response?.status`.' },
     { name: 'invalid', type: 'InvalidSubmissionContext', description: 'Client-side validation failed, so nothing was sent.' },
     { name: 'requestError', type: 'Error', description: 'The request failed without a usable error body, such as a network error or a 5xx without an `errorCode`. Listen with `@request-error`.' }
 ]
@@ -177,7 +177,7 @@ const useVqForm: PlaygroundEntry = {
     category: CATEGORY,
     description: 'Creates a form in setup() and returns its component (`wrapper`) with the form\'s state and methods, so the parent can read and change it.',
     demo: 'useForm',
-    signature: 'useVqForm<TValues>(options: VqFormOption<TValues>): UseVqFormReturn<TValues>',
+    signature: 'useVqForm<TValues>(options?: VqFormOption<TValues>): UseVqFormReturn<TValues>',
     params: [
         { name: 'id', type: 'string', description: 'Form id, needed only for a VqSubmitBtn outside the form. Generated when not set.' },
         { name: 'validationSchema', type: 'object', description: 'Validation schema.' },
@@ -185,14 +185,14 @@ const useVqForm: PlaygroundEntry = {
         { name: 'valuesSchema', type: 'Record<string, string>', description: 'Maps nested paths to flat field names.' }
     ],
     returns: [
-        { name: 'wrapper', type: 'VqFormWrapper<TValues>', description: 'Form component. Takes VqForm\'s props except `id`, its events, and a typed default slot.' },
+        { name: 'wrapper', type: 'VqFormWrapper<TValues>', description: 'Form component. Takes VqForm\'s props except the four options above, its events, and a typed default slot.' },
         { name: 'reset', type: '(state?, opts?) => void', description: 'vee-validate reset for this form.' },
         { name: 'values, errors, meta', type: 'reactive', description: 'The form state.' },
         { name: 'setFieldValue, setValues, setErrors, validate', type: 'function', description: 'vee-validate\'s methods for this form.' }
     ],
     events: [
         { name: 'success', type: 'ApiResponse', description: 'Emitted by `wrapper` on success.' },
-        { name: 'error', type: 'ApiResponse', description: 'Emitted by `wrapper` for an error body.' },
+        { name: 'error', type: 'ApiResponse, AxiosError', description: 'Emitted by `wrapper` for an error body.' },
         { name: 'invalid', type: 'InvalidSubmissionContext', description: 'Emitted by `wrapper` when client validation fails.' },
         { name: 'requestError', type: 'Error', description: 'Emitted by `wrapper` for a failure without an error body.' }
     ],

@@ -31,6 +31,10 @@ const formatDefault = (definition: any): string => {
     }
 }
 
+// `props` maps a name to its type, or to an object with the `type`.
+const typeOf = (definition: any) =>
+    Array.isArray(definition) || typeof definition === 'function' ? definition : definition?.type
+
 // Reads the runtime `props` definition, so the tables can't drift from the
 // installed version of the library or Vuetify.
 export const reflectProps = (component?: Component): ReflectedProp[] => {
@@ -39,7 +43,7 @@ export const reflectProps = (component?: Component): ReflectedProp[] => {
     return Object.entries(props)
         .map(([name, definition]: [string, any]) => ({
             name,
-            type: typeName(definition?.type ?? definition),
+            type: typeName(typeOf(definition)),
             required: !!definition?.required,
             defaultValue: formatDefault(definition)
         }))

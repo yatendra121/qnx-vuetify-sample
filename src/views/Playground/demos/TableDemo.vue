@@ -28,6 +28,7 @@
     :show-select="itemAction"
     :serial-no="withSerial"
     v-bind="tableProps"
+    @update:model-value="log('update:modelValue', $event)"
     @update:options="log('update:options', $event)"
     @update:page="log('update:page', $event)"
     @update:items-per-page="log('update:itemsPerPage', $event)"

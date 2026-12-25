@@ -63,7 +63,13 @@ import {
 
 const CATEGORY = 'Form fields'
 
-const NAME_DOC = { name: 'Form state key. The field registers itself with vee-validate under this path.' }
+// The props every field takes.
+const FIELD_DOCS = {
+    name: 'Form state key. The field registers itself with vee-validate under this path.',
+    rules: 'Vuetify rules, such as `(value) => !!value || "Required"`. Ignored, with a warning, in a form with a `validation-schema`.',
+    validateOn: 'When the field validates: `input`, `blur` or `submit`. Defaults to the form\'s.',
+    modelValue: 'The field\'s value, for `v-model`. Optional, since the form already holds it.'
+}
 
 const fieldCode =
     (
@@ -106,7 +112,8 @@ const fieldCode =
         }
     }
 
-const inputControls = (name: string, label: string): ControlDef[] => [
+// `clearable` is what the input starts with, from Vuetify or from `src/plugins/vuetify.ts`.
+const inputControls = (name: string, label: string, clearable = true): ControlDef[] => [
     text('name', 'name', name),
     text('label', 'label', label),
     text('placeholder', 'placeholder'),
@@ -115,7 +122,7 @@ const inputControls = (name: string, label: string): ControlDef[] => [
     bool('disabled', 'disabled'),
     bool('readonly', 'readonly'),
     bool('loading', 'loading'),
-    bool('clearable', 'clearable', true),
+    bool('clearable', 'clearable', clearable),
     select('variant', 'variant', VARIANTS),
     select('density', 'density', DENSITIES),
     select('color', 'color', COLORS)
@@ -163,9 +170,9 @@ const define = (
     component,
     wraps: { name: wrapsName, component: wraps },
     gallery: true,
-    propDocs: { ...NAME_DOC, ...entry.propDocs },
     code: fieldCode(name, QNX, entry.fieldPath),
-    ...entry
+    ...entry,
+    propDocs: { ...FIELD_DOCS, ...entry.propDocs }
 })
 
 const autocompleteItemSlot: SlotExample = {
@@ -231,7 +238,10 @@ const autocomplete = define(VqAutocomplete, 'VqAutocomplete', 'VAutocomplete', V
     description: 'Searchable select bound to form state. Takes `items`, or fetches them from `action`.',
     propDocs: {
         action: 'Endpoint that returns `{ data: items }` (or `{ data: { data: items } }`). Fetched again when it changes, dropping the old options; shows the loading state meanwhile.',
-        items: 'Options when there is no `action`. Follows changes to the array.'
+        items: 'Options when there is no `action`. Follows changes to the array.',
+        params: 'Extra query values for `action`, such as `{ active: 1 }`. A change loads the options again.',
+        serverSearch: 'Sends the typed text to `action` as `search`, for an endpoint that returns only some of the options.',
+        filterDebounce: 'With `server-search`, delay in ms before the typed text is sent.'
     },
     controls: [
         ...inputControls('plan', 'Plan'),
@@ -351,7 +361,7 @@ const listEvents = [...modelEvents, clearEvent, { name: 'update:menu', type: 'bo
 const select_ = define(VqSelect, 'VqSelect', 'VSelect', VSelect, {
     description: 'Select bound to form state by name, built on VSelect. Takes its `items` from the app; for options from an API, use VqAutocomplete with `action`.',
     controls: [
-        ...inputControls('role', 'Role'),
+        ...inputControls('role', 'Role', false),
         bool('multiple', 'multiple'),
         bool('chips', 'chips'),
         bool('closableChips', 'closable-chips'),
@@ -383,7 +393,7 @@ const select_ = define(VqSelect, 'VqSelect', 'VSelect', VSelect, {
 const combobox = define(VqCombobox, 'VqCombobox', 'VCombobox', VCombobox, {
     description: 'Combobox bound to form state by name, built on VCombobox: the user picks from `items` or types a value of their own.',
     controls: [
-        ...inputControls('classes', 'Classes'),
+        ...inputControls('classes', 'Classes', false),
         bool('multiple', 'multiple'),
         bool('chips', 'chips'),
         bool('closableChips', 'closable-chips'),
@@ -501,7 +511,7 @@ const radioGroup = define(VqRadioGroup, 'VqRadioGroup', 'VRadioGroup', VRadioGro
 const numberInput = define(VqNumberInput, 'VqNumberInput', 'VNumberInput', VNumberInput, {
     description: 'Number input bound to form state by name, built on VNumberInput. Stores a number, or `null` once cleared.',
     controls: [
-        ...inputControls('sessions', 'Sessions per week'),
+        ...inputControls('sessions', 'Sessions per week', false),
         num('min', 'min', 0),
         num('max', 'max', 14),
         num('step', 'step', 1),
@@ -520,7 +530,7 @@ const numberInput = define(VqNumberInput, 'VqNumberInput', 'VNumberInput', VNumb
         { name: 'decrement', scope: '{ props }', description: 'Replaces the − button.' }
     ],
     slotExamples: [marker('prepend-inner', '#'), marker('append-inner', 'per week'), marker('details', 'Custom details row')],
-    notes: ['The value is clamped to `min` and `max` as the user types or uses the buttons.'],
+    notes: ['A typed number outside `min` and `max` becomes the nearest limit when the user leaves the field. The buttons stop at the limits.'],
     sample: () => 3,
     examples: [insideForm('VqNumberInput', 'name="sessions" label="Sessions per week" :min="0" :max="14"')]
 })
@@ -618,14 +628,13 @@ const pickerPresets = (extra: Preset[] = []): Preset[] => [
     ...extra
 ]
 
-const PICKER_PROP_DOCS = {
-    label: 'Label of the text field.'
-}
+// VDateInput and VTimeInput hide the actions by default, VColorInput shows them.
+const ACTIONS_NOTE = 'A picked value is stored at once. With `:hide-actions="false"`, the picker shows OK and Cancel, and the value changes on OK.'
+const CANCEL_EVENT = { name: 'cancel', type: '', description: 'Cancel pressed, with `:hide-actions="false"`.' }
 
 const datePicker = define(VqDatePicker, 'VqDatePicker', 'VDateInput', VDateInput, {
     description: 'Vuetify\'s VDateInput bound to form state: a text field that takes a typed date or opens a date picker, and stores `YYYY-MM-DD`.',
     propDocs: {
-        ...PICKER_PROP_DOCS,
         multiple: 'Pick several dates (`true`), a range (`"range"`) or up to that many dates. The value is then an array.',
         dateOnly: 'Stores `YYYY-MM-DD` strings (the default). `false` stores a `Date` at local midnight, which JSON sends as the previous day east of Greenwich.'
     },
@@ -636,37 +645,36 @@ const datePicker = define(VqDatePicker, 'VqDatePicker', 'VDateInput', VDateInput
         text('max', 'max'),
         text('displayFormat', 'display-format', '', 'For example keyboardDate'),
         select('color', 'color', COLORS),
-        bool('hideActions', 'hide-actions'),
-        bool('showAdjacentMonths', 'show-adjacent-months'),
+        bool('hideActions', 'hide-actions', true),
+        bool('showAdjacentMonths', 'show-adjacent-months', true),
         ruleControl(['required'])
     ],
     presets: pickerPresets([
         { label: 'Range', config: { multiple: 'range' } },
-        { label: 'Outlined, no actions', config: { variant: 'outlined', hideActions: true } }
+        { label: 'Outlined, with actions', config: { variant: 'outlined', hideActions: false } }
     ]),
     events: [
-        { name: 'update:modelValue', type: 'Date | Date[]', description: 'Date picked or typed. The form stores it as `YYYY-MM-DD`.' },
+        { name: 'update:modelValue', type: 'string | string[] | null', description: 'Date picked, typed or cleared, as the form stores it.' },
         { name: 'update:focused', type: 'boolean', description: 'Focus gained or lost.' },
-        { name: 'save', type: 'Date', description: 'OK pressed in the picker.' },
-        { name: 'cancel', type: '', description: 'Cancel pressed in the picker.' }
+        { name: 'save', type: 'Date | Date[]', description: 'A date was picked, or OK pressed.' },
+        CANCEL_EVENT
     ],
     slots: [...INPUT_SLOTS, ...FIELD_SLOTS],
     slotExamples: [marker('prepend', 'Before'), marker('details', 'Custom details row')],
-    notes: ['The field shows the date in the format of Vuetify\'s locale and accepts a typed date. The stored value is a `YYYY-MM-DD` string in every time zone; an initial value can also be a `Date` or a UTC-midnight timestamp such as Laravel\'s.'],
+    notes: ['The field shows the date in the format of Vuetify\'s locale and accepts a typed date. The stored value is a `YYYY-MM-DD` string in every time zone; an initial value can also be a `Date` or a UTC-midnight timestamp such as Laravel\'s.', ACTIONS_NOTE],
     sample: () => '2026-11-03',
     examples: [insideForm('VqDatePicker', 'name="joined_on" label="Joined on" min="2026-01-01"')]
 })
 
 const timePicker = define(VqTimePicker, 'VqTimePicker', 'VTimeInput', VTimeInput, {
     description: 'Vuetify\'s VTimeInput bound to form state: a text field that takes a typed time or opens a time picker, and stores `HH:mm`.',
-    propDocs: PICKER_PROP_DOCS,
     controls: [
         ...pickerControls('opens_at', 'Opens at'),
         select('format', 'format', ['', 'ampm', '24hr']),
         bool('useSeconds', 'use-seconds'),
         text('min', 'min', '', 'For example 09:00'),
         text('max', 'max'),
-        bool('hideActions', 'hide-actions'),
+        bool('hideActions', 'hide-actions', true),
         ruleControl(['required'])
     ],
     presets: pickerPresets([
@@ -676,19 +684,18 @@ const timePicker = define(VqTimePicker, 'VqTimePicker', 'VTimeInput', VTimeInput
     events: [
         { name: 'update:modelValue', type: 'string | null', description: 'Time picked, typed or cleared. The form stores it as `HH:mm`.' },
         { name: 'update:focused', type: 'boolean', description: 'Focus gained or lost.' },
-        { name: 'save', type: 'string', description: 'OK pressed in the picker.' },
-        { name: 'cancel', type: '', description: 'Cancel pressed in the picker.' }
+        { name: 'save', type: 'string', description: 'A time was picked, or OK pressed.' },
+        CANCEL_EVENT
     ],
     slots: [...INPUT_SLOTS, ...FIELD_SLOTS],
     slotExamples: [marker('prepend', 'Before'), marker('details', 'Custom details row')],
-    notes: ['The field shows the time in the format of Vuetify\'s locale, whatever is stored. `format="24hr"` shows a 24-hour time. `:picker-props="{ variant: \'dial\' }"` shows the clock on desktop too.'],
+    notes: ['The field shows the time in the format of Vuetify\'s locale, whatever is stored. `format="24hr"` shows a 24-hour time. `:picker-props="{ variant: \'dial\' }"` shows the clock on desktop too.', ACTIONS_NOTE],
     sample: () => '14:30',
     examples: [insideForm('VqTimePicker', 'name="opens_at" label="Opens at" format="24hr"')]
 })
 
 const colorPicker = define(VqColorPicker, 'VqColorPicker', 'VColorInput', VColorInput, {
     description: 'Vuetify\'s VColorInput bound to form state: a text field that opens a color picker, and stores the color string.',
-    propDocs: PICKER_PROP_DOCS,
     controls: [
         ...pickerControls('brand_color', 'Brand color'),
         select('mode', 'mode', ['', 'rgb', 'rgba', 'hsl', 'hsla', 'hex', 'hexa']),
@@ -827,9 +834,9 @@ const fileUpload = define(VqFileUpload, 'VqFileUpload', 'VFileUpload', VFileUplo
         { label: 'Error', fieldError: 'At least one document is needed.' }
     ],
     events: [
-        { name: 'update:modelValue', type: 'File[]', description: 'Files added or removed.' },
+        { name: 'update:modelValue', type: 'File | File[]', description: 'Files added or removed. An array with `multiple`.' },
         { name: 'update:focused', type: 'boolean', description: 'Focus gained or lost.' },
-        { name: 'rejected', type: 'File[]', description: 'Dropped files that were refused.' }
+        { name: 'rejected', type: 'File[]', description: 'Files that `filter-by-type` refused.' }
     ],
     slots: [
         ...INPUT_SLOTS,
@@ -839,10 +846,10 @@ const fileUpload = define(VqFileUpload, 'VqFileUpload', 'VFileUpload', VFileUplo
         { name: 'divider', description: 'Replaces the "or" divider.' },
         { name: 'input', scope: '{ inputNode }', description: 'Replaces the native input.' },
         { name: 'item', scope: '{ file, props }', description: 'Renders one selected file.' },
-        { name: 'single', scope: '{ file, props }', description: 'Renders the file when not `multiple`.' }
+        { name: 'single', scope: '{ file, props }', description: 'With `inset-file-list`, renders the file when not `multiple`.' }
     ],
     slotExamples: [marker('title', 'Custom upload title'), marker('icon', '⬆'), marker('divider', 'then')],
-    sample: () => [new File(['sample'], 'sample.pdf', { type: 'application/pdf' })],
+    sample: () => new File(['sample'], 'sample.pdf', { type: 'application/pdf' }),
     examples: [insideForm('VqFileUpload', 'name="documents" title="Drop documents here" multiple')]
 })
 
@@ -856,9 +863,9 @@ const textEditor: PlaygroundEntry = {
     demo: 'field',
     component: VqTextEditor,
     propDocs: {
-        ...NAME_DOC,
+        ...FIELD_DOCS,
         tinymceScriptSrc: 'URL of the TinyMCE script. Set it for every editor in Vuetify\'s defaults: `VqTextEditor: { tinymceScriptSrc }`.',
-        height: 'Editor height in pixels.',
+        height: 'Editor height: a number of pixels, or a CSS length such as `50vh`.',
         isDark: 'Uses the dark TinyMCE skin and content styles. Defaults to the current Vuetify theme, and the editor reloads when the theme changes.',
         label: 'Label above the editor, rendered with VLabel. Also names the editing area for screen readers.',
         placeholder: 'Shown while the editor is empty.',
@@ -878,10 +885,10 @@ const textEditor: PlaygroundEntry = {
         { label: 'Dark', config: { isDark: true } },
         { label: 'Error', fieldError: 'The description is required.' }
     ],
-    events: [],
+    events: [{ name: 'update:modelValue', type: 'string', description: 'The HTML changed, from typing or from the form.' }],
     slots: [],
     notes: [
-        'It declares no events and renders no slots. Read the content from form state, as the panel under the preview does. Its error shows in Vuetify\'s message row, and it follows `disabled` and `readonly` on the form.',
+        'The form stores the HTML, as the panel under the preview shows. The error shows in Vuetify\'s message row, and the editor follows `disabled` and `readonly` on the form.',
         'TinyMCE is not bundled. The script loads from `tinymce-script-src`, and the editor stays blank if that URL fails. This sample loads it from the cdnjs CDN, set in `src/plugins/vuetify.ts`, so the preview needs network access.'
     ],
     sample: () => '<p>Welcome to the <strong>gym</strong>.</p>',

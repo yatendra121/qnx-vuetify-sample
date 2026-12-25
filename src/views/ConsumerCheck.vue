@@ -1,5 +1,5 @@
 <template>
-  <!-- Real-app usage of the exports the playground doesn't cover, against the mock API. -->
+  <!-- Real-app usage of the library on one page, against the mock API. -->
   <div class="d-flex flex-column ga-6" data-testid="consumer-check">
     <VqMessageQueue />
 

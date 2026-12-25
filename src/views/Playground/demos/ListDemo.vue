@@ -1,5 +1,5 @@
 <template>
-  <component :is="listComponent" :id="listId" :action="action" v-bind="listProps">
+  <component :is="listComponent" :id="listId" :action="action" v-bind="listProps" @error="log('error', String($event))">
     <template #default="scope">
       <div v-if="scope.loading && !scope.items.length" class="pa-4">
         <v-progress-linear indeterminate color="primary" />

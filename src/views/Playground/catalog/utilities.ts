@@ -24,7 +24,7 @@ const localeLines = (config: Record<string, unknown>) =>
         .map(({ key }) => `    ${key}: '${config[key]}'`)
         .join(',\n')
 
-const LOCALE_NOTE = 'This page restores the English defaults when you leave, so the demo can\'t change labels elsewhere in the app.'
+const LOCALE_NOTE = 'This page takes its strings back when you leave, so the demo can\'t change labels elsewhere in the app.'
 
 const setLocale: PlaygroundEntry = {
     name: 'setVqLocale',
@@ -47,7 +47,7 @@ const setLocale: PlaygroundEntry = {
     ],
     notes: [
         LOCALE_NOTE,
-        'Keys such as `confirmTitle` and `deleteTooltip` are read by `VqDataTableItemAction`, shown on the /consumer-check page.'
+        'Press the row action to see `confirmTitle` and the other strings of its dialog. The last list always fails, to show `requestErrorMessage` and `retry`.'
     ],
     code: ({ config }) => ({
         imports: { [QNX]: ['setVqLocale'] },
@@ -61,7 +61,7 @@ const resetLocale: PlaygroundEntry = {
     ...setLocale,
     name: 'resetVqLocale',
     exportName: 'resetVqLocale',
-    description: 'Restores the bundled English strings.',
+    description: 'Takes back every string set with `setVqLocale`. The plugin\'s `locale` option and Vuetify\'s translations apply again.',
     signature: 'resetVqLocale(): void',
     params: [],
     notes: [LOCALE_NOTE],
@@ -70,7 +70,7 @@ const resetLocale: PlaygroundEntry = {
         script: 'resetVqLocale()',
         template: '<VqSubmitBtn />'
     }),
-    examples: [{ title: 'When switching language', description: 'Start from English, then apply the next language.', code: `resetVqLocale()\nsetVqLocale(locales[language])` }]
+    examples: [{ title: 'When switching language', description: 'Start from the defaults, then apply the next language.', code: `resetVqLocale()\nsetVqLocale(locales[language])` }]
 }
 
 const plugin = (name: string, importPath: PlaygroundEntry['importPath'], local: string, description: string): PlaygroundEntry => ({

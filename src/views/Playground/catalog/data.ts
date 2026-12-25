@@ -21,7 +21,7 @@ const tableControls = () => [
     scenario(select('sortKey', 'sort-by key', ['name', 'plan', 'status'], 'name')),
     scenario(select('sortOrder', 'sort-by order', ['asc', 'desc'], 'asc')),
     select('density', 'density', DENSITIES),
-    bool('hover', 'hover', true),
+    bool('hover', 'hover'),
     bool('hideDefaultFooter', 'hide-default-footer'),
     text('noDataText', 'no-data-text'),
     mockMode(['success', 'empty', 'server']),
@@ -42,6 +42,7 @@ const tableEvents = [
     { name: 'update:page', type: 'number', description: 'Page changed.' },
     { name: 'update:itemsPerPage', type: 'number', description: 'Page size changed.' },
     { name: 'update:sortBy', type: 'SortItem[]', description: 'Sort changed.' },
+    { name: 'update:modelValue', type: 'unknown[]', description: 'The selection changed, with `show-select`.' },
     { name: 'click:row', type: '(event, { item })', description: 'Row pressed.' },
     { name: 'error', type: 'unknown', description: 'A page failed to load. The table shows the error with a Retry button.' }
 ]
@@ -111,6 +112,7 @@ const dataTable = table({
         params: 'Extra query values. A change refetches from page 1.',
         filterDebounce: 'Delay in ms before a filter or `search` change refetches.',
         serialNo: 'Adds a first `#` column numbered across pages.',
+        modelValue: 'The `item-value` of each selected row, for `v-model` with `show-select`.',
         keepSelection: 'Keeps the `v-model` selection when a filter, `search`, `params` or `action` changes the rows.',
         loadingColor: 'Colour of the loading bar.'
     },
@@ -132,8 +134,8 @@ const useDataTable = table({
     name: 'useVqDataTable',
     kind: 'composable',
     description: 'Returns VqDataTable typed for your row type, so slot props are inferred.',
-    signature: 'useVqDataTable<TValue>(): typeof VqDataTable',
-    params: [{ name: 'TValue', type: 'type parameter', description: 'Row type used for slot props.' }],
+    signature: 'useVqDataTable<TItem>(): VqDataTableComponent<TItem>',
+    params: [{ name: 'TItem', type: 'type parameter', description: 'Row type used for slot props.' }],
     returns: [{ name: '(component)', type: 'Component', description: 'Behaves exactly like VqDataTable.' }],
     code: tableCode('MemberTable', `interface Member {\n    id: string\n    name: string\n}\n\nconst MemberTable = useVqDataTable<Member>()`),
     examples: [
@@ -226,18 +228,28 @@ const list: PlaygroundEntry = {
     propDocs: {
         id: 'Links the list to a VqTableFilter and `useVqListControls` with the same id. Generated when not set.',
         action: 'Endpoint that returns `{ data: rows, total }` (or `{ data: { data: rows, total } }`). Receives `page` and `itemsPerPage`.',
+        method: 'HTTP method used to fetch rows.',
         itemsPerPage: 'Rows per page.',
+        search: 'Sent as `search`. A change starts again from page 1, after `filter-debounce`.',
+        params: 'Extra query values. A change starts again from page 1.',
+        filterDebounce: 'Delay in ms before a filter or `search` change refetches.',
         loadMoreBtn: 'Shows a Load more button below the list. A VqListLoadMoreBtn placed in the list takes its place.',
         infinite: 'Loads pages as the end scrolls into view, with VInfiniteScroll, instead of the button.',
         infiniteProps: 'Props for that VInfiniteScroll, such as `{ height: 400 }`.',
+        selected: 'The selected values, for `v-model:selected` with VList\'s `selectable`.',
         keepSelection: 'Keeps `v-model:selected` when a filter, `search`, `params` or `action` changes the items.'
     },
-    events: [{ name: 'error', type: 'unknown', description: 'A page failed to load.' }],
+    events: [
+        { name: 'error', type: 'unknown', description: 'A page failed to load.' },
+        { name: 'update:selected', type: 'unknown[]', description: 'The selection changed, with `selectable`.' }
+    ],
     slots: [
         { name: 'default', scope: '{ items, loadMore, finished, loading, error }', description: 'The list content. Without it, VList renders `items` itself.' },
         { name: 'load-more', scope: '{ items, loadMore, finished, loading, error }', description: 'Replaces the button below the list.' },
         { name: 'no-data', description: 'Replaces the "No data available" row. An empty one hides it.' },
-        { name: 'error', scope: '{ error, retry, props }', description: 'Replaces the error and Retry button shown when a page fails to load.' }
+        { name: 'error', scope: '{ error, retry, props }', description: 'Replaces the error and Retry button shown when a page fails to load.' },
+        { name: 'loading', description: 'With `infinite`, shown at the end while a page loads.' },
+        { name: 'empty', description: 'With `infinite`, shown at the end once every item is loaded.' }
     ],
     controls: listControls(),
     presets: listPresets,
@@ -264,10 +276,10 @@ const useList: PlaygroundEntry = {
     kind: 'composable',
     component: undefined,
     description: 'Returns VqList typed for your row type, so the default slot\'s `items` are inferred.',
-    signature: 'useVqList<TValue>(): typeof VqList',
-    params: [{ name: 'TValue', type: 'type parameter', description: 'Row type used for the default slot.' }],
+    signature: 'useVqList<TItem>(): VqListComponent<TItem>',
+    params: [{ name: 'TItem', type: 'type parameter', description: 'Row type used for the default slot.' }],
     returns: [{ name: '(component)', type: 'Component', description: 'Behaves exactly like VqList.' }],
-    notes: ['The default and `load-more` slot props are typed as `VqListSlotProps<TValue>`.'],
+    notes: ['The default and `load-more` slot props are typed as `VqListSlotProps<TItem>`.'],
     code: ({ config, controls }) => ({
         imports: { [QNX]: ['VqListLoadMoreBtn', 'useVqList'] },
         script: `interface Member {\n    id: string\n    name: string\n    email: string\n}\n\nconst MemberList = useVqList<Member>()`,
@@ -331,7 +343,11 @@ const filter: PlaygroundEntry = {
     description: 'Filter form linked by id to a VqDataTable or VqList. The target refetches from page 1 whenever a value changes.',
     demo: 'filter',
     component: VqTableFilter,
-    propDocs: { id: 'Must equal the `id` of the table or list it filters.' },
+    propDocs: {
+        id: 'Must equal the `id` of the table or list it filters.',
+        validOnly: 'Sends only valid values. While a field has an error, the last valid values are kept.',
+        validateOn: 'When the fields validate: `submit` (default), `input` or `blur`. With `valid-only`, use `input` or `blur` so that the user sees the error.'
+    },
     events: [],
     slots: [{ name: 'default', description: 'The filter fields. Each field name becomes a query parameter.' }],
     controls: [

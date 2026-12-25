@@ -33,7 +33,7 @@ const publicExports = [
 ]
 
 // Read from the module itself, so a library upgrade that adds an export shows up
-// on the page, and fails the unit test, until it has an entry.
+// on the page until it has an entry.
 export const coverage = () => {
     const covered = new Set(
         catalog.map((entry) => `${entry.importPath}:${entry.exportName}`)
